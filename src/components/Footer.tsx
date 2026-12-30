@@ -83,6 +83,9 @@ export default function Footer() {
                                 <Link href="/#about" className="text-gray-400 hover:text-primary-green transition-colors">About</Link>
                             </li>
                             <li>
+                                <Link href="/play" className="text-gray-400 hover:text-primary-green transition-colors">Play Turbo Shell</Link>
+                            </li>
+                            <li>
                                 <Link href="/buy" className="text-gray-400 hover:text-primary-green transition-colors">Buy Token</Link>
                             </li>
                         </ul>

@@ -2,6 +2,7 @@ import Hero from "@/components/Hero";
 import About from "@/components/About";
 import Statistics from "@/components/Statistics";
 import Story from "@/components/Story";
+import GamePromo from "@/components/GamePromo";
 import Ticker from "@/components/Ticker";
 import TokenLaunch from "@/components/TokenLaunch";
 import Footer from "@/components/Footer";
@@ -33,6 +34,7 @@ export default function Home() {
       <About />
       <Statistics />
       <Story />
+      <GamePromo />
       <Ticker />
       <TokenLaunch />
       <Footer />

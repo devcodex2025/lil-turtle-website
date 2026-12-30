@@ -18,3 +18,4 @@
 
 - [/](https://www.lilturtle.fun/): home page with the Lil Turtle story, live ticker and token statistics
 - [/buy](https://www.lilturtle.fun/buy): live price, candlestick chart, market cap / liquidity / volume and direct buy links
+- [/play](https://www.lilturtle.fun/play): Turbo Shell, a free browser 3D endless runner; no wallet or token needed

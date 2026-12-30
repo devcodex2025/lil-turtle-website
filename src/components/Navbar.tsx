@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import TokenAddress from "./TokenAddress";
 
 const NAV_LINKS = [
+    { name: "Play", href: "/play" },
     { name: "About", href: "/#about" },
     { name: "Buy Token", href: "/buy" },
 ];
@@ -132,6 +133,9 @@ export default function Navbar() {
     }, [isMobileMenuOpen]);
 
     // Use stable NAV_LINKS constant directly
+
+    // The game is full-screen and brings its own way back to the site.
+    if (pathname === '/play') return null;
 
     return (
         <motion.nav

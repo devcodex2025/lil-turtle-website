@@ -1,0 +1,238 @@
+import * as THREE from "three";
+import { CONFIG } from "../core/config";
+import type { Simulation } from "../core/simulation";
+import type { ObstacleType, Segment, SegmentKind } from "../core/types";
+import type { PropLibrary } from "./assets";
+import { buildTemplate, FAR_SUFFIX, propParts, VARIANTS, type Template } from "./landscape";
+import type { MaterialSet } from "./materials";
+import type { Quality } from "./quality";
+
+const LANE = CONFIG.track.laneWidth;
+const matrix = new THREE.Matrix4();
+const position = new THREE.Vector3();
+const rotation = new THREE.Quaternion();
+const euler = new THREE.Euler();
+const scale = new THREE.Vector3(1, 1, 1);
+
+/** A pooled, reusable copy of a template. GPU buffers are shared with the template. */
+class SegmentView {
+  readonly group = new THREE.Group();
+  segment: Segment | null = null;
+  private readonly lods: { mesh: THREE.InstancedMesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry | null; count: number; farCount: number; shadow: boolean }[] = [];
+  private far: boolean | null = null;
+
+  constructor(readonly key: string, template: Template, library: PropLibrary, materials: MaterialSet, quality: Quality) {
+    const add = (geometry: THREE.BufferGeometry, material: THREE.Material, receive: boolean) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.receiveShadow = receive;
+      this.group.add(mesh);
+      return mesh;
+    };
+    add(template.terrain, materials.terrain, true);
+    add(template.water, materials.water, true).renderOrder = 1;
+    for (const sheet of template.sheets) {
+      if (sheet.material === "shaft" && !quality.lightShafts) continue;
+      add(sheet.geometry, materials[sheet.material], false).renderOrder = sheet.material === "shaft" ? 4 : 3;
+    }
+    for (const p of template.props) {
+      const count = p.scatter ? Math.ceil(p.count * quality.foliage) : p.count;
+      const farParts = library[p.prop + FAR_SUFFIX];
+      propParts(library, p.prop).forEach((part, i) => {
+        const mesh = new THREE.InstancedMesh(part.geometry, materials[part.material], 0);
+        mesh.name = p.prop;
+        mesh.instanceMatrix = p.matrices;
+        if (part.material !== "glow") mesh.instanceColor = p.colors;
+        mesh.count = count;
+        mesh.castShadow = p.castShadow && quality.shadows;
+        mesh.receiveShadow = part.material !== "glow";
+        mesh.computeBoundingSphere();
+        mesh.boundingSphere!.radius += 8;
+        this.group.add(mesh);
+        this.lods.push({
+          mesh, near: part.geometry, far: farParts?.[i].geometry ?? null, count,
+          // Grass is sub-pixel by then; flowers still read as dots of colour.
+          farCount: p.prop.startsWith("grass") ? 0 : p.scatter ? Math.ceil(count * 0.6) : count,
+          shadow: mesh.castShadow,
+        });
+      });
+    }
+  }
+
+  /** Beyond the preset's LOD distance: simpler meshes, no grass, no shadow casting. */
+  setFar(far: boolean): void {
+    if (far === this.far) return;
+    this.far = far;
+    for (const l of this.lods) {
+      l.mesh.geometry = far && l.far ? l.far : l.near;
+      l.mesh.count = far ? l.farCount : l.count;
+      l.mesh.visible = l.mesh.count > 0;
+      l.mesh.castShadow = l.shadow && !far;
+    }
+  }
+}
+
+/** Instances rewritten each frame from live simulation objects. */
+class DynamicProps {
+  readonly meshes: THREE.InstancedMesh[];
+  private count = 0;
+
+  constructor(parent: THREE.Object3D, library: PropLibrary, name: string, materials: MaterialSet, private readonly capacity: number, shadows: boolean) {
+    this.meshes = propParts(library, name).map((part) => {
+      const mesh = new THREE.InstancedMesh(part.geometry, materials[part.material], capacity);
+      mesh.name = name;
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.castShadow = shadows;
+      mesh.receiveShadow = part.material === "solid";
+      mesh.frustumCulled = false;
+      mesh.count = 0;
+      parent.add(mesh);
+      return mesh;
+    });
+  }
+  begin(): void {
+    this.count = 0;
+  }
+  add(m: THREE.Matrix4): void {
+    if (this.count >= this.capacity) return;
+    for (const mesh of this.meshes) mesh.setMatrixAt(this.count, m);
+    this.count++;
+  }
+  end(): void {
+    for (const mesh of this.meshes) {
+      mesh.count = this.count;
+      mesh.visible = this.count > 0;
+      if (this.count > 0) mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
+
+export class WorldView {
+  readonly root = new THREE.Group();
+  private readonly templates = new Map<string, Template>();
+  private readonly free = new Map<string, SegmentView[]>();
+  private readonly active = new Map<number, SegmentView>();
+  private readonly obstacles: Record<ObstacleType, DynamicProps>;
+  private readonly coins: DynamicProps;
+  private readonly orbs: DynamicProps;
+  private readonly bridges: DynamicProps;
+  private readonly prelude: SegmentView;
+  private source: Simulation | null = null;
+
+  constructor(private readonly library: PropLibrary, private readonly materials: MaterialSet, private readonly quality: Quality) {
+    const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
+    this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
+    this.coins = dyn("coin", 96);
+    this.orbs = dyn("energy", 10, false);
+    this.bridges = dyn("bridge", 8);
+    for (const kind of Object.keys(VARIANTS) as SegmentKind[]) {
+      for (let v = 0; v < VARIANTS[kind]; v++) this.templates.set(`${kind}:${v}`, buildTemplate(kind, v));
+    }
+    // Pre-build one view of each so nothing is allocated mid-run.
+    for (const key of this.templates.keys()) this.release(this.create(key));
+    this.prelude = this.create("jungle:3");
+    this.prelude.setFar(false);
+  }
+
+  get stats() {
+    let pooled = 0;
+    for (const list of this.free.values()) pooled += list.length;
+    return { active: this.active.size, pooled };
+  }
+
+  update(sim: Simulation, distance: number, time: number): void {
+    if (sim !== this.source) {
+      for (const view of this.active.values()) this.release(view);
+      this.active.clear();
+      this.source = sim;
+    }
+    this.streamSegments(sim, distance);
+
+    for (const pool of Object.values(this.obstacles)) pool.begin();
+    this.bridges.begin();
+    rotation.identity();
+    for (const o of sim.track.obstacles) {
+      if (o.broken) continue;
+      // A little yaw per id stops repeated props looking stamped.
+      const yaw = o.type === "rock" ? o.id * 2.1 : (((o.id * 37) % 11) - 5) * 0.012;
+      rotation.setFromEuler(euler.set(0, yaw, 0));
+      // Once passed, an obstacle would sit between the camera and the turtle: sink it out of the way.
+      const behind = Math.max(0, distance - o.d - 0.8);
+      matrix.compose(position.set(o.lane * LANE, -0.05 - behind * 0.95, distance - o.d), rotation, scale.setScalar(1));
+      this.obstacles[o.type].add(matrix);
+    }
+    for (const s of sim.track.segments) {
+      if (!s.hole) continue;
+      for (const lane of s.hole.bridges) this.bridges.add(matrix.makeTranslation(lane * LANE, 0.03, distance - (s.hole.from + s.hole.to) / 2));
+    }
+    for (const pool of Object.values(this.obstacles)) pool.end();
+    this.bridges.end();
+
+    this.coins.begin();
+    this.orbs.begin();
+    for (const p of sim.track.pickups) {
+      if (p.taken || p.d - distance > 110) continue;
+      const coin = p.type === "coin";
+      const spin = time * (coin ? 3.2 : 2.2) + p.d * 0.35;
+      rotation.setFromEuler(euler.set(0, spin, 0));
+      const pulse = coin ? 1 : 1.05 + 0.1 * Math.sin(time * 6);
+      position.set(p.lane * LANE, p.y + 0.07 * Math.sin(time * 3 + p.d), distance - p.d);
+      (coin ? this.coins : this.orbs).add(matrix.compose(position, rotation, scale.setScalar(pulse)));
+    }
+    this.coins.end();
+    this.orbs.end();
+  }
+
+  private streamSegments(sim: Simulation, distance: number): void {
+    const L = CONFIG.track.segmentLength;
+    for (const [index, view] of this.active) {
+      const gone = (index + 1) * L < distance - CONFIG.track.behind || index * L > distance + this.quality.segments * L;
+      if (!gone) continue;
+      this.active.delete(index);
+      this.release(view);
+    }
+    for (const segment of sim.track.segments) {
+      if (segment.start > distance + this.quality.segments * L) break;
+      if ((segment.index + 1) * L < distance - CONFIG.track.behind) continue;
+      let view = this.active.get(segment.index);
+      if (!view) {
+        view = this.acquire(`${segment.kind}:${segment.variant % VARIANTS[segment.kind]}`);
+        view.segment = segment;
+        this.active.set(segment.index, view);
+      }
+      view.group.position.z = distance - segment.start;
+      view.setFar(segment.start - distance > this.quality.lodDistance);
+    }
+    // The track starts at 0, but the menu camera looks back past it.
+    this.prelude.group.visible = distance < L;
+    this.prelude.group.position.z = distance + L;
+  }
+
+  private create(key: string): SegmentView {
+    const view = new SegmentView(key, this.templates.get(key)!, this.library, this.materials, this.quality);
+    this.root.add(view.group);
+    return view;
+  }
+  private acquire(key: string): SegmentView {
+    const view = this.free.get(key)?.pop() ?? this.create(key);
+    view.group.visible = true;
+    return view;
+  }
+  private release(view: SegmentView): void {
+    view.group.visible = false;
+    view.segment = null;
+    const list = this.free.get(view.key);
+    if (list) list.push(view);
+    else this.free.set(view.key, [view]);
+  }
+
+  dispose(): void {
+    for (const t of this.templates.values()) {
+      t.terrain.dispose();
+      t.water.dispose();
+      for (const s of t.sheets) s.geometry.dispose();
+    }
+    this.root.traverse((o) => {
+      if (o instanceof THREE.InstancedMesh) o.dispose();
+    });
+  }
+}
