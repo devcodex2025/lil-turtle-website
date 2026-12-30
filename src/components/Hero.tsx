@@ -1,3 +1,4 @@
+import Ribbons from "./Ribbons";
 import HeroClient from "./HeroClient";
 import TokenAddress from "./TokenAddress";
 import { TOKEN_ADDRESS } from "@/services/tokenData";
@@ -5,6 +6,7 @@ import { TOKEN_ADDRESS } from "@/services/tokenData";
 export default function Hero() {
     return (
         <section id="home" className="relative isolate flex min-h-svh items-center overflow-hidden pt-24 pb-14 lg:pt-28 lg:pb-16">
+            <Ribbons />
             <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-4 px-5 sm:px-6 lg:grid-cols-2 lg:gap-10">
                 <div className="relative z-10 text-center lg:text-left">
                     <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-primary-green sm:text-sm">
