@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-bg-dark">
+    <main className="min-h-screen overflow-x-clip bg-bg-dark">
       <PriceWidget />
       <Hero />
       <About />

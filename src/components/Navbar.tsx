@@ -16,19 +16,14 @@ const NAV_LINKS = [
 
 export default function Navbar() {
     const [isScrolled, setIsScrolled] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [menuPath, setMenuPath] = useState<string | null>(null);
     const pathname = usePathname();
+    const isDesktop = useMinWidth(768);
+    const isMobileMenuOpen = menuPath !== null && menuPath === pathname && !isDesktop;
+    if (menuPath !== null && !isMobileMenuOpen) setMenuPath(null);
 
-    // Close mobile menu when route changes (prevent stale open state after navigation)
-    // AND GLOBAL STYLE GUARD:
-    // Jupiter Widget adds inline 'font-size: 10px' to <html> which breaks standard Tailwind 'rem' scaling.
-    // We use a MutationObserver to aggressively fight this pollution on non-buy pages.
-    // GLOBAL STYLE GUARD:
-    // Jupiter Widget adds inline 'font-size: 10px' to <html> which breaks standard Tailwind 'rem' scaling.
-    // We use a CSS class with !important to strictly enforce 16px on all non-buy pages.
+    // Jupiter sets an inline root font size on /buy. Restore the site scale elsewhere.
     useEffect(() => {
-        setIsMobileMenuOpen(false);
-
         const html = document.documentElement;
         if (pathname === '/buy') {
             // Remove server-set class so Jupiter can control the font-size on buy page
@@ -48,7 +43,7 @@ export default function Navbar() {
         // Trigger a resize so listeners re-evaluate breakpoints after we clean up Jupiter's changes
         try {
             window.dispatchEvent(new Event('resize'));
-        } catch (e) {
+        } catch {
             // ignore in non-browser environments
         }
 
@@ -60,7 +55,7 @@ export default function Navbar() {
                         html.style.removeProperty('font-size');
                         try {
                             window.dispatchEvent(new Event('resize'));
-                        } catch (e) {
+                        } catch {
                             // ignore
                         }
                     }
@@ -71,11 +66,6 @@ export default function Navbar() {
         return () => observer.disconnect();
     }, [pathname]);
 
-    // Close mobile menu when we are in desktop breakpoint
-    const isDesktop = useMinWidth(768);
-    useEffect(() => {
-        if (isDesktop) setIsMobileMenuOpen(false);
-    }, [isDesktop]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -89,13 +79,13 @@ export default function Navbar() {
     // Close menu on Escape and focus first link when opened
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') setIsMobileMenuOpen(false);
+            if (e.key === 'Escape') setMenuPath(null);
         };
 
         document.addEventListener('keydown', onKey);
         if (isMobileMenuOpen) {
             setTimeout(() => {
-                const first = document.querySelector(`a[href=\"${NAV_LINKS[0].href}\"]`) as HTMLAnchorElement | null;
+                const first = document.querySelector(`#mobile-menu a[href=\"${NAV_LINKS[0].href}\"]`) as HTMLAnchorElement | null;
                 first?.focus();
             }, 50);
         }
@@ -138,11 +128,8 @@ export default function Navbar() {
     if (pathname === '/play') return null;
 
     return (
-        <motion.nav
-            initial={{ y: -100 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.6 }}
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${isScrolled ? "bg-black/80 backdrop-blur-xl py-4" : "py-8 bg-transparent"
+        <nav
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${isScrolled ? "bg-black/80 backdrop-blur-xl py-3" : "py-4 lg:py-6 bg-transparent"
                 }`}
         >
             <div className="relative max-w-7xl mx-auto px-6 flex items-center justify-between">
@@ -153,6 +140,7 @@ export default function Navbar() {
                             src="/LilTurtleLogo.png"
                             alt="Lil Turtle - Premium Memecoin Logo"
                             fill
+                            sizes="48px"
                             className="object-contain"
                         />
                     </div>
@@ -180,18 +168,11 @@ export default function Navbar() {
 
                 {/* Mobile Menu Button */}
                 <button
-                    onClick={() => {
-                            try {
-                                if (!isDesktop) setIsMobileMenuOpen(!isMobileMenuOpen);
-                                else setIsMobileMenuOpen(false);
-                            } catch (e) {
-                                // ignore if window is not defined
-                            }
-                        }}
+                    onClick={() => setMenuPath(isMobileMenuOpen ? null : pathname)}
                     aria-expanded={isMobileMenuOpen}
                     aria-controls="mobile-menu"
                     aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-                    className="md:hidden nav-mobile-btn-force w-12 h-12 flex items-center justify-center text-white"
+                    className="hidden nav-mobile-btn-force w-12 h-12 items-center justify-center text-white"
                 >
                     <div className="space-y-2">
                         <span className={`block w-8 h-0.5 bg-white transition-transform duration-300 ${isMobileMenuOpen ? 'rotate-45 translate-y-2.5' : ''}`} />
@@ -212,10 +193,10 @@ export default function Navbar() {
                         animate={{ opacity: 1, height: "100vh" }}
                         exit={{ opacity: 0, height: 0 }}
                         className="md:hidden fixed inset-0 bg-black/95 backdrop-blur-xl z-40 pt-32 px-6"
-                        onClick={() => setIsMobileMenuOpen(false)}
+                        onClick={() => setMenuPath(null)}
                     >
                         <button
-                            onClick={() => setIsMobileMenuOpen(false)}
+                            onClick={() => setMenuPath(null)}
                             className="absolute top-8 right-6 text-white p-2 hover:text-primary-green transition-colors"
                             aria-label="Close menu"
                         >
@@ -225,7 +206,7 @@ export default function Navbar() {
                         </button>
                         <div className="flex flex-col gap-8 text-center mt-12 items-center">
                             {NAV_LINKS.map((link) => (
-                                <Link key={link.name} href={link.href} onClick={() => setIsMobileMenuOpen(false)} className="text-3xl font-black text-white hover:text-primary-green transition-colors">
+                                <Link key={link.name} href={link.href} onClick={() => setMenuPath(null)} className="text-3xl font-black text-white hover:text-primary-green transition-colors">
                                     {link.name}
                                 </Link>
                             ))}
@@ -234,8 +215,6 @@ export default function Navbar() {
                     </motion.div>
                 )}
             </AnimatePresence>
-        </motion.nav>
+        </nav>
     );
 }
-
-

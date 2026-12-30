@@ -1,69 +1,50 @@
-"use client";
-
 import HeroClient from "./HeroClient";
 import TokenAddress from "./TokenAddress";
-
-import { useState, useEffect } from "react";
+import { TOKEN_ADDRESS } from "@/services/tokenData";
 
 export default function Hero() {
-
     return (
-        <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-32">
-            {/* Background Elements */}
-            <div className="absolute inset-0 z-0">
-                <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary-green/20 rounded-full blur-[120px] animate-pulse-slow" />
-                <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-primary-gold/10 rounded-full blur-[120px] animate-pulse-slow" style={{ animationDelay: "2s" }} />
-            </div>
-
-            <div
-                className="max-w-7xl mx-auto px-6 relative z-10 grid gap-12 items-center grid-cols-1 lg:grid-cols-2"
-            >
-                {/* Text Content */}
-                <div className="text-center lg:text-left">
-                    <div className="inline-block px-4 py-2 rounded-full glass-card mb-6 border border-primary-green/30">
-                        <span className="text-primary-green font-bold tracking-wider text-sm uppercase">
-                            Community Driven Token
-                        </span>
-                    </div>
-
-                    <h1 className="text-6xl md:text-8xl font-black leading-tight mb-6">
-                        <span className="text-white">$LIL</span> <br />
+        <section id="home" className="relative isolate flex min-h-svh items-center overflow-hidden pt-24 pb-14 lg:pt-28 lg:pb-16">
+            <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-4 px-5 sm:px-6 lg:grid-cols-2 lg:gap-10">
+                <div className="relative z-10 text-center lg:text-left">
+                    <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-primary-green sm:text-sm">
+                        <svg aria-hidden="true" viewBox="0 0 24 20" className="w-5 fill-current">
+                            <path d="M4 0h20l-4 4H0zm-4 8h20l4 4H4zm4 8h20l-4 4H0z" />
+                        </svg>
+                        Community token on Solana
+                    </p>
+                    <h1 className="mt-5 text-[clamp(4rem,18vw,7rem)] leading-[0.88] font-black tracking-[-0.035em] lg:text-[clamp(6rem,10vw,8.5rem)]">
+                        $LIL<br />
                         <span className="text-gradient-gold">TURTLE</span>
                     </h1>
-
-                    <p className="text-gray-400 text-xl md:text-2xl mb-8 max-w-lg mx-auto lg:mx-0 font-light">
-                        The most stylish token in your portfolio. Join the elite club of holders.
+                    <p className="mx-auto mt-6 max-w-sm text-lg leading-snug text-gray-300 sm:text-xl lg:mx-0">
+                        Meet the little turtle behind the token and race through the jungle in Turbo Shell.
                     </p>
-
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+                    <div className="mt-7 flex flex-wrap justify-center gap-3 font-bold sm:text-lg lg:justify-start">
                         <a
-                            href="#about"
-                            className="px-8 py-4 bg-primary-green text-black font-bold text-lg rounded-xl hover:bg-white transition-all duration-300 transform hover:scale-105 glow-green"
-                        >
-                            Explore Ecosystem
-                        </a>
-                        <a
-                            href="https://pump.fun/coin/CVGcZCShuPZJKAHe3VE4FBR4jo6jpL9Z9xP9Wigmpump"
+                            href={`https://pump.fun/coin/${TOKEN_ADDRESS}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-8 py-4 glass-card text-white font-bold text-lg rounded-xl hover:border-primary-gold hover:text-primary-gold transition-all duration-300"
+                            className="inline-flex items-center gap-2 rounded-xl bg-primary-green px-5 py-3.5 text-black transition-colors hover:bg-white sm:px-7"
                         >
                             Buy Token
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M4 16 16 4M4 4h12v12" />
+                            </svg>
+                        </a>
+                        <a href="#game" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3.5 transition-colors hover:border-primary-green hover:text-primary-green sm:px-7">
+                            <svg aria-hidden="true" width="15" height="16" viewBox="0 0 15 16" fill="currentColor">
+                                <path d="M2 1 14 8 2 15Z" />
+                            </svg>
+                            Turbo Shell
                         </a>
                     </div>
+                    <div className="mt-5 hidden items-center gap-3 text-sm text-gray-400 lg:flex">
+                        Contract <TokenAddress />
+                    </div>
                 </div>
-
-                {/* 3D Model Viewer – client component */}
                 <HeroClient />
             </div>
-
-            {/* Token address: bottom-right of the first screen (desktop) */}
-            <div className="hidden md:block absolute bottom-8 right-8 z-20">
-                <TokenAddress variant="compact" />
-            </div>
-
-            {/* Scroll Indicator Removed */}
-
         </section>
     );
 }

@@ -1,23 +1,53 @@
 "use client";
 
-import { motion } from "framer-motion";
-import Turtle3DViewer from "./Turtle3DViewer";
+import dynamic from "next/dynamic";
+import Image from "next/image";
+import { Component, useState, type ReactNode } from "react";
+
+const Turtle3DViewer = dynamic(() => import("./Turtle3DViewer"), { ssr: false });
+
+// Keep the server-rendered portrait if WebGL or the model fails to load.
+class ViewerBoundary extends Component<{ children: ReactNode; onFailure: () => void }> {
+    state = { failed: false };
+
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+
+    componentDidCatch() {
+        this.props.onFailure();
+    }
+
+    render() {
+        return this.state.failed ? null : this.props.children;
+    }
+}
 
 export default function HeroClient() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8, rotate: 10 }}
-      animate={{ opacity: 1, scale: 1, rotate: 0 }}
-      transition={{ duration: 1.2, ease: "easeOut" }}
-      className="relative"
-    >
-      <div className="relative z-10">
-        <Turtle3DViewer />
-      </div>
+    const [ready, setReady] = useState(false);
 
-      {/* Decorative Ring */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] border border-primary-green/20 rounded-full animate-[spin_20s_linear_infinite]" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[140%] h-[140%] border border-primary-gold/10 rounded-full animate-[spin_30s_linear_infinite_reverse]" />
-    </motion.div>
-  );
+    return (
+        <div className="relative mx-auto aspect-square w-full max-w-[min(48svh,26rem)] lg:max-w-[min(74svh,38rem)]">
+            <div aria-hidden="true" className="absolute -inset-[40%] -z-10 bg-[radial-gradient(ellipse,#00ff9d26,transparent_66%)]" />
+            <div aria-hidden="true" className="absolute inset-[4%] rounded-full border border-primary-green/20">
+                <div className="absolute inset-[9%] rounded-full border border-primary-green/10" />
+                <div className="absolute -inset-x-[15%] inset-y-[27%] -rotate-[23deg] rounded-[100%] border border-primary-gold/25">
+                    <div className="absolute top-1/2 -left-1 size-2 rounded-full bg-primary-gold" />
+                </div>
+                <div className="absolute top-[14%] left-[14%] size-2.5 rounded-full bg-primary-green shadow-[0_0_16px_#00ff9d]" />
+            </div>
+            <div aria-hidden="true" className="absolute inset-x-[25%] bottom-[4%] h-[6%] rounded-[100%] bg-black blur-md" />
+            <Image
+                src="/turtle-portrait.webp"
+                alt="Lil Turtle"
+                fill
+                unoptimized
+                preload
+                className={`pointer-events-none transition-opacity duration-300 motion-reduce:transition-none ${ready ? "opacity-0" : "opacity-100"}`}
+            />
+            <ViewerBoundary onFailure={() => setReady(false)}>
+                <Turtle3DViewer onReady={setReady} />
+            </ViewerBoundary>
+        </div>
+    );
 }
