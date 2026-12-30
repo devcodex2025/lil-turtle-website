@@ -31,11 +31,11 @@ export default function Home() {
     <main className="min-h-screen overflow-x-clip bg-bg-dark">
       <PriceWidget />
       <Hero />
+      <GamePromo />
+      <Ticker />
       <About />
       <Statistics />
       <Story />
-      <GamePromo />
-      <Ticker />
       <TokenLaunch />
       <Footer />
     </main>

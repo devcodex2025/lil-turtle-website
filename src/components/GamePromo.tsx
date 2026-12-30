@@ -2,125 +2,120 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { useState } from "react";
 
-const HIGHLIGHTS = [
-    "Three lanes of jungle with river bridges, waterfalls, rock arches and ruins.",
-    "Fill the Turbo ring, then smash striped obstacles in a spinning shell.",
-    "Two turtles to choose from: Bowler and Wizard.",
-    "Keyboard and touch controls, with best scores saved on your device.",
+const screenshots = [
+    { file: "gameplay.png", alt: "Bowler spins through the jungle in Turbo mode beside a waterfall" },
+    { file: "characters.jpg", alt: "Choose Bowler or Wizard on the Turbo Shell start screen" },
+    { file: "jump.jpg", alt: "Wizard jumps over a striped log to collect coins" },
+    { file: "bridge.jpg", alt: "Wizard races towards a three-lane wooden bridge across the river" },
 ];
 
-const KEYS = [
-    { keys: ["←", "→"], label: "move" },
-    { keys: ["↑"], label: "jump" },
-    { keys: ["↓"], label: "slide" },
-    { keys: ["Shift"], label: "Turbo" },
-];
+function GameGallery() {
+    const [current, setCurrent] = useState(0);
+    const shot = screenshots[current];
 
-export default function GamePromo() {
-    const ref = useRef(null);
-    const isInView = useInView(ref, { once: true, margin: "-100px" });
-    const reduceMotion = useReducedMotion();
-
-    const reveal = (delay = 0, x = 0) => ({
-        initial: reduceMotion ? false : { opacity: 0, x, y: x === 0 ? 30 : 0 },
-        animate: isInView || reduceMotion ? { opacity: 1, x: 0, y: 0 } : {},
-        transition: { duration: 0.7, delay },
-    });
+    function step(direction: number) {
+        setCurrent(index => (index + direction + screenshots.length) % screenshots.length);
+    }
 
     return (
-        <section id="game" aria-labelledby="game-title" className="relative py-32 px-6 overflow-hidden" ref={ref}>
-            <div className="absolute left-0 bottom-0 w-1/2 h-1/2 bg-gradient-to-tr from-primary-green/10 to-transparent blur-3xl -z-10" aria-hidden="true" />
-
-            <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-16 items-center">
-                {/* Gameplay screenshot */}
-                <motion.div {...reveal(0.1, -40)} className="order-2 lg:order-1">
-                    <div className="glass-card p-2 rounded-3xl border border-primary-green/30 overflow-hidden">
-                        <div className="relative aspect-video rounded-2xl overflow-hidden">
-                            <Image
-                                src="/turbo-shell/gameplay.png"
-                                alt="Lil Turtle in a bowler hat speeding along a jungle river bridge in Turbo Shell"
-                                fill
-                                sizes="(max-width: 1024px) 100vw, 50vw"
-                                className="object-cover"
-                            />
-                        </div>
-                    </div>
-                </motion.div>
-
-                {/* Copy and CTA */}
-                <motion.div {...reveal(0, 40)} className="order-1 lg:order-2">
-                    <span className="inline-block px-4 py-2 rounded-full glass-card mb-6 border border-primary-gold/30 text-primary-gold font-bold tracking-wider text-sm uppercase">
-                        Free browser game
-                    </span>
-
-                    <h2 id="game-title" className="text-5xl md:text-7xl font-black text-white mb-4 leading-none">
-                        TURBO <span className="text-gradient-gold">SHELL</span>
-                    </h2>
-                    <p className="text-primary-green font-bold tracking-wider uppercase mb-6">
-                        Slow by nature. Fast by choice.
-                    </p>
-                    <p className="text-gray-300 text-lg leading-relaxed mb-8">
-                        A 3D endless runner starring Lil Turtle. Dodge rocks, gaps and water, collect coins, and trigger Turbo to spin through anything striped. It runs right in your browser, so there is nothing to install.
-                    </p>
-
-                    <ul className="space-y-3 mb-8">
-                        {HIGHLIGHTS.map((item) => (
-                            <li key={item} className="flex gap-3 text-gray-300 text-lg leading-snug">
-                                <span className="mt-2.5 w-2 h-2 rounded-sm bg-primary-gold shrink-0" aria-hidden="true" />
-                                <span>{item}</span>
-                            </li>
-                        ))}
-                    </ul>
-
-                    <div className="glass-card rounded-2xl p-5 mb-8">
-                        <p className="text-xs font-bold uppercase tracking-widest text-primary-green mb-3">
-                            Controls
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-gray-300">
-                            {KEYS.map((item) => (
-                                <span key={item.label} className="flex items-center gap-1.5">
-                                    {item.keys.map((key) => (
-                                        <kbd
-                                            key={key}
-                                            className="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-lg border border-white/15 bg-white/5 font-sans text-sm font-bold text-white"
-                                        >
-                                            {key}
-                                        </kbd>
-                                    ))}
-                                    <span>{item.label}</span>
-                                </span>
-                            ))}
-                        </div>
-                        <p className="mt-3 text-sm text-gray-400">
-                            On a phone, swipe to move, jump and slide. Tap the shell button to activate Turbo.
-                        </p>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                        <Link
-                            href="/play"
-                            className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-primary-green text-black font-black text-lg rounded-xl hover:bg-white transition-all duration-300 transform hover:scale-105 glow-green focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-gold"
+        <div
+            role="group"
+            aria-label="Turbo Shell screenshots"
+            aria-roledescription="carousel"
+            className="min-w-0"
+            onKeyDown={event => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                step(event.key === "ArrowLeft" ? -1 : 1);
+            }}
+        >
+            <figure className="relative aspect-video overflow-hidden rounded-2xl bg-white/5 sm:rounded-3xl">
+                <Image
+                    src={`/turbo-shell/${shot.file}`}
+                    alt={shot.alt}
+                    fill
+                    sizes="(max-width: 1023px) 100vw, 730px"
+                    className="object-cover"
+                />
+                <figcaption className="sr-only" aria-live="polite">
+                    {current + 1} of {screenshots.length}. {shot.alt}
+                </figcaption>
+            </figure>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="grid w-full grid-cols-4 gap-2 sm:w-[65%] sm:gap-3">
+                    {screenshots.map(({ file }, index) => (
+                        <button
+                            key={file}
+                            type="button"
+                            aria-label={`Show screenshot ${index + 1}`}
+                            aria-pressed={index === current}
+                            onClick={() => setCurrent(index)}
+                            className="relative aspect-video min-h-11 cursor-pointer overflow-hidden rounded-lg opacity-60 ring-primary-green ring-offset-2 ring-offset-bg-dark transition-opacity hover:opacity-100 aria-pressed:opacity-100 aria-pressed:ring-2"
                         >
-                            <PlayIcon />
-                            Play Turbo Shell
-                        </Link>
-                        <span className="text-sm text-gray-400">
-                            Free to play. No wallet or token needed.
-                        </span>
-                    </div>
-                </motion.div>
+                            <Image src={`/turbo-shell/${file}`} alt="" fill sizes="120px" className="object-cover" />
+                        </button>
+                    ))}
+                </div>
+                <div className="flex items-center gap-2">
+                    <span aria-hidden="true" className="mr-2 text-sm font-semibold tabular-nums">
+                        0{current + 1} <span className="text-gray-400">/ 0{screenshots.length}</span>
+                    </span>
+                    {[-1, 1].map(direction => (
+                        <button
+                            key={direction}
+                            type="button"
+                            aria-label={direction < 0 ? "Previous screenshot" : "Next screenshot"}
+                            className="grid size-11 cursor-pointer place-items-center rounded-full border border-white/20 transition-colors hover:border-primary-green hover:text-primary-green"
+                            onClick={() => step(direction)}
+                        >
+                            <svg className={direction < 0 ? "rotate-180" : ""} aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M3 12h17m-7-7 7 7-7 7" />
+                            </svg>
+                        </button>
+                    ))}
+                </div>
             </div>
-        </section>
+        </div>
     );
 }
 
-function PlayIcon(): ReactNode {
+export default function GamePromo() {
     return (
-        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M8 5.14v13.72a1 1 0 0 0 1.54.84l10.29-6.86a1 1 0 0 0 0-1.68L9.54 4.3A1 1 0 0 0 8 5.14Z" />
-        </svg>
+        <section id="game" aria-labelledby="game-title" className="scroll-mt-16 border-t border-white/10 px-5 py-14 sm:px-6 lg:py-28">
+            <div className="mx-auto grid max-w-[77rem] items-center gap-9 lg:grid-cols-[2fr_3fr] lg:gap-14">
+                <div>
+                    <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.18em] text-primary-green sm:text-sm">
+                        <svg aria-hidden="true" width="24" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M7 5h10q3 0 4 5l1 7q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-7q1-5 4-5Z" />
+                            <path d="M6 10h4M8 8v4m6-1h.1M17 9h.1" />
+                        </svg>
+                        Free browser game
+                    </p>
+                    <h2 id="game-title" className="mt-4 text-[clamp(2.5rem,10vw,5rem)] leading-[0.92] font-black tracking-[-0.04em] lg:text-[clamp(4rem,6.8vw,6rem)]">
+                        TURBO <span className="text-gradient-gold lg:block lg:w-fit">SHELL</span>
+                    </h2>
+                    <p className="mt-5 max-w-lg text-lg leading-relaxed text-gray-300">
+                        Pick Bowler or Wizard and see how far you can run. Jump over logs, slide under gates and grab orbs to charge Turbo. Once the ring fills, spin straight through striped obstacles.
+                    </p>
+                    <div className="mt-7 flex flex-wrap items-center gap-4">
+                        <Link href="/play" prefetch={false} className="inline-flex items-center gap-3 rounded-xl bg-primary-green px-7 py-3.5 text-lg font-bold text-black transition-colors hover:bg-white">
+                            <svg aria-hidden="true" width="16" height="18" viewBox="0 0 15 16" fill="currentColor">
+                                <path d="M2 1 14 8 2 15Z" />
+                            </svg>
+                            Play Turbo Shell
+                        </Link>
+                        <span className="text-sm text-gray-400">No wallet needed</span>
+                    </div>
+                    <details className="mt-5 max-w-md text-sm leading-relaxed text-gray-300">
+                        <summary className="w-fit cursor-pointer font-semibold text-white hover:text-primary-green">How to play</summary>
+                        <p className="mt-2">Use ← → to switch lanes, ↑ to jump, ↓ to slide and Shift for Turbo.</p>
+                        <p>On mobile, swipe in any direction and tap the shell for Turbo.</p>
+                    </details>
+                </div>
+                <GameGallery />
+            </div>
+        </section>
     );
 }
