@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import CircularBuy from '../CircularBuy';
 import GamePromo from '../GamePromo';
 
@@ -19,7 +19,8 @@ describe('Homepage actions', () => {
     fireEvent.keyDown(shot(4), { key: 'ArrowRight' });
     expect(shot(1)).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(shot(2));
-    expect(screen.getByRole('img')).toHaveAccessibleName(/Bowler or Wizard/);
+    const preview = within(screen.getByRole('figure'));
+    expect(preview.getByRole('img')).toHaveAccessibleName(/Bowler or Wizard/);
     expect(screen.getByRole('link', { name: 'Play Turbo Shell' })).toHaveAttribute('href', '/play');
   });
 });
