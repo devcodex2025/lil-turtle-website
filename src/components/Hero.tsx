@@ -1,3 +1,4 @@
+import PriceWidget from "./PriceWidget";
 import Ribbons from "./Ribbons";
 import HeroClient from "./HeroClient";
 import TokenAddress from "./TokenAddress";
@@ -43,6 +44,7 @@ export default function Hero() {
                     </div>
                     <div className="mt-5 hidden items-center gap-3 text-sm text-gray-400 lg:flex">
                         Contract <TokenAddress />
+                        <PriceWidget />
                     </div>
                 </div>
                 <HeroClient />

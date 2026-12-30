@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { fetchTokenInfo, TokenInfo } from "@/services/tokenData";
 
@@ -24,34 +23,17 @@ export default function PriceWidget() {
         return `$${p.toFixed(6)}`;
     };
 
+    if (!tokenInfo) return null;
+    const change = tokenInfo.priceChange24h;
+
     return (
-        <Link href="/buy" aria-label="Buy Lil Turtle token">
-            <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 1 }}
-                className="fixed top-24 right-6 z-40 hidden md:flex items-center gap-3 px-4 py-2 glass-card rounded-full border border-primary-green/30 hover:border-primary-green transition-colors cursor-pointer group"
-            >
-            <div className="w-2 h-2 rounded-full bg-primary-green animate-pulse" />
-
-            <div className="flex flex-col">
-                <span className="text-xs text-gray-400 font-bold tracking-wider">
-                    {tokenInfo?.symbol || "LILTURTLE"}
-                </span>
-                <span className="text-sm font-black text-white group-hover:text-primary-green transition-colors">
-                    {tokenInfo ? formatPrice(tokenInfo.price) : "Loading..."}
-                </span>
-            </div>
-
-            {tokenInfo && (
-                <div className={`flex items-center text-xs font-bold px-2 py-0.5 rounded-md ${tokenInfo.priceChange24h >= 0 ? 'text-primary-green bg-primary-green/10' : 'text-red-500 bg-red-500/10'}`}>
-                    <svg className={`w-3 h-3 mr-1 ${tokenInfo.priceChange24h < 0 ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                    </svg>
-                    {Math.abs(tokenInfo.priceChange24h).toFixed(2)}%
-                </div>
-            )}
-        </motion.div>
+        <Link href="/buy" className="flex items-center gap-2 border-l border-white/20 pl-3 font-semibold text-white tabular-nums hover:underline">
+            <span className="sr-only">{tokenInfo.symbol} price</span>
+            {formatPrice(tokenInfo.price)}
+            <span className={change >= 0 ? "text-primary-green" : "text-red-400"}>
+                {change > 0 ? "+" : ""}{change.toFixed(2)}%
+            </span>
+            <span className="text-xs font-normal text-gray-400">24h</span>
         </Link>
     );
 }

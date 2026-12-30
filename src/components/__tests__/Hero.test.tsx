@@ -1,9 +1,11 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { render, screen, act, waitFor } from '@testing-library/react';
+import { render, act, waitFor } from '@testing-library/react';
 
 // Stub the heavy HeroClient (3D canvas) to avoid ResizeObserver / WebGL needs in jsdom
 vi.mock('../HeroClient', () => ({ default: () => <div data-testid="hero-client-mock" /> }));
+
+vi.mock('../PriceWidget', () => ({ default: () => null }));
 
 import Hero from '../Hero';
 
@@ -24,7 +26,7 @@ describe('Hero layout', () => {
 
     // Simulate resize to a large desktop viewport and ensure no JS toggles the layout
     act(() => {
-      (global as any).innerWidth = 1400;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1400 });
       window.dispatchEvent(new Event('resize'));
     });
 

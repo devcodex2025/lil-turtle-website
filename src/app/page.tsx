@@ -6,7 +6,7 @@ import GamePromo from "@/components/GamePromo";
 import Ticker from "@/components/Ticker";
 import TokenLaunch from "@/components/TokenLaunch";
 import Footer from "@/components/Footer";
-import PriceWidget from "@/components/PriceWidget";
+import CircularBuy from "@/components/CircularBuy";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen overflow-x-clip bg-bg-dark">
-      <PriceWidget />
+    <main className="min-h-screen overflow-x-clip bg-bg-dark max-md:[&>footer]:pb-28">
+      <CircularBuy />
       <Hero />
       <GamePromo />
       <Ticker />
