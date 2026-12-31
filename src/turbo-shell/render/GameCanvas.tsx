@@ -120,14 +120,17 @@ class Stage {
     const drift = settings.reducedMotion || phase === "menu" ? 0 : Math.sin(engine.distance * 0.0042) * 0.00055 + Math.sin(engine.distance * 0.0013) * 0.0004;
     shared.uBend.value.set(THREE.MathUtils.damp(shared.uBend.value.x, drift, 1.5, step), -0.00055);
 
-    const colors = this.tones[levelAt(sim.d)];
+    const stage = phase === "menu" ? useGame.getState().preview : levelAt(sim.d);
+    shared.uStage.value = stage;
+    const colors = this.tones[stage];
     const weight = 1 - Math.exp(-step*2);
     this.sun.color.lerp(colors.sun,weight);
     this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
-    this.world.update(sim, engine.distance, engine.time);
+    this.sky.material.uniforms.haze.value.lerp(colors.sky,weight);
+    this.world.update(sim, engine.distance, engine.time, stage);
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");
-    if (!paused) this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time);
+    if (!paused) this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage);
     this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio);
     this.camera.update(camera, engine, phase, step, settings.reducedMotion);
     this.sky.position.copy(camera.position);

@@ -7,6 +7,7 @@ import * as THREE from "three";
  */
 export const shared = {
   uTime: { value: 0 },
+  uStage: { value: 0 },
   uBend: { value: new THREE.Vector2(0, 0) },
   uSunView: { value: new THREE.Vector3(0, 1, 0) },
   uNoise: { value: null as THREE.Texture | null },
@@ -116,10 +117,10 @@ function createTerrain(): THREE.MeshStandardMaterial {
   return enhance(material, {
     patch: (shader) => {
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nattribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position;\nvRuins = aRuins;\nvUp = normal;");
+        .replace("#include <common>", "#include <common>\nuniform int uStage; attribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime; uniform int uStage;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <color_fragment>", /* glsl */ `
           vec2 g = vGround.xz;
           vec4 broad = texture2D(uNoise, g / 20.0);
@@ -171,12 +172,28 @@ function createTerrain(): THREE.MeshStandardMaterial {
           float stripe = smoothstep(3.44,3.56,ax)*(1.-smoothstep(3.77,3.88,ax));
           lagoon = mix(lagoon, mix(vec3(1.),vec3(1.,0.21,0.025),step(1.,mod(g.y,2.))),stripe);
           lagoon += vec3(0.58,0.85,1.)*smoothstep(0.82,0.98,crest + swell*0.15);
-          float channel = (1.-smoothstep(3.82,4.28,ax+wob*0.14))*smoothstep(-0.12,-0.01,vGround.y);
-          diffuseColor.rgb = mix(ground, lagoon,channel);
+          float surface = smoothstep(-0.2,-0.01,vGround.y);
+          if (uStage == 1) {
+            vec3 street = vec3(0.145,0.17,0.235)*(0.82+0.35*fine.g);
+            float dash = (1.-smoothstep(0.035,0.064,abs(ax-1.2)))*step(2.,mod(g.y,4.));
+            street = mix(street,vec3(1.,0.77,0.28),dash);
+            ground = mix(ground,mix(street,stone,step(4.,ax)),surface);
+          } else if (uStage == 2) {
+            vec3 snow = mix(vec3(0.38,0.61,0.88),vec3(0.96,0.99,1.),0.56*mid.g+0.44*fine.g);
+            float tracks = smoothstep(0.16,0.28,abs(mod(g.x+1.2,2.4)-1.2));
+            ground = mix(ground,snow*(0.84+0.16*tracks),surface);
+          } else if (uStage == 3) {
+            ground = mix(ground,lagoon,surface);
+          } else if (uStage == 4) {
+            vec3 rock = mix(vec3(0.14,0.09,0.25),vec3(0.41,0.34,0.54),slab)*(1.-joint*0.55);
+            float trim = 1.-smoothstep(0.045,0.079,abs(ax-3.62));
+            ground = mix(ground,mix(rock,vec3(1.,0.64,0.15),trim),surface);
+          }
+          diffuseColor.rgb = ground;
         `)
         .replace("#include <roughnessmap_fragment>", `
           #include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor,0.18,channel);
+          roughnessFactor = mix(roughnessFactor,0.18,uStage == 3 ? surface : 0.0);
         `)
         .replace("#include <normal_fragment_maps>", /* glsl */ `
           vec2 hx = vec2(texture2D(uNoise, (vGround.xz + vec2(0.06, 0.0)) / 2.5).r - texture2D(uNoise, (vGround.xz - vec2(0.06, 0.0)) / 2.5).r,
@@ -282,7 +299,7 @@ export function createSky(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateri
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { ...shared, top: { value: PALETTE.skyTop }, mid: { value: PALETTE.skyMid.clone() }, low: { value: PALETTE.skyLow }, haze: { value: PALETTE.fog }, sun: { value: SUN } },
+    uniforms: { ...shared, top: { value: PALETTE.skyTop }, mid: { value: PALETTE.skyMid.clone() }, low: { value: PALETTE.skyLow }, haze: { value: PALETTE.fog.clone() }, sun: { value: SUN } },
     vertexShader: "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: /* glsl */ `
       uniform vec3 top, mid, low, haze, sun; uniform float uTime; uniform sampler2D uNoise; varying vec3 vDir;

@@ -1,0 +1,106 @@
+import * as T from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Rng } from "../core/rng";
+import type { LEVELS } from "../core/levels";
+
+export type Location = typeof LEVELS[number]["location"];
+
+// Batch each stretch into a single draw. Decorations stay outside the three lanes.
+export function landmarks(location: Exclude<Location,"jungle">, variant: number) {
+  const parts: T.BufferGeometry[] = [];
+  const rng = new Rng(823+variant*67);
+  function put(geometry:T.BufferGeometry, color:string, x:number,y:number,z:number) {
+    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    g.deleteAttribute("uv");
+    g.translate(x,y,z);
+    const col = new T.Color(color);
+    const data = new Float32Array(g.attributes.position.count*3);
+    for (let i=0;i<data.length;i+=3) col.toArray(data,i);
+    g.setAttribute("color",new T.BufferAttribute(data,3));
+    parts.push(g);
+  }
+  function box(c:string,x:number,y:number,z:number,w:number,h:number,d:number) {
+    put(new T.BoxGeometry(w,h,d),c,x,y,z);
+  }
+  const white = "#fff9e7", navy = "#19395a", gold = "#ffc151";
+  for (const side of [-1,1]) {
+    const x = (n:number)=>n*side;
+    if (location === "city") {
+      const facades = ["#f48a72","#fcbd50","#52b4be","#ec6b88","#9eb2ff"];
+      for (let i=0;i<5;i++) {
+        const z = -4-i*8, h = rng.int(3)*2.45+6.2;
+        const wall = facades[(i + variant*2 + (side===1 ? 2 : 0))%5];
+        box(wall,x(10),h/2-1,z,6,h+2,7.86);
+        box(white,x(10),h,z,6.6,0.32,8);
+        box("#cc5941",x(10),h+0.39,z,6.2,0.5,7.8);
+        for (let y=1.6;y<h;y+=2.45) for (const dz of [-2.36,0,2.36]) {
+          box(white,x(6.96),y,z+dz,0.17,1.89,1.62);
+          box(navy,x(6.85),y,z+dz,0.11,1.63,1.34);
+          box("#74ccec",x(6.77),y+0.23,z+dz,0.055,0.94,1.14);
+          box(white,x(6.69),y-0.88,z+dz,0.52,0.14,1.78);
+        }
+        for (let k=0;k<9;k++) box(k%2 ? white : "#eb494a",x(6.19),2.77,z+(k-4)*0.61,1.85,0.26,0.61);
+        box(navy,x(4.54),1.67,z+3,0.12,3.6,0.12);
+        box(gold,x(4.54),3.49,z+3,0.43,0.58,0.43);
+        put(new T.ConeGeometry(0.47,0.32,4),navy,x(4.54),3.92,z+3);
+      }
+      for (let i=0;i<20;i++) box(i%2 ? white : "#ff5738",x(4),0.1,-i*2-1,0.35,0.27,2);
+    }
+    if (location === "alpine") {
+      for (let i=0;i<4;i++) {
+        const z = -10*i-4, h = rng.range(14,27);
+        put(new T.ConeGeometry(12,h,6),"#6381a4",x(25),h/2,z);
+        put(new T.ConeGeometry(6.6,h*0.52,6),"#e9fbff",x(25),h*0.74,z);
+      }
+      for (let i=0;i<21;i++) {
+        const z = -rng.range(0,40), s = rng.range(0.68,1.5), p=x(rng.range(6.3,16));
+        box("#634749",p,0.34,z,0.31,2.8,0.31);
+        for (let k=0;k<3;k++) {
+          const r = (1.58-k*0.27)*s, y = (1.95+k*1.1)*s;
+          put(new T.ConeGeometry(r,2.75*s,7),"#185361",p,y,z);
+          put(new T.ConeGeometry(r*0.9,2.5*s,7),"#e4f5ff",p,y+0.28*s,z);
+        }
+      }
+      for (let i=0;i<4;i++) {
+        const z = -i*10-4;
+        box(navy,x(4.47),1,z,0.072,2.4,0.072);
+        box(side<0 ? "#fe3b3c" : "#168dff",x(4.93),1.82,z,0.92,0.64,0.065);
+      }
+    }
+    if (location === "ocean") {
+      for (let i=0;i<5;i++) {
+        const z = -i*8-2;
+        put(new T.SphereGeometry(0.315,10,6),"#ff6124",x(4.12),0.12,z);
+        put(new T.CylinderGeometry(0.317,0.317,0.11,10),white,x(4.12),0.12,z);
+      }
+      const z = -rng.range(6,34), p = x(rng.range(8,12));
+      put(new T.CylinderGeometry(1.92,1.37,0.78,8).scale(1,1,0.55),white,p,0.1,z);
+      box(navy,p,2.53,z,0.083,5.3,0.083);
+      for (const dir of [-1,1]) {
+        const sail = new T.Shape();
+        sail.moveTo(dir*0.12,0.67);
+        sail.lineTo(dir*1.68,0.67);
+        sail.lineTo(dir*0.12,dir===1 ? 5.05 : 3.85);
+        sail.closePath();
+        put(new T.ExtrudeGeometry(sail,{depth:0.055,bevelEnabled:false}),dir===1 ? "#ff664e" : white,p,0,z);
+      }
+      put(new T.IcosahedronGeometry(5,1).scale(1.36,0.4,1),"#edc378",x(17),-0.82,-19);
+    }
+    if (location === "temple") {
+      for (let i=0;i<4;i++) {
+        const z = -i*10-4;
+        for (let step=0;step<4;step++) box("#59477e",x(12),step*1.35,z,12-step*2,1.4,9-step*1.3);
+        box("#382e61",x(5.36),2.62,z,1.6,5.65,1.6);
+        for (const y of [0.46,3.9,5.32]) box(gold,x(5.36),y,z,1.84,0.29,1.84);
+        put(new T.OctahedronGeometry(0.91).scale(0.77,1.43,0.77),"#5cffed",x(5.36),6.8,z);
+        box("#6afde0",x(4.53),2.32,z,0.075,2.43,0.19);
+        if (side>0 && i===2) {
+          box("#352952",0,5.6,z,12.5,0.9,1.6);
+          box(gold,0,6.1,z,13,0.2,1.85);
+          for (let k=-2;k<=2;k++) put(new T.OctahedronGeometry(0.68),gold,k*0.94,7.18-Math.abs(k)*0.27,z);
+        }
+      }
+    }
+  }
+  return mergeGeometries(parts);
+}

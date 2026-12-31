@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { LEVELS } from "../core/levels";
+import { LEVELS, RIDE_LABEL } from "../core/levels";
 import type { Engine } from "../engine";
 import { CHARACTERS } from "../render/characters";
 import { useGame } from "../state/store";
 import { Button, Dialog, Icon, Logo } from "./primitives";
 
 export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }) {
+  const preview = useGame(s=>s.preview);
   const best = useGame(s => s.records[0]?.score ?? 0);
   const setPanel = useGame(s => s.setPanel);
   const showRiders = useGame(s => s.panel === "riders");
@@ -32,7 +33,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       <div className="tsg-intro">
         <Logo />
-        <p>Pick one of 40 riders and rocket through five tropical levels on your jet skate.</p>
+        <p>Pick one of 40 riders. Run, skate, snowboard and surf through five worlds.</p>
       </div>
       <div className="tsg-preview">
         <div className="tsg-picker">
@@ -56,7 +57,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         </Dialog>}
       <div className="tsg-start">
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
-          {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>Start</> : "Loading course…"}
+          {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>{preview ? "Start from L1" : "Start"}</> : "Loading course…"}
         </Button>
         <p className="tsg-keys" aria-label="Controls">
           <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
@@ -64,10 +65,13 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         </p>
       </div>
       <section className="tsg-course" aria-label="Course map">
-        <div><h2>Course map</h2><span>Personal best <b>{best.toLocaleString("en-US")}</b></span></div>
+        <div><h2>Preview levels</h2><span>Personal best <b>{best.toLocaleString("en-US")}</b></span></div>
         <ol>{LEVELS.map((l,i) => (
           <li key={l.name} style={{"--stage":l.sky} as React.CSSProperties}>
-            <b>{i+1}</b><span>{l.name}<small>{l.start.toLocaleString("en-US")} m</small></span>
+            <button type="button" aria-pressed={preview === i} data-testid={`preview-${i+1}`}
+              onClick={()=>useGame.setState({preview:i})}>
+              <b>{i+1}</b><span>{l.name}<small>{RIDE_LABEL[l.ride]}</small></span>
+            </button>
           </li>
         ))}</ol>
       </section>

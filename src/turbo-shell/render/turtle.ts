@@ -120,9 +120,9 @@ export class TurtleRig {
   land(strength: number) { this.landing = strength; }
   reset() { this.hit = this.duck = this.landing = 0; }
 
-  update(mood: Mood, sim: Simulation, dt: number, time: number) {
+  update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d)) {
     const menu = mood === "menu", dead = mood === "dead";
-    const ride = menu ? "skate" : LEVELS[levelAt(sim.d)].ride;
+    const ride = LEVELS[stage].ride;
     const running = ride === "run";
     const surfing = ride === "surf";
     this.surf.board.visible = surfing;
@@ -141,7 +141,7 @@ export class TurtleRig {
     const arc = Math.sin(Math.PI*this.hit);
     const sway = Math.sin(time*2.2);
     const body = this.rider;
-    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? 0.86 : dead ? 0 : Math.PI - drift*0.32, 11, dt);
+    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
     this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(this.snow.visible ? 0.35 : 0.21),14,dt);
     const air = !sim.grounded && !sim.falling;
     const swell = surfing && !air ? Math.sin(sim.d*0.83)*0.043 : 0;
@@ -153,7 +153,7 @@ export class TurtleRig {
     const stride = Math.sin(sim.d*2.5)*gait;
     const stance = STANCES[ride];
     body.position.y = stance.height + arc*0.62 + Math.abs(stride)*0.045;
-    body.rotation.y = menu ? -0.84 : running ? stride*0.075 : -stance.turn;
+    body.rotation.y = menu ? (running ? 0 : -0.84) : running ? stride*0.075 : -stance.turn;
     // Shift weight back over the heels and fold from the hips. Feet stay
     // planted, while knees travel forward and the neck counter-rotates.
     const bend = tuck + this.landing*0.38*(1-tuck);

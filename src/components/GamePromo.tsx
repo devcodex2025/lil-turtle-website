@@ -97,7 +97,7 @@ export default function GamePromo() {
                         TURBO <span className="text-gradient-gold lg:block lg:w-fit">SHELL</span>
                     </h2>
                     <p className="mt-5 max-w-lg text-lg leading-relaxed text-gray-300">
-                        Pick one of 40 Mini and Crown riders. Hit the ramps, duck under branches and collect orbs to power your jet skate. Clear five levels to unlock endless mode.
+                        Choose from 40 Mini and Crown riders. Race through the jungle, skate through Coral City, snowboard down Frost Peak and surf Sunset Bay. Clear Crown Ruins to unlock endless mode.
                     </p>
                     <div className="mt-7 flex flex-wrap items-center gap-4">
                         <Link href="/play" prefetch={false} className="inline-flex items-center gap-3 rounded-xl bg-primary-green px-7 py-3.5 text-lg font-bold text-black transition-colors hover:bg-white">

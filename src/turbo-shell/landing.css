@@ -117,3 +117,17 @@
   .tsg-nav { margin-block:1rem 2rem; }
   .tsg-course { margin-top:2.2rem; }
 }
+
+.tsg-course li button { display:flex; align-items:center; gap:.65rem; cursor:pointer; text-align:left; }
+.tsg-course button:hover b, .tsg-course button[aria-pressed=true] b { outline:2px solid var(--stage); outline-offset:3px; }
+.tsg-course button[aria-pressed=true] span { color:var(--stage); }
+@media(max-width:800px) {
+  .tsg-course li button { flex-direction:column; gap:.6rem; text-align:center; }
+  .tsg-course li span { max-width:100%; }
+  .tsg-course li small { font-size:.66rem; }
+}
+@media(max-width:400px) {
+  .tsg-course li { font-size:.75rem; }
+  .tsg-course li span { max-width:3.45rem; }
+  .tsg-course li small { font-size:.6rem; }
+}

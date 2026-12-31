@@ -1,3 +1,5 @@
+import { LEVELS } from "../core/levels";
+import { landmarks, type Location } from "./locations";
 import { launchPad } from "./skate";
 import * as THREE from "three";
 import { CONFIG } from "../core/config";
@@ -19,6 +21,10 @@ const scale = new THREE.Vector3(1, 1, 1);
 class SegmentView {
   readonly group = new THREE.Group();
   segment: Segment | null = null;
+  private readonly scenery = new THREE.Group();
+  private readonly landmark: THREE.Mesh;
+  private readonly water: THREE.Mesh;
+  private readonly sheets: THREE.Mesh[] = [];
   private readonly lods: { mesh: THREE.InstancedMesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry | null; count: number; farCount: number; shadow: boolean }[] = [];
   private far: boolean | null = null;
 
@@ -30,10 +36,16 @@ class SegmentView {
       return mesh;
     };
     add(template.terrain, materials.terrain, true);
-    add(template.water, materials.water, true).renderOrder = 1;
+    this.group.add(this.scenery);
+    this.landmark = add(template.terrain, materials.solid, true);
+    this.landmark.visible = false;
+    this.water = add(template.water, materials.water, true);
+    this.water.renderOrder = 1;
     for (const sheet of template.sheets) {
       if (sheet.material === "shaft" && !quality.lightShafts) continue;
-      add(sheet.geometry, materials[sheet.material], false).renderOrder = sheet.material === "shaft" ? 4 : 3;
+      const mesh = add(sheet.geometry, materials[sheet.material], false);
+      mesh.renderOrder = sheet.material === "shaft" ? 4 : 3;
+      this.sheets.push(mesh);
     }
     for (const p of template.props) {
       const count = p.scatter ? Math.ceil(p.count * quality.foliage) : p.count;
@@ -48,7 +60,7 @@ class SegmentView {
         mesh.receiveShadow = part.material !== "glow";
         mesh.computeBoundingSphere();
         mesh.boundingSphere!.radius += 8;
-        this.group.add(mesh);
+        this.scenery.add(mesh);
         this.lods.push({
           mesh, near: part.geometry, far: farParts?.[i].geometry ?? null, count,
           // Grass is sub-pixel by then; flowers still read as dots of colour.
@@ -57,6 +69,14 @@ class SegmentView {
         });
       });
     }
+  }
+
+  dress(geometry: THREE.BufferGeometry | undefined) {
+    this.landmark.visible = !!geometry;
+    if (geometry) this.landmark.geometry = geometry;
+    this.scenery.visible = !geometry;
+    this.water.visible = !geometry || this.segment?.kind === "river";
+    for (const sheet of this.sheets) sheet.visible = !geometry;
   }
 
   /** Beyond the preset's LOD distance: simpler meshes, no grass, no shadow casting. */
@@ -109,6 +129,7 @@ class DynamicProps {
 
 export class WorldView {
   readonly root = new THREE.Group();
+  private readonly scenery = new Map<Location, THREE.BufferGeometry[]>();
   private readonly templates = new Map<string, Template>();
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
@@ -142,13 +163,17 @@ export class WorldView {
     return { active: this.active.size, pooled };
   }
 
-  update(sim: Simulation, distance: number, time: number): void {
+  update(sim: Simulation, distance: number, time: number, stage = 0): void {
     if (sim !== this.source) {
       for (const view of this.active.values()) this.release(view);
       this.active.clear();
       this.source = sim;
     }
-    this.streamSegments(sim, distance);
+    const location = LEVELS[stage].location;
+    if (location !== "jungle" && !this.scenery.has(location)) {
+      this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
+    }
+    this.streamSegments(sim,distance,this.scenery.get(location));
     this.ramps.forEach((pad,i) => {
       const end = sim.track.ramps[i];
       pad.visible = end !== undefined && end > distance - 8;
@@ -190,7 +215,7 @@ export class WorldView {
     this.orbs.end();
   }
 
-  private streamSegments(sim: Simulation, distance: number): void {
+  private streamSegments(sim: Simulation, distance: number, scenery?: THREE.BufferGeometry[]): void {
     const L = CONFIG.track.segmentLength;
     for (const [index, view] of this.active) {
       const gone = (index + 1) * L < distance - CONFIG.track.behind || index * L > distance + this.quality.segments * L;
@@ -207,10 +232,12 @@ export class WorldView {
         view.segment = segment;
         this.active.set(segment.index, view);
       }
+      view.dress(scenery?.[segment.index%2]);
       view.group.position.z = distance - segment.start;
       view.setFar(segment.start - distance > this.quality.lodDistance);
     }
     // The track starts at 0, but the menu camera looks back past it.
+    this.prelude.dress(scenery?.[1]);
     this.prelude.group.visible = distance < L;
     this.prelude.group.position.z = distance + L;
   }
@@ -234,6 +261,7 @@ export class WorldView {
   }
 
   dispose(): void {
+    for (const meshes of this.scenery.values()) for (const g of meshes) g.dispose();
     for (const pad of this.ramps) pad.traverse(o => {
       if (o instanceof THREE.Mesh) { o.geometry.dispose(); o.material.dispose(); }
     });
