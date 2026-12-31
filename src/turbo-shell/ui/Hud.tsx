@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { CHECKPOINT_BONUS, FINISH, LEVELS, levelAt } from "../core/levels";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
 import type { Engine } from "../engine";
@@ -8,6 +9,7 @@ import { useGame } from "../state/store";
 import { Icon, ShellMark } from "./primitives";
 
 const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
+  checkpoint: e => `Level ${e.detail} clear! +${CHECKPOINT_BONUS}`,
   ramp: () => "Jet jump! +20 Turbo",
   turboReady: () => "Turbo ready!",
   nearMiss: () => "Close call!",
@@ -22,6 +24,8 @@ const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
  */
 export function Hud({ engine }: { engine: Engine }) {
   const score = useRef<HTMLSpanElement>(null);
+  const level = useRef<HTMLSpanElement>(null);
+  const progress = useRef<HTMLProgressElement>(null);
   const distance = useRef<HTMLSpanElement>(null);
   const coins = useRef<HTMLSpanElement>(null);
   const multiplier = useRef<HTMLSpanElement>(null);
@@ -44,6 +48,9 @@ export function Hud({ engine }: { engine: Engine }) {
       const { sim } = engine;
       write(score.current, Math.floor(sim.score).toLocaleString("en-US"));
       write(distance.current, `${Math.floor(sim.d).toLocaleString("en-US")} m`);
+      const index = levelAt(sim.d), stage = LEVELS[index];
+      write(level.current,sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
+      if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
       write(coins.current, String(sim.coins));
       write(multiplier.current, `×${sim.multiplier}`);
       const active = sim.turbo > 0;
@@ -110,6 +117,10 @@ export function Hud({ engine }: { engine: Engine }) {
             <span ref={distance} data-testid="distance">0 m</span>
             <span className="flex items-center gap-1.5"><i className="tsg-coin" /><span ref={coins} data-testid="coins">0</span></span>
           </div>
+        </div>
+        <div className="tsg-stage">
+          <span ref={level} data-testid="level" />
+          <progress ref={progress} max="1" aria-label="Level progress" />
         </div>
         <button type="button" className="tsg-icon pointer-events-auto" data-testid="pause" aria-label="Pause" onClick={() => engine.pause()}>
           <Icon name="pause" />

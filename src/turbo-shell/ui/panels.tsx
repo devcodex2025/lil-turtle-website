@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import type { Engine } from "../engine";
-import { onlineLeaderboard } from "../integrations/leaderboard";
-import { characterById } from "../render/characters";
+import { SubmitRun } from "./Leaderboard";
+import { FINISH, LEVELS, levelAt } from "../core/levels";
 import type { QualityName } from "../render/quality";
 import { useGame, type FinishedRun } from "../state/store";
 import { gameUrl } from "../integrations/config";
@@ -65,7 +65,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
       <div data-testid="game-over" className="tsg-over grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
-            <div className="text-sm font-bold text-[#6b4a22]">Score</div>
+            <div className="text-sm font-bold text-[#6b4a22]">Score · {run.distance >= FINISH ? "Endless" : LEVELS[levelAt(run.distance)].name}</div>
             <div className="tsg-display text-6xl leading-none tabular-nums" data-testid="final-score">{run.score.toLocaleString("en-US")}</div>
           </div>
           {run.isBest ? <span className="tsg-badge" data-testid="new-best">New best!</span> : (
@@ -81,6 +81,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
           <div><dt>Smashed</dt><dd>{run.smashed}</dd></div>
           <div><dt>Best ×</dt><dd>{run.bestMultiplier}</dd></div>
         </dl>
+        <SubmitRun engine={engine} />
         <Button tone="go" data-autofocus data-testid="play-again" className="tsg-btn-big" onClick={() => engine.start()}>Play again</Button>
         <div className="flex items-stretch gap-3">
           {card && (
@@ -148,36 +149,6 @@ export function SettingsPanel() {
         )}
         {!storageOk && <p className="text-sm font-semibold text-[#a3271b]">This browser is blocking storage, so settings and scores last only until you close the page.</p>}
       </div>
-    </Dialog>
-  );
-}
-
-export function LeaderboardPanel() {
-  const records = useGame((s) => s.records);
-  const { setPanel, clearRecords } = useGame.getState();
-  const [confirm, setConfirm] = useState(false);
-  return (
-    <Dialog title="Top runs" onClose={() => setPanel(null)}>
-      {!onlineLeaderboard && <p className="mb-3 text-sm font-semibold text-[#6b4a22]" data-testid="local-label">Saved on this device only.</p>}
-      {records.length === 0 ? (
-        <p className="tsg-empty">No runs yet. Your ten best will show up here.</p>
-      ) : (
-        <ol className="tsg-table" data-testid="records">
-          {records.map((r, i) => (
-            <li key={`${r.at}-${i}`}>
-              <span className="tsg-display w-7 text-center">{i + 1}</span>
-              <span className="tsg-display flex-1 text-xl tabular-nums">{r.score.toLocaleString("en-US")}</span>
-              <span className="tabular-nums">{r.distance.toLocaleString("en-US")} m</span>
-              <span className="w-16 text-right text-sm">{characterById(r.character).name}</span>
-            </li>
-          ))}
-        </ol>
-      )}
-      {records.length > 0 && (
-        <button type="button" className="mt-4 text-sm font-bold text-[#a3271b] underline underline-offset-4" onClick={() => (confirm ? (clearRecords(), setConfirm(false)) : setConfirm(true))}>
-          {confirm ? "Tap again to erase all runs" : "Erase runs"}
-        </button>
-      )}
     </Dialog>
   );
 }

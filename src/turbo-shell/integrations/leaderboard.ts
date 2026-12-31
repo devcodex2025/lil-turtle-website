@@ -1,28 +1,22 @@
-import type { Replay, RunSummary } from "../core/replay";
+import type { CharacterId } from "../render/characters";
+import type { Replay } from "../core/replay";
 
-/**
- * Boundary for an online leaderboard. NOT IMPLEMENTED: no backend or credentials
- * exist, so the game shows local records only and says so on screen.
- *
- * Contract for whoever implements it:
- *  - the client submits a Replay, never a score;
- *  - the server runs `verifyReplay` (src/turbo-shell/core has no browser imports,
- *    so it runs unchanged in a Vercel function or Supabase Edge Function) and
- *    stores the score *it* computed;
- *  - submissions are rate-limited per identity and rejected on SIM_VERSION mismatch.
- */
-export type Period = "daily" | "weekly" | "all";
-
-export interface OnlineEntry extends RunSummary {
+export interface Entry {
   player: string;
-  rank: number;
-  at: string;
+  character: CharacterId;
+  distance: number;
+  score: number;
 }
 
-export interface OnlineLeaderboard {
-  top(period: Period, limit: number): Promise<OnlineEntry[]>;
-  submit(replay: Replay, player: { name: string; wallet?: string }): Promise<{ rank: number }>;
-}
+export const leaderboardPath = "/api/turbo-shell/scores";
 
-/** null = not configured. The UI must treat null as "local only". */
-export const onlineLeaderboard: OnlineLeaderboard | null = null;
+export async function postRun(player: string, character: CharacterId, replay: Replay): Promise<number | null> {
+  const response = await fetch(leaderboardPath, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ player, character, replay }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error("Submission failed");
+  return (await response.json()).rank;
+}

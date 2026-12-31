@@ -1,3 +1,4 @@
+import { CHECKPOINT_BONUS, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
 import {
@@ -137,6 +138,13 @@ export class Simulation {
     this.stepFlow();
     this.score += this.speed * DT * S.perMetre * this.multiplier;
 
+    const level = levelAt(this.prevD);
+    const finish = LEVELS[level].end;
+    if (this.prevD < finish && this.d >= finish) {
+      this.score += CHECKPOINT_BONUS;
+      this.charge = Math.min(TB.max, this.charge + TB.perOrb);
+      this.emit("checkpoint", level + 1);
+    }
     this.collect();
     this.collide();
     this.track.update(this.d + CONFIG.track.ahead, this.d - CONFIG.track.behind);

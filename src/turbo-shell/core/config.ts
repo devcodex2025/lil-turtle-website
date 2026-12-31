@@ -1,9 +1,10 @@
+import { LEVELS, levelAt } from "./levels";
 /**
  * Every tunable gameplay constant lives here. Units: metres, seconds.
  * Changing anything in this file changes simulation results, so bump
  * SIM_VERSION: replays recorded under another version must be rejected.
  */
-export const SIM_VERSION = 2;
+export const SIM_VERSION = 3;
 
 export const CONFIG = {
   /** Fixed simulation step. Rendering interpolates between steps. */
@@ -114,9 +115,9 @@ export const JUMP_VELOCITY = (4 * CONFIG.player.jumpHeight) / CONFIG.player.jump
 
 export function speedAt(distance: number): number {
   const { start, max, ramp } = CONFIG.speed;
-  return start + (max - start) * (1 - Math.exp(-distance / ramp));
+  return Math.min(max, start + (max - start) * (1 - Math.exp(-distance / ramp)) + LEVELS[levelAt(distance)].pace);
 }
 
 export function difficultyAt(distance: number): number {
-  return 1 - Math.exp(-distance / CONFIG.difficulty.ramp);
+  return Math.min(1, 1 - Math.exp(-distance / CONFIG.difficulty.ramp) + LEVELS[levelAt(distance)].pressure);
 }

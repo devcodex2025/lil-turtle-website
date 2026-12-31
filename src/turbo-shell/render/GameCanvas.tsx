@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { LEVELS, levelAt } from "../core/levels";
 import type { Engine } from "../engine";
 import { useGame } from "../state/store";
 import { ASSET_URLS, buildLibrary, decodeInlineBuffers, disposeLibrary } from "./assets";
@@ -50,6 +51,7 @@ class Stage {
   private readonly library;
   private readonly materials = createMaterials();
   private readonly sky = createSky();
+  private readonly tones = LEVELS.map(l => ({ sky: new THREE.Color(l.sky), sun: new THREE.Color(l.sun) }));
   private readonly sun = new THREE.DirectionalLight("#fff1d2", 3.1);
 
   constructor(turtle: THREE.Object3D, jungle: THREE.Object3D, readonly quality: Quality) {
@@ -118,6 +120,10 @@ class Stage {
     const drift = settings.reducedMotion || phase === "menu" ? 0 : Math.sin(engine.distance * 0.0042) * 0.00055 + Math.sin(engine.distance * 0.0013) * 0.0004;
     shared.uBend.value.set(THREE.MathUtils.damp(shared.uBend.value.x, drift, 1.5, step), -0.00055);
 
+    const colors = this.tones[levelAt(sim.d)];
+    const weight = 1 - Math.exp(-step*2);
+    this.sun.color.lerp(colors.sun,weight);
+    this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
     this.world.update(sim, engine.distance, engine.time);
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");

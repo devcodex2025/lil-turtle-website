@@ -14,7 +14,6 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const index = Math.max(0, CHARACTERS.findIndex(c => c.id === character));
   const selected = CHARACTERS[index];
   const cycle = (delta: number) => setCharacter(CHARACTERS[(index + delta + CHARACTERS.length) % CHARACTERS.length].id);
-  const best = useGame((s) => s.records[0]?.score ?? 0);
   const { setCharacter, setPanel } = useGame.getState();
   return (
     <div className="tsg-menu">
@@ -46,7 +45,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         </Button>
         <div className="flex gap-3">
           <Button className="flex-1" data-testid="open-leaderboard" onClick={() => setPanel("leaderboard")}>
-            <Icon name="trophy" /> <span className="tabular-nums">{best > 0 ? best.toLocaleString("en-US") : "Scores"}</span>
+            <Icon name="trophy" /> Leaderboard
           </Button>
           <Button data-testid="open-settings" onClick={() => setPanel("settings")} aria-label="Settings">
             <Icon name="gear" />

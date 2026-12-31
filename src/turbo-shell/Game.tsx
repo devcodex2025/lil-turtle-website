@@ -11,7 +11,8 @@ import GameCanvas, { preloadModels, type RenderProbe } from "./render/GameCanvas
 import { useGame } from "./state/store";
 import { Hud } from "./ui/Hud";
 import { Menu } from "./ui/Menu";
-import { GameOver, LeaderboardPanel, PauseMenu, SettingsPanel } from "./ui/panels";
+import { LeaderboardPanel } from "./ui/Leaderboard";
+import { GameOver, PauseMenu, SettingsPanel } from "./ui/panels";
 import { Button, Dialog } from "./ui/primitives";
 
 if (typeof window !== "undefined") preloadModels();
@@ -144,7 +145,7 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
       {(phase === "running" || phase === "paused") && <Hud engine={engine} />}
       {phase === "menu" && <Menu engine={engine} homeHref={homeHref} />}
       {phase === "paused" && !panel && <PauseMenu engine={engine} />}
-      {phase === "over" && <GameOver engine={engine} capture={capture} allowDownload={allowDownload} />}
+      {phase === "over" && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
       {panel === "settings" && <SettingsPanel />}
       {panel === "leaderboard" && <LeaderboardPanel />}
       {(flags.debug || settings.showStats) && <StatsOverlay probe={probe} />}

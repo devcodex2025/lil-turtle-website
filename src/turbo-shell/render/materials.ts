@@ -282,7 +282,7 @@ export function createSky(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateri
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { ...shared, top: { value: PALETTE.skyTop }, mid: { value: PALETTE.skyMid }, low: { value: PALETTE.skyLow }, haze: { value: PALETTE.fog }, sun: { value: SUN } },
+    uniforms: { ...shared, top: { value: PALETTE.skyTop }, mid: { value: PALETTE.skyMid.clone() }, low: { value: PALETTE.skyLow }, haze: { value: PALETTE.fog }, sun: { value: SUN } },
     vertexShader: "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: /* glsl */ `
       uniform vec3 top, mid, low, haze, sun; uniform float uTime; uniform sampler2D uNoise; varying vec3 vDir;
