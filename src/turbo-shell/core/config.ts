@@ -3,7 +3,7 @@
  * Changing anything in this file changes simulation results, so bump
  * SIM_VERSION: replays recorded under another version must be rejected.
  */
-export const SIM_VERSION = 1;
+export const SIM_VERSION = 2;
 
 export const CONFIG = {
   /** Fixed simulation step. Rendering interpolates between steps. */
@@ -20,6 +20,9 @@ export const CONFIG = {
     behind: 14,
     /** Obstacle-free run-up at the start of a run. */
     introClear: 42,
+    firstRamp: 22,
+    rampLength: 3,
+    rampHeight: 0.32,
     gapLength: 4.4,
     riverLength: 9,
     /** Lateral half-width of a plank bridge that still holds the turtle. */

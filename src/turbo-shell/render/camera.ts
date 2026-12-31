@@ -32,9 +32,9 @@ export class CameraRig {
         this.wantTarget.set(0, 0.5, 0);
         fov = 46;
       } else {
-        const shift = THREE.MathUtils.clamp((camera.aspect - 1) * 0.95, 0.15, 0.92);
-        this.wantPosition.set(-0.75 + sway, 1.3, 4.1);
-        this.wantTarget.set(-shift, 0.98, 0);
+        const shift = THREE.MathUtils.clamp(camera.aspect * 0.625, 0.45, 1.5);
+        this.wantPosition.set(-0.75 + sway, 1.58, 4.55);
+        this.wantTarget.set(-shift, 1.08, 0);
         fov = 38;
       }
       stiffness = 4;
@@ -42,7 +42,7 @@ export class CameraRig {
       const boost = sim.turboBlend, pace = (sim.speed - 11) / 25;
       const dead = sim.dead;
       // Portrait screens are narrow: sit higher and further back so all lanes stay in view.
-      const back = (portrait ? 7.2 : 5.9) - boost * 0.7 - (dead ? 0.5 : 0);
+      const back = (portrait ? 7.5 : 6.4) - boost * 0.7 - (dead ? 0.5 : 0);
       const up = (portrait ? 4.7 : 3.55) - boost * 0.35 - (dead ? 1.7 : 0);
       this.wantPosition.set(engine.x * 0.72, up + engine.y * 0.22, back);
       this.wantTarget.set(engine.x * 0.6, dead ? 0.95 : 1.05 + engine.y * 0.2, dead ? 0.6 : portrait ? -6.5 : -7);

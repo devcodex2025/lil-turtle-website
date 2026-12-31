@@ -66,6 +66,7 @@ export type DeathCause = "obstacle" | "gap" | "water";
 export type GameEventType =
   | "lane"
   | "edge"
+  | "ramp"
   | "jump"
   | "land"
   | "slide"

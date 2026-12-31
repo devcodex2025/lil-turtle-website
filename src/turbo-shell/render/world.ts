@@ -1,3 +1,4 @@
+import { launchPad } from "./skate";
 import * as THREE from "three";
 import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
@@ -115,6 +116,7 @@ export class WorldView {
   private readonly coins: DynamicProps;
   private readonly orbs: DynamicProps;
   private readonly bridges: DynamicProps;
+  private readonly ramps = Array.from({length: 6}, launchPad);
   private readonly prelude: SegmentView;
   private source: Simulation | null = null;
 
@@ -123,6 +125,7 @@ export class WorldView {
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
     this.coins = dyn("coin", 96);
     this.orbs = dyn("energy", 10, false);
+    this.root.add(...this.ramps);
     this.bridges = dyn("bridge", 8);
     for (const kind of Object.keys(VARIANTS) as SegmentKind[]) {
       for (let v = 0; v < VARIANTS[kind]; v++) this.templates.set(`${kind}:${v}`, buildTemplate(kind, v));
@@ -146,6 +149,11 @@ export class WorldView {
       this.source = sim;
     }
     this.streamSegments(sim, distance);
+    this.ramps.forEach((pad,i) => {
+      const end = sim.track.ramps[i];
+      pad.visible = end !== undefined && end > distance - 8;
+      if (pad.visible) pad.position.set(0, CONFIG.track.rampHeight/2-0.06, distance-end+CONFIG.track.rampLength/2);
+    });
 
     for (const pool of Object.values(this.obstacles)) pool.begin();
     this.bridges.begin();
@@ -226,6 +234,9 @@ export class WorldView {
   }
 
   dispose(): void {
+    for (const pad of this.ramps) pad.traverse(o => {
+      if (o instanceof THREE.Mesh) { o.geometry.dispose(); o.material.dispose(); }
+    });
     for (const t of this.templates.values()) {
       t.terrain.dispose();
       t.water.dispose();

@@ -1,3 +1,4 @@
+import { RocketSkate } from "./skate";
 import * as T from "three";
 import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
@@ -32,6 +33,8 @@ function rigGeometry(source: T.BufferGeometry) {
 
 export class TurtleRig {
   readonly root = new T.Group();
+  private readonly skate = new RocketSkate();
+  private readonly pivot = new T.Group();
   private readonly rider = new T.Group();
   private readonly outfit = createAccessories();
   private readonly head = new T.Bone();
@@ -79,7 +82,9 @@ export class TurtleRig {
     this.outfit.root.position.copy(this.head.position).negate();
     this.head.add(this.outfit.root);
     this.rider.add(mesh);
-    this.root.add(this.rider);
+    this.root.add(this.pivot);
+    this.pivot.add(this.rider,this.skate.root);
+    this.rider.position.y = 0.29;
     this.root.traverse(o => {
       if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = options.shadows;
     });
@@ -88,6 +93,7 @@ export class TurtleRig {
   wear(look: Loadout) {
     this.mesh.morphTargetInfluences![0] = look.hat === "mohawk" ? 0 : 1;
     this.accent.set(look.color);
+    this.skate.wear(look.color);
     this.outfit.wear(look);
   }
   land(strength: number) { this.landing = strength; }
@@ -101,17 +107,21 @@ export class TurtleRig {
     this.hit = dead ? Math.min(1,this.hit+dt*2) : 0;
     this.duck = damp(this.duck, sim.sliding && !menu ? 1 : 0, 22, dt);
     const arc = Math.sin(Math.PI*this.hit);
-    const stride = menu || dead || !sim.grounded ? 0 : Math.sin(sim.d*2.7);
     const sway = Math.sin(time*2.2);
     const body = this.rider;
-    body.position.y = arc*0.62 + Math.abs(stride)*0.045;
-    body.rotation.y = damp(body.rotation.y, menu || dead ? -0.18 : Math.PI - drift*0.42, 10,dt);
-    body.rotation.z = damp(body.rotation.z, drift*0.29 + (menu ? sway*0.025 : stride*0.045),14,dt);
-    body.rotation.x = damp(body.rotation.x, menu ? 0 : 0.095 + this.duck*0.76 + sim.turboBlend*0.12 - arc*0.52,18,dt);
-    body.scale.y = 1 - this.duck*0.53 - this.landing*0.16 + sway*0.012;
-    this.head.rotation.set(-body.rotation.x*0.58 + sway*0.044, menu ? Math.sin(time)*0.19 : drift*0.34, -body.rotation.z*0.6);
-    this.legs[0].rotation.x = stride*0.68;
-    this.legs[1].rotation.x = -stride*0.68;
+    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? 0.86 : dead ? 0 : Math.PI - drift*0.32, 11, dt);
+    this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*0.21,14,dt);
+    const air = !sim.grounded && !sim.falling;
+    const onRamp = sim.grounded && sim.y > 0;
+    this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : 0,14,dt);
+    this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead,sim.grounded);
+    body.position.y = 0.29 + arc*0.62;
+    body.rotation.y = menu ? -0.84 : -0.36;
+    body.rotation.z = damp(body.rotation.z, drift*0.18 + sway*0.027,14,dt);
+    body.rotation.x = damp(body.rotation.x, menu ? 0 : 0.055 + this.duck*0.62 + sim.turboBlend*0.13 - arc*0.52,18,dt);
+    body.scale.y = 1 - this.duck*0.59 - this.landing*0.14 + sway*0.013;
+    this.head.rotation.set(-body.rotation.x*0.58 + sway*0.044, menu ? Math.sin(time)*0.16 : 0.34 + drift*0.25, -body.rotation.z*0.6);
+    this.legs[0].rotation.x = this.legs[1].rotation.x = -body.rotation.x;
   }
   dispose() {
     this.mesh.skeleton.dispose();

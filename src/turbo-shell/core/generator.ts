@@ -31,6 +31,7 @@ export class TrackGenerator {
   readonly segments: Segment[] = [];
   readonly obstacles: Obstacle[] = [];
   readonly pickups: Pickup[] = [];
+  readonly ramps: number[] = [T.firstRamp];
   readonly route: RouteStep[] = [];
 
   private readonly rng: Rng;
@@ -58,6 +59,7 @@ export class TrackGenerator {
     trim(this.segments, (s) => s.start + T.segmentLength < keepFrom);
     trim(this.obstacles, (o) => o.d < keepFrom);
     trim(this.pickups, (p) => p.d < keepFrom);
+    trim(this.ramps, end => end < keepFrom);
     trim(this.route, (r) => r.to < keepFrom);
   }
 
@@ -186,6 +188,7 @@ export class TrackGenerator {
       bridges = difficulty < 0.3 || rng.chance(0.3) ? [lane, rng.pick(second)] : [lane];
       bridges.sort((a, b) => a - b);
     }
+    if (!river) this.ramps.push(from - 0.3);
     this.pushSegment(river ? "river" : "gap", { from, to, bridges });
     this.route.push({ d: centre, from, to, lane, action: river ? "free" : "jump" });
     this.routeLane = lane;

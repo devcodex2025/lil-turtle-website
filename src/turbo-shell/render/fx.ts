@@ -36,7 +36,7 @@ export type Shape = "glow" | "puff" | "ring" | "spark";
 const SHAPES: Record<Shape, number> = { glow: 0, puff: 1, ring: 2, spark: 3 };
 
 const COLORS = {
-  coin: [1, 0.78, 0.2], energy: [0.2, 1, 0.65], dust: [0.55, 0.4, 0.24], water: [0.85, 1, 1], turbo: [0.25, 1, 0.6], spark: [1, 0.9, 0.55], leaf: [0.5, 0.75, 0.2],
+  coin: [1, 0.78, 0.2], energy: [0.2, 1, 0.65], dust: [0.7, 0.95, 1], water: [0.85, 1, 1], turbo: [0.25, 1, 0.6], spark: [1, 0.9, 0.55], leaf: [0.5, 0.75, 0.2],
 } as const;
 
 /** Fixed-size particle and debris pools. Nothing is allocated after construction. */
@@ -224,8 +224,8 @@ export class Effects {
           this.spawn("spark", COLORS.spark, x + (r() - 0.5), 0.12, 0.3, (r() - 0.5) * 8, 2 + r() * 4, 3, 0.45, 0.35, { gravity: 14 });
         } else if (sim.sliding && sim.grounded) {
           this.spawn("puff", COLORS.dust, x + (r() - 0.5) * 0.6, 0.1, 0.4, (r() - 0.5) * 3, 0.8, 1, 0.4, 0.45, { grow: 2, alpha: 0.5 });
-        } else if (sim.grounded && r() < 0.5) {
-          this.spawn("puff", COLORS.dust, x + (r() - 0.5) * 0.4, 0.06, 0.3, (r() - 0.5), 0.5, 0.5, 0.2, 0.35, { grow: 1.2, alpha: 0.35 });
+        } else if (sim.grounded) {
+          this.spawn("puff", COLORS.dust, x + (r() - 0.5) * 1.1, 0.06, 0.54, (r() - 0.5)*4, 1.15, 0.8, 0.32, 0.35, { grow: 1.2, alpha: 0.35 });
         }
       }
     }

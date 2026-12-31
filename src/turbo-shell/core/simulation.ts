@@ -167,6 +167,18 @@ export class Simulation {
     }
 
     if (this.grounded) {
+      const track = CONFIG.track;
+      const lip = this.track.ramps.find(end => this.prevD < end && this.d >= end - track.rampLength);
+      if (lip !== undefined && Math.abs(this.x) < 1) {
+        this.y = track.rampHeight * Math.min(1, 1 + (this.d - lip) / track.rampLength);
+        if (this.d >= lip) {
+          this.jumpBuffer = P.inputBuffer;
+          this.charge = Math.min(TB.max, this.charge + TB.perOrb);
+          this.emit("ramp");
+        }
+      } else {
+        this.y = 0;
+      }
       if (this.jumpBuffer > 0) {
         this.jumpBuffer = 0;
         this.slide = 0;

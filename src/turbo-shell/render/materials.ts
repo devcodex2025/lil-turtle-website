@@ -119,7 +119,7 @@ function createTerrain(): THREE.MeshStandardMaterial {
         .replace("#include <common>", "#include <common>\nattribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGround = position;\nvRuins = aRuins;\nvUp = normal;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <color_fragment>", /* glsl */ `
           vec2 g = vGround.xz;
           vec4 broad = texture2D(uNoise, g / 20.0);
@@ -163,7 +163,20 @@ function createTerrain(): THREE.MeshStandardMaterial {
           vec3 cliffRock = mix(vec3(0.1, 0.13, 0.13), vec3(0.3, 0.33, 0.31), texture2D(uNoise, vec2(g.x * 0.3 + g.y * 0.35, vGround.y * 0.25)).r * 1.3);
           ground = mix(cliffRock, ground, smoothstep(0.5, 0.78, vUp.y));
           ground *= smoothstep(-4.2, -0.35, vGround.y) * 0.94 + 0.06;
-          diffuseColor.rgb = ground;
+          // The playable watercourse ends at the lip of a chasm or spillway.
+          vec2 stream = vec2(g.x/5.,g.y/10.);
+          float swell = texture2D(uNoise,stream + vec2(0.,uTime*0.085)).g;
+          float crest = texture2D(uNoise,stream*1.5 + vec2(0.,-uTime*0.14)).b;
+          vec3 lagoon = mix(vec3(0.002,0.19,0.34),vec3(0.02,0.8,0.8),smoothstep(0.19,0.8,swell));
+          float stripe = smoothstep(3.44,3.56,ax)*(1.-smoothstep(3.77,3.88,ax));
+          lagoon = mix(lagoon, mix(vec3(1.),vec3(1.,0.21,0.025),step(1.,mod(g.y,2.))),stripe);
+          lagoon += vec3(0.58,0.85,1.)*smoothstep(0.82,0.98,crest + swell*0.15);
+          float channel = (1.-smoothstep(3.82,4.28,ax+wob*0.14))*smoothstep(-0.12,-0.01,vGround.y);
+          diffuseColor.rgb = mix(ground, lagoon,channel);
+        `)
+        .replace("#include <roughnessmap_fragment>", `
+          #include <roughnessmap_fragment>
+          roughnessFactor = mix(roughnessFactor,0.18,channel);
         `)
         .replace("#include <normal_fragment_maps>", /* glsl */ `
           vec2 hx = vec2(texture2D(uNoise, (vGround.xz + vec2(0.06, 0.0)) / 2.5).r - texture2D(uNoise, (vGround.xz - vec2(0.06, 0.0)) / 2.5).r,

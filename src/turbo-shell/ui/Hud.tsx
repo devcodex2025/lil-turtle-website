@@ -8,6 +8,7 @@ import { useGame } from "../state/store";
 import { Icon, ShellMark } from "./primitives";
 
 const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
+  ramp: () => "Jet jump! +20 Turbo",
   turboReady: () => "Turbo ready!",
   nearMiss: () => "Close call!",
   tierUp: (e) => `Flow ×${e.detail}`,

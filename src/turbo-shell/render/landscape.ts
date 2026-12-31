@@ -253,7 +253,6 @@ export function buildTemplate(kind: SegmentKind, variant: number): Template {
   }
   d.scatter("grass", 330, [4.15, 9.5], [0.85, 1.7]);
   d.scatter("grass", 90, [-5.6, -4.2], [0.8, 1.35]);
-  if (!ruins) for (const side of [-1, 1]) d.scatter("grass_low", 40, [side * 1.2 - 0.17, side * 1.2 + 0.17], [0.5, 0.85]);
 
   for (let i = 0; i < 7; i++) d.put(`rock_${rng.int(3)}`, rng.range(5.2, 12), rng.range(0, L), { scale: rng.range(0.35, 1), sink: 0.15 });
   for (let i = 0; i < 9; i++) d.put(`rock_${rng.int(3)}`, rng.range(-12.6, -5.8), rng.range(0, L), { scale: rng.range(0.3, 0.95), wet: true, sink: 0.1 });
