@@ -55,3 +55,36 @@ export function snowboard() {
   }
   return board;
 }
+
+export function surfboard() {
+  const board = shape({
+    length:3.04,
+    width: t => 0.54*Math.sqrt(1-(t>0 ? 0.997 : 0.91)*t*t)*(1-Math.max(t,0)*0.23),
+    rise: t => t*t*(t>0 ? 0.245 : 0.082),
+    color: (t,x) => {
+      if (Math.abs(x)>0.84 || t>0.84) return "#ff5133";
+      if (Math.abs(x)<0.09) return "#f9bc41";
+      return Math.abs(x)>0.55 || t < -0.76 ? "#00c1bb" : "#fffce1";
+    },
+  });
+  board.name = "surf";
+  const fin = new T.MeshStandardMaterial({color:"#fa5637"});
+  for (const x of [-0.17,0,0.17]) {
+    const blade = new T.Mesh(new T.ConeGeometry(0.15,0.27,4),fin);
+    blade.scale.x = 0.15;
+    blade.rotation.x = Math.PI + 0.44;
+    blade.position.set(x,-0.02,x===0 ? -1.17 : -0.92);
+    board.add(blade);
+  }
+  const foam = new T.Group();
+  const white = new T.MeshBasicMaterial({color:"#d8ffff",transparent:true,opacity:0.66,depthWrite:false});
+  for (const side of [-1,1]) {
+    const curl = new T.Mesh(new T.ConeGeometry(0.23,3.34,12),white);
+    curl.rotation.set(Math.PI/2,0,side*0.25);
+    curl.scale.z = 0.21;
+    curl.position.set(0.83*side,0.033,-1.67);
+    foam.add(curl);
+  }
+  board.add(foam);
+  return {board,foam};
+}

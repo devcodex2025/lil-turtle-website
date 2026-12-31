@@ -64,3 +64,21 @@ it("fits a snowboard and two bindings only in the third leg", () => {
   }
   rig.dispose();
 });
+
+it("swaps the snowboard for a surfboard with a wake only on water", () => {
+  const {rig,sim,frame} = setup();
+  const board = rig.root.getObjectByName("surf")!;
+  const wake = board.children[board.children.length-1];
+  for (const d of [0,649.99,650,999.99,1000,1600]) {
+    sim.d = d;
+    frame();
+    expect(board.visible).toBe(d>=650 && d<1000);
+    expect(wake.visible).toBe(board.visible);
+    if (board.visible) expect(rig.root.getObjectByName("snowboard")!.visible).toBe(false);
+  }
+  sim.d = 725;
+  sim.grounded = false;
+  frame();
+  expect(wake.visible).toBe(false);
+  rig.dispose();
+});
