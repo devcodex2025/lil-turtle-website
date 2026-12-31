@@ -1,4 +1,4 @@
-import { isCharacterId, type CharacterId } from "../render/characters";
+import { characterById, type CharacterId } from "../render/characters";
 import { guessQuality, type QualityName } from "../render/quality";
 
 export interface Settings {
@@ -35,7 +35,7 @@ export function defaultSave(): SaveData {
   const reduced = typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
   return {
     version: 1,
-    character: "bowler",
+    character: "mini-1",
     settings: { quality: guessQuality(), resolution: 1, adaptive: true, music: 0.5, sfx: 0.8, reducedMotion: reduced, showStats: false },
     records: [],
     runs: 0,
@@ -55,13 +55,13 @@ export function sanitize(raw: unknown): SaveData {
     .filter((r) => [r.score, r.distance, r.coins].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0))
     .map((r) => ({
       score: Math.floor(r.score as number), distance: Math.floor(r.distance as number), coins: Math.floor(r.coins as number),
-      character: isCharacterId(r.character) ? r.character : base.character, at: num(r.at, 0, 8.64e15, 0),
+      character: characterById(r.character).id, at: num(r.at, 0, 8.64e15, 0),
     }))
     .sort((a, b) => b.score - a.score)
     .slice(0, MAX_RECORDS);
   return {
     version: 1,
-    character: isCharacterId(o.character) ? o.character : base.character,
+    character: characterById(o.character).id,
     settings: {
       quality: (["low", "medium", "high", "ultra"] as const).find((q) => q === s.quality) ?? base.settings.quality,
       resolution: num(s.resolution, 0.5, 1, base.settings.resolution),

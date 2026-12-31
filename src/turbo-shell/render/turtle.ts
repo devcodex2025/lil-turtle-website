@@ -1,268 +1,125 @@
-import * as THREE from "three";
+import * as T from "three";
 import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
 import type { Loadout } from "./characters";
-import { enhance } from "./materials";
-
-/** Everything the animator can move. Angles in radians, model space faces +Z. */
-interface Pose {
-  y: number;
-  pitch: number;
-  roll: number;
-  yaw: number;
-  headPitch: number;
-  headYaw: number;
-  headRoll: number;
-  armLx: number;
-  armLz: number;
-  armRx: number;
-  armRz: number;
-  legL: number;
-  legR: number;
-  /** 0 = out, 1 = fully inside the shell. */
-  retract: number;
-  squash: number;
-}
-const REST: Pose = {
-  y: 0, pitch: 0, roll: 0, yaw: 0, headPitch: 0, headYaw: 0, headRoll: 0, armLx: 0, armLz: 0, armRx: 0, armRz: 0, legL: 0, legR: 0, retract: 0, squash: 0,
-};
-const KEYS = Object.keys(REST) as (keyof Pose)[];
-
-type Clip = "idle" | "run" | "air" | "slide" | "turbo" | "hit";
-const CLIPS: Clip[] = ["idle", "run", "air", "slide", "turbo", "hit"];
-/** Blend speed per clip (1/s): snappy into reactions, softer back to running. */
-const RATE: Record<Clip, number> = { idle: 7, run: 14, air: 18, slide: 20, turbo: 15, hit: 22 };
-
-const JOINTS = ["body", "head", "armL", "armR", "legL", "legR", "tail", "lidL", "lidR"] as const;
-type Joint = (typeof JOINTS)[number];
+import { createAccessories } from "./accessories";
 
 export type Mood = "menu" | "run" | "dead";
 
-export class TurtleRig {
-  /** Placed at the player's feet. */
-  readonly root = new THREE.Group();
-  private readonly spinner = new THREE.Group();
-  private readonly joints: Record<Joint, THREE.Object3D>;
-  private readonly rest = new Map<THREE.Object3D, THREE.Vector3>();
-  private readonly headInner = new THREE.Group();
-  private readonly accessories: THREE.Object3D[] = [];
-  private readonly accessoryRest = new Map<THREE.Object3D, number>();
-  private readonly outlines: THREE.Mesh[] = [];
-  private readonly outlineMaterial: THREE.MeshBasicMaterial;
-  private readonly materials: THREE.Material[] = [];
-  private readonly weights: Record<Clip, number> = { idle: 1, run: 0, air: 0, slide: 0, turbo: 0, hit: 0 };
-  private readonly pose: Pose = { ...REST };
-  private stride = 0;
-  private spin = 0;
-  private landing = 0;
-  private yaw = 0;
-  private blinkAt = 2;
-  private cheer = 0;
-  private hitTime = 0;
-
-  constructor(source: THREE.Object3D, options: { outline: boolean; shadows: boolean }) {
-    const model = source.clone(true);
-    this.outlineMaterial = enhance(new THREE.MeshBasicMaterial({ name: "outline", color: "#0a0f0c", side: THREE.BackSide, fog: true }), {
-      patch: (s) => {
-        s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\ntransformed += normalize(normal) * 0.0105;");
-      },
-    });
-    const cloned = new Map<THREE.Material, THREE.Material>();
-    const meshes: THREE.Mesh[] = [];
-    model.traverse((o) => {
-      if (o instanceof THREE.Mesh) meshes.push(o);
-    });
-    for (const mesh of meshes) {
-      const original = mesh.material as THREE.MeshStandardMaterial;
-      let material = cloned.get(original);
-      if (!material) {
-        const m = original.clone();
-        m.vertexColors = true;
-        m.name = `turtle-${original.name}`;
-        // A whisper of self-light keeps the back of the shell readable in shade.
-        material = enhance(m, {
-          patch: (s) => {
-            s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight += diffuseColor.rgb * 0.1;\n#include <opaque_fragment>");
-          },
-        });
-        cloned.set(original, material);
-        this.materials.push(material);
-      }
-      mesh.material = material;
-      mesh.castShadow = options.shadows;
-      mesh.receiveShadow = options.shadows;
-      mesh.frustumCulled = false;
-    }
-    const get = (name: string) => {
-      const node = model.getObjectByName(name);
-      if (!node) throw new Error(`turtle.glb has no node named "${name}"`);
-      return node;
-    };
-    this.joints = Object.fromEntries(JOINTS.map((j) => [j, get(j)])) as Record<Joint, THREE.Object3D>;
-
-    // Everything on the head except hats shrinks into the shell; hats ride on top.
-    const { head } = this.joints;
-    for (const child of [...head.children]) {
-      if (child.name.startsWith("hat_") || child.name.startsWith("glasses_")) {
-        this.accessories.push(child);
-        this.accessoryRest.set(child, child.position.y);
-      }
-      if (!child.name.startsWith("hat_")) this.headInner.add(child);
-    }
-    head.add(this.headInner);
-
-    if (options.outline) {
-      for (const mesh of meshes) {
-        if (/^lid/.test(mesh.name)) continue;
-        const shell = new THREE.Mesh(mesh.geometry, this.outlineMaterial);
-        shell.frustumCulled = false;
-        this.outlines.push(shell);
-      }
-      let i = 0;
-      for (const mesh of meshes) if (!/^lid/.test(mesh.name)) mesh.add(this.outlines[i++]);
-    }
-    for (const joint of Object.values(this.joints)) this.rest.set(joint, joint.position.clone());
-    this.spinner.add(model);
-    this.root.add(this.spinner);
-  }
-
-  wear(loadout: Loadout): void {
-    for (const a of this.accessories) a.visible = a.name === loadout.hat || a.name === loadout.eyewear;
-    this.cheer = 1;
-  }
-
-  land(strength: number): void {
-    this.landing = Math.min(1, strength);
-  }
-  reset(): void {
-    this.hitTime = 0;
-    this.landing = 0;
-    for (const c of CLIPS) this.weights[c] = c === "run" ? 1 : 0;
-  }
-
-  update(mood: Mood, sim: Simulation, dt: number, time: number): void {
-    const turbo = mood === "run" && sim.turbo > 0;
-    const clip: Clip =
-      mood === "menu" ? "idle"
-      : mood === "dead" && sim.cause === "obstacle" ? "hit"
-      : turbo ? "turbo"
-      : !sim.grounded ? "air"
-      : sim.sliding ? "slide"
-      : "run";
-
-    let total = 0;
-    for (const c of CLIPS) {
-      this.weights[c] += ((c === clip ? 1 : 0) - this.weights[c]) * (1 - Math.exp(-RATE[clip] * dt));
-      total += this.weights[c];
-    }
-    this.stride += dt * (8 + sim.speed * 0.62);
-    this.spin += dt * (9 + sim.speed * 0.55) * this.weights.turbo;
-    this.landing = Math.max(0, this.landing - dt * 5);
-    this.cheer = Math.max(0, this.cheer - dt * 1.6);
-    if (clip === "hit") this.hitTime += dt;
-
-    for (const k of KEYS) this.pose[k] = 0;
-    for (const c of CLIPS) {
-      const w = this.weights[c] / total;
-      if (w < 0.002) continue;
-      const p = this.sample(c, sim, time);
-      for (const k of KEYS) this.pose[k] += (p[k] ?? 0) * w;
-    }
-    this.apply(mood, sim, dt, time);
-  }
-
-  private sample(clip: Clip, sim: Simulation, time: number): Partial<Pose> {
-    const s = Math.sin(this.stride), c = Math.cos(this.stride);
-    switch (clip) {
-      case "idle": {
-        const breath = Math.sin(time * 2.1), hop = Math.sin((1 - this.cheer) * Math.PI) * (this.cheer > 0 ? 1 : 0);
-        return {
-          y: 0.012 * breath + hop * 0.22, roll: 0.03 * Math.sin(time * 1.05), headPitch: -0.04 + 0.035 * breath, headYaw: 0.22 * Math.sin(time * 0.62), headRoll: 0.07 * Math.sin(time * 0.9),
-          armLx: -0.12 * breath, armLz: 0.12 + 0.05 * breath + hop * 1.7,
-          // The right arm waves every few seconds.
-          armRx: 0, armRz: -(0.12 + 0.05 * breath) - hop * 1.7 - wave(time) * (2.25 + 0.35 * Math.sin(time * 13)),
-          legL: 0, legR: 0, squash: 0.012 * breath,
-        };
-      }
-      case "run":
-        return {
-          y: 0.075 * Math.abs(c) - 0.02, pitch: 0.24, roll: 0.075 * s, yaw: 0.1 * s, headPitch: -0.2 + 0.05 * Math.cos(this.stride * 2), headRoll: -0.06 * s,
-          legL: 1.05 * s, legR: -1.05 * s, armLx: -1.0 * s - 0.2, armRx: 1.0 * s - 0.2, armLz: 0.35, armRz: -0.35, squash: 0.03 * Math.cos(this.stride * 2),
-        };
-      case "air": {
-        const rise = THREE.MathUtils.clamp(sim.vy / 12, -1, 1);
-        return {
-          pitch: 0.12 - rise * 0.22, headPitch: -0.1 + rise * 0.12, armLx: -0.35, armRx: -0.35, armLz: 1.55 - rise * 0.3, armRz: -1.55 + rise * 0.3,
-          legL: -0.75 + rise * 0.2, legR: 0.6, squash: -0.07 * Math.abs(rise),
-        };
-      }
-      case "slide": // Penguin-style belly slide: low, and unmistakable from behind.
-        return { y: -0.13, pitch: 1.32, headPitch: -1.0, armLx: -2.5, armRx: -2.5, armLz: 0.5, armRz: -0.5, legL: 0.35, legR: 0.35, roll: 0.05 * Math.sin(time * 22) };
-      case "turbo":
-        return { y: 0.02, pitch: Math.PI / 2, retract: 1, roll: 0.05 * Math.sin(time * 9) };
-      case "hit": { // Bounces off, spins round and ends up sitting, dazed, facing the player.
-        const t = Math.min(1, this.hitTime / 0.5), arc = Math.sin(t * Math.PI), dizzy = Math.sin(time * 5.5);
-        return {
-          y: arc * 0.75 - 0.21 * t, pitch: -0.55 * arc - 0.12 * t, roll: 0.05 * dizzy, headPitch: 0.1 * t, headRoll: 0.2 * dizzy * t, headYaw: 0.18 * Math.cos(time * 5.5) * t,
-          armLz: 0.5 + arc * 1.3, armRz: -0.5 - arc * 1.3, armLx: -0.35, armRx: -0.35, legL: -1.35 * t, legR: -1.35 * t, squash: 0.1 * Math.max(0, 1 - Math.abs(t - 0.95) * 12),
-        };
-      }
+// The original GLB is one connected surface. Blend the neck and ankles instead
+// of cutting holes in the mesh. A morph tucks the crest under fitted headwear.
+function rigGeometry(source: T.BufferGeometry) {
+  const geometry = source.clone();
+  const pos = geometry.attributes.position, tucked = pos.clone();
+  const indices = new Uint16Array(pos.count*4), weights = new Float32Array(pos.count*4);
+  for (let i=0; i<pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const neck = T.MathUtils.smoothstep(y, 0.81, 1);
+    const leg = (1 - T.MathUtils.smoothstep(y,0.035,0.34)) * T.MathUtils.smoothstep(Math.abs(x),0.08,0.18);
+    indices[i*4+1] = 1;
+    indices[i*4+2] = x < 0 ? 2 : 3;
+    weights.set([1-neck-leg, neck, leg, 0], i*4);
+    if (y > 1.35) {
+      const k = T.MathUtils.smoothstep(y,1.35,1.53);
+      tucked.setXYZ(i, x*(1-k*0.9), 1.35+(y-1.35)*0.24, z+(0.24-z)*k);
     }
   }
-
-  private apply(mood: Mood, sim: Simulation, dt: number, time: number): void {
-    const p = this.pose, j = this.joints;
-    const drift = mood === "menu" ? 0 : THREE.MathUtils.clamp((sim.lane * CONFIG.track.laneWidth - sim.x) / CONFIG.track.laneWidth, -1, 1);
-    // The model faces +Z; running is −Z. In the menu, and after a crash, it faces the player.
-    const knocked = mood === "dead" && sim.cause === "obstacle";
-    const facing = mood === "menu" || knocked ? 0 : Math.PI;
-    this.yaw += (facing - this.yaw) * (1 - Math.exp(-9 * dt));
-    const recoil = knocked ? 1 - (1 - Math.min(1, this.hitTime / 0.5)) ** 2 : 0;
-    this.spinner.position.z = recoil * 1.25;
-    const out = 1 - p.retract;
-    this.spinner.rotation.y = this.yaw - drift * 0.5 * out + this.spin * p.retract;
-
-    const squash = p.squash + this.landing * 0.24;
-    const size = 1 + 0.16 * p.retract;
-    this.root.scale.set(size * (1 + squash * 0.5), size * (1 - squash), size * (1 + squash * 0.5));
-
-    const at = (o: THREE.Object3D) => this.rest.get(o)!;
-    j.body.position.copy(at(j.body)).y += p.y;
-    j.body.rotation.set(p.pitch, p.yaw, p.roll + drift * 0.32 * out);
-
-    // Retraction: limbs shrink into the shell, the head joint moves to the shell's crown so the hat stays on top.
-    const limb = Math.max(0.001, 1 - THREE.MathUtils.smoothstep(p.retract, 0.05, 0.75));
-    for (const [node, rx, rz] of [[j.armL, p.armLx, p.armLz], [j.armR, p.armRx, p.armRz], [j.legL, p.legL, 0], [j.legR, p.legR, 0]] as const) {
-      node.rotation.set(rx, 0, rz);
-      node.scale.setScalar(limb);
-      node.position.copy(at(node)).multiplyScalar(0.35 + 0.65 * limb);
-    }
-    j.tail.scale.setScalar(limb);
-    j.tail.rotation.set(0.2, Math.sin(this.stride) * 0.5, 0);
-
-    const rest = at(j.head);
-    j.head.position.set(0, THREE.MathUtils.lerp(rest.y, 0.2, p.retract), THREE.MathUtils.lerp(rest.z, -0.36, p.retract));
-    j.head.rotation.set(p.headPitch - p.retract * (Math.PI / 2), p.headYaw + drift * 0.25 * out, p.headRoll);
-    this.headInner.scale.setScalar(limb);
-    for (const a of this.accessories) {
-      if (a.name.startsWith("hat_")) a.position.y = this.accessoryRest.get(a)! - 0.63 * p.retract;
-    }
-
-    // Blink, wince.
-    if (time > this.blinkAt + 0.16) this.blinkAt = time + 1.8 + ((time * 7.3) % 2.6);
-    const closing = time > this.blinkAt ? Math.sin(((time - this.blinkAt) / 0.16) * Math.PI) : 0;
-    const lid = Math.max(closing, this.weights.hit * 0.42, 0.12);
-    j.lidL.rotation.x = j.lidR.rotation.x = THREE.MathUtils.lerp(-0.95, 1.25, lid);
-  }
-
-  dispose(): void {
-    this.outlineMaterial.dispose();
-    for (const m of this.materials) m.dispose();
-  }
+  geometry.setAttribute("skinIndex", new T.BufferAttribute(indices,4));
+  geometry.setAttribute("skinWeight", new T.BufferAttribute(weights,4));
+  geometry.morphAttributes.position = [tucked];
+  return geometry;
 }
 
-/** 0→1→0 envelope: a wave lasting ~1.6 s, every 6 s. */
-function wave(time: number): number {
-  const t = (time + 4.2) % 6;
-  return t < 1.6 ? Math.sin((t / 1.6) * Math.PI) ** 0.5 : 0;
+export class TurtleRig {
+  readonly root = new T.Group();
+  private readonly rider = new T.Group();
+  private readonly outfit = createAccessories();
+  private readonly head = new T.Bone();
+  private readonly legs = [new T.Bone(), new T.Bone()];
+  private readonly mesh: T.SkinnedMesh;
+  private readonly accent = new T.Color();
+  private landing = 0;
+  private duck = 0;
+  private hit = 0;
+
+  constructor(model: T.Object3D, options: { shadows: boolean }) {
+    const source = model.getObjectByName("model");
+    if (!(source instanceof T.Mesh)) throw new Error("Missing Lil Turtle mesh");
+    const material = new T.MeshStandardMaterial({ map: source.material.map, roughness: 0.62 });
+    // The baked back projection has black smears on the head and shell.
+    // Restore the skin and a hexagonal shell pattern only on the rear surface.
+    material.onBeforeCompile = shader => {
+      shader.uniforms.uAccent = { value: this.accent };
+      shader.vertexShader = "varying vec3 restPoint;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrestPoint = position;");
+      shader.fragmentShader = "varying vec3 restPoint; uniform vec3 uAccent;\n" + shader.fragmentShader.replace("#include <map_fragment>", `
+        #include <map_fragment>
+        vec3 p = restPoint;
+        float rear = (1.0-smoothstep(0.04,0.23,p.z))*smoothstep(0.91,1.0,p.y)*(1.0-smoothstep(1.38,1.49,p.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.115,0.48,0.285),rear);
+        vec2 q = (p.xy-vec2(0.,0.54))/vec2(0.3,0.32);
+        vec2 s = vec2(1.,1.732);
+        vec2 a = mod(q+s*0.5,s)-s*0.5;
+        vec2 b = mod(q,s)-s*0.5;
+        vec2 h = abs(dot(a,a)<dot(b,b)?a:b);
+        float edge = max(h.x, dot(h,vec2(0.5,0.866)));
+        vec3 shell = mix(vec3(0.74,0.265,0.046), vec3(0.12,0.028,0.009), smoothstep(0.39,0.48,edge));
+        shell = mix(shell,uAccent,1.0-smoothstep(0.29,0.34,length(q)));
+        float back = (1.0-smoothstep(-0.23,-0.03,p.z))*smoothstep(0.18,0.29,p.y)*(1.0-smoothstep(0.83,0.96,p.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb,shell,back);
+      `);
+    };
+    const mesh = this.mesh = new T.SkinnedMesh(rigGeometry(source.geometry), material);
+    mesh.frustumCulled = false;
+    const body = new T.Bone();
+    mesh.add(body);
+    body.add(this.head, ...this.legs);
+    this.head.position.set(0,0.88,0.23);
+    this.legs.forEach((leg,i) => leg.position.set(i ? 0.26 : -0.26,0.24,0));
+    mesh.bind(new T.Skeleton([body,this.head,...this.legs]));
+    this.outfit.root.position.copy(this.head.position).negate();
+    this.head.add(this.outfit.root);
+    this.rider.add(mesh);
+    this.root.add(this.rider);
+    this.root.traverse(o => {
+      if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = options.shadows;
+    });
+  }
+
+  wear(look: Loadout) {
+    this.mesh.morphTargetInfluences![0] = look.hat === "mohawk" ? 0 : 1;
+    this.accent.set(look.color);
+    this.outfit.wear(look);
+  }
+  land(strength: number) { this.landing = strength; }
+  reset() { this.hit = this.duck = this.landing = 0; }
+
+  update(mood: Mood, sim: Simulation, dt: number, time: number) {
+    const menu = mood === "menu", dead = mood === "dead";
+    const drift = menu ? 0 : T.MathUtils.clamp(sim.lane - sim.x/CONFIG.track.laneWidth,-1,1);
+    const damp = T.MathUtils.damp;
+    this.landing = Math.max(0,this.landing-dt*5);
+    this.hit = dead ? Math.min(1,this.hit+dt*2) : 0;
+    this.duck = damp(this.duck, sim.sliding && !menu ? 1 : 0, 22, dt);
+    const arc = Math.sin(Math.PI*this.hit);
+    const stride = menu || dead || !sim.grounded ? 0 : Math.sin(sim.d*2.7);
+    const sway = Math.sin(time*2.2);
+    const body = this.rider;
+    body.position.y = arc*0.62 + Math.abs(stride)*0.045;
+    body.rotation.y = damp(body.rotation.y, menu || dead ? -0.18 : Math.PI - drift*0.42, 10,dt);
+    body.rotation.z = damp(body.rotation.z, drift*0.29 + (menu ? sway*0.025 : stride*0.045),14,dt);
+    body.rotation.x = damp(body.rotation.x, menu ? 0 : 0.095 + this.duck*0.76 + sim.turboBlend*0.12 - arc*0.52,18,dt);
+    body.scale.y = 1 - this.duck*0.53 - this.landing*0.16 + sway*0.012;
+    this.head.rotation.set(-body.rotation.x*0.58 + sway*0.044, menu ? Math.sin(time)*0.19 : drift*0.34, -body.rotation.z*0.6);
+    this.legs[0].rotation.x = stride*0.68;
+    this.legs[1].rotation.x = -stride*0.68;
+  }
+  dispose() {
+    this.mesh.skeleton.dispose();
+    this.root.traverse(o => {
+      if (o instanceof T.Mesh) {
+        o.geometry.dispose();
+        o.material.dispose();
+      }
+    });
+  }
 }

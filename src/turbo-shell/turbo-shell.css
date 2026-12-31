@@ -90,9 +90,13 @@
 .tsg-menu > * { pointer-events: auto; }
 .tsg-menu-head { text-align: center; }
 .tsg-menu-body { width: 100%; max-width: 23rem; display: grid; gap: 0.95rem; }
-.tsg-pick { flex: 1; display: grid; justify-items: center; gap: 0.4rem; padding: 0.7rem 0.5rem; border: 3px solid var(--ink); border-radius: 1.2rem; background: var(--cream); cursor: pointer; transition: background-color 120ms, transform 120ms; }
-.tsg-pick[aria-checked="true"] { background: var(--pick); color: #fff; box-shadow: 0 5px 0 var(--ink); transform: translateY(-3px); }
-.tsg-pick[aria-checked="true"] .tsg-display { paint-order: stroke fill; -webkit-text-stroke: 5px var(--ink); }
+.tsg-picker { display:grid; grid-template-columns: auto 1fr auto; gap: .6rem; }
+.tsg-picker button { padding: .35rem .65rem; }
+.tsg-picker small { display:block; font: 700 .8rem "Outfit Variable", sans-serif; }
+.tsg-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:.5rem; padding:.5rem; max-height:60dvh; overflow-y:auto; touch-action:pan-y; }
+.tsg-roster button { cursor:pointer; font-size:.86rem; font-weight:800; border:3px solid transparent; border-radius:1rem; overflow:hidden; }
+.tsg-roster button:is(:hover,[aria-pressed=true]) { border-color:var(--ink); background:var(--go); }
+.tsg-roster img { width:100%; }
 .tsg-keys { text-align: center; color: #fff; font-size: 0.95rem; font-weight: 700; paint-order: stroke fill; -webkit-text-stroke: 4px var(--ink); }
 .tsg-keys kbd { display: inline-block; min-width: 1.6rem; margin: 0 0.12rem; padding: 0.05rem 0.4rem; border: 2px solid var(--ink); border-radius: 0.45rem; background: var(--cream); color: var(--ink); font: inherit; font-size: 0.85rem; text-align: center; -webkit-text-stroke: 0; }
 .tsg-if-touch { display: none; }
@@ -107,7 +111,6 @@
   .tsg-logo { font-size: 2.7rem; }
   .tsg-tagline, .tsg-keys { display: none; }
   .tsg-menu-body { max-width: 19rem; gap: 0.6rem; }
-  .tsg-pick { padding: 0.35rem; } .tsg-pick svg { height: 2.1rem; }
   .tsg-btn-big { min-height: 3.1rem; font-size: 1.5rem; }
   .tsg-btn { min-height: 2.75rem; }
   .tsg-card { padding: 0.8rem 1.1rem; }

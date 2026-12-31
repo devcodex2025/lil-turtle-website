@@ -55,7 +55,7 @@ class Stage {
   constructor(turtle: THREE.Object3D, jungle: THREE.Object3D, readonly quality: Quality) {
     this.library = buildLibrary(jungle);
     this.world = new WorldView(this.library, this.materials, quality);
-    this.turtle = new TurtleRig(turtle, { outline: quality.outline, shadows: quality.shadows });
+    this.turtle = new TurtleRig(turtle, { shadows: quality.shadows });
     const chips = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8 });
     this.fx = new Effects(quality.particles, chips);
 
