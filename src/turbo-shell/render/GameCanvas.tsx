@@ -113,7 +113,7 @@ class Stage {
   update(engine: Engine, camera: THREE.PerspectiveCamera, dt: number, pixelRatio: number): void {
     const { phase, settings } = useGame.getState();
     const { sim } = engine;
-    const paused = phase === "paused";
+    const paused = phase === "paused" || phase === "cleared";
     const step = paused ? 0 : Math.min(dt, 0.1);
     shared.uTime.value = engine.time;
     // Curvature: always over the horizon, gently side to side.
@@ -123,14 +123,14 @@ class Stage {
     const stage = phase === "menu" ? useGame.getState().preview : levelAt(sim.d);
     shared.uStage.value = stage;
     const colors = this.tones[stage];
-    const weight = 1 - Math.exp(-step*2);
+    const weight = phase === "cleared" ? 1 : 1 - Math.exp(-step*2);
     this.sun.color.lerp(colors.sun,weight);
     this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
     this.sky.material.uniforms.haze.value.lerp(colors.sky,weight);
     this.world.update(sim, engine.distance, engine.time, stage);
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");
-    if (!paused) this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage);
+    if (phase !== "paused") this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage);
     this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio);
     this.camera.update(camera, engine, phase, step, settings.reducedMotion);
     this.sky.position.copy(camera.position);

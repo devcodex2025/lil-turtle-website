@@ -10,6 +10,7 @@ import { Engine } from "./engine";
 import { attachInput } from "./input";
 import GameCanvas, { preloadModels, type RenderProbe } from "./render/GameCanvas";
 import { useGame } from "./state/store";
+import { LevelComplete } from "./ui/LevelComplete";
 import { Hud } from "./ui/Hud";
 import { Menu } from "./ui/Menu";
 import { LeaderboardPanel } from "./ui/Leaderboard";
@@ -147,6 +148,7 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
       </div>
       {(phase === "running" || phase === "paused") && <Hud engine={engine} />}
       {phase === "menu" && <Menu engine={engine} homeHref={homeHref} />}
+      {phase === "cleared" && <LevelComplete engine={engine} />}
       {phase === "paused" && !panel && <PauseMenu engine={engine} />}
       {phase === "over" && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
       {panel === "settings" && <SettingsPanel />}

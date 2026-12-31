@@ -1,3 +1,4 @@
+import { LEVELS } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
 import {
@@ -69,7 +70,11 @@ export class TrackGenerator {
     const difficulty = difficultyAt(previous);
     const rowTime = lerp(CONFIG.difficulty.rowTimeEasy, CONFIG.difficulty.rowTimeHard, difficulty);
     const spacing = speedAt(previous) * rowTime;
-    const target = previous + spacing;
+    // Allow a clean approach, then at least a second to read the new course.
+    let target = previous + spacing;
+    for (const level of LEVELS) {
+      if (target > level.end-9 && target < level.end+22) target = level.end+22;
+    }
 
     if (this.rowCount < 3) {
       this.addLessonRow(target);
@@ -172,6 +177,10 @@ export class TrackGenerator {
     const L = T.segmentLength;
     let index = Math.max(this.nextSegment, Math.ceil((target - L / 2) / L));
     if (index * L + L / 2 < target) index++;
+    for (const level of LEVELS) {
+      const centre = index * L + L / 2;
+      if (centre > level.end-15 && centre < level.end+28) index++;
+    }
     while (this.nextSegment < index) this.pushSegment(this.pickKind());
 
     const centre = index * L + L / 2;

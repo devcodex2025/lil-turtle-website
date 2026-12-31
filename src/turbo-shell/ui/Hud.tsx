@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CHECKPOINT_BONUS, FINISH, LEVELS, levelAt } from "../core/levels";
+import { FINISH, LEVELS, levelAt } from "../core/levels";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
 import type { Engine } from "../engine";
@@ -9,7 +9,6 @@ import { useGame } from "../state/store";
 import { Icon, ShellMark } from "./primitives";
 
 const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
-  checkpoint: e => `Level ${e.detail} clear! +${CHECKPOINT_BONUS}`,
   ramp: () => "Jet jump! +20 Turbo",
   turboReady: () => "Turbo ready!",
   nearMiss: () => "Close call!",

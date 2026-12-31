@@ -4,7 +4,7 @@ import type { DeathCause } from "../core/types";
 import type { CharacterId } from "../render/characters";
 import { insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
 
-export type Phase = "menu" | "running" | "paused" | "over";
+export type Phase = "menu" | "running" | "cleared" | "paused" | "over";
 export type Panel = "settings" | "leaderboard" | "riders" | null;
 
 export interface FinishedRun extends RunSummary {

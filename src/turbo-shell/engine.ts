@@ -1,3 +1,4 @@
+import { FINISH, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
 import { summarize } from "./core/replay";
@@ -59,7 +60,8 @@ export class Engine {
 
   /** Time eases back in over a moment, so resuming at 24 m/s is not an instant loss. */
   resume(): void {
-    if (useGame.getState().phase !== "paused") return;
+    const phase = useGame.getState().phase;
+    if (phase !== "paused" && phase !== "cleared") return;
     this.ease = 0;
     this.accumulator = 0;
     useGame.getState().setPhase("running");
@@ -79,12 +81,12 @@ export class Engine {
     const { phase } = useGame.getState();
     const dt = Math.min(delta, CONFIG.maxFrame);
     const before = this.distance;
-    if (phase !== "paused") this.time += dt;
+    if (phase !== "paused" && phase !== "cleared") this.time += dt;
     if (phase === "running") {
       if (this.sim.dead) this.stepCrash(dt);
       else this.stepSimulation(dt);
     }
-    const alpha = this.sim.dead ? 1 : this.accumulator / CONFIG.step;
+    const alpha = this.sim.dead || useGame.getState().phase === "cleared" ? 1 : this.accumulator / CONFIG.step;
     this.distance = this.sim.prevD + (this.sim.d - this.sim.prevD) * alpha;
     this.x = this.sim.prevX + (this.sim.x - this.sim.prevX) * alpha;
     this.y = this.sim.prevY + (this.sim.y - this.sim.prevY) * alpha;
@@ -100,6 +102,13 @@ export class Engine {
       this.autopilot?.update(this.sim);
       this.sim.step();
       if (this.sim.dead) break;
+      const { d, prevD } = this.sim;
+      if (levelAt(prevD) !== levelAt(d) || (prevD < FINISH && d >= FINISH)) {
+        // Freeze on the exact simulation tick, even if this frame spans several.
+        this.accumulator = 0;
+        useGame.getState().setPhase("cleared");
+        break;
+      }
     }
     if (this.sim.events.length > 0) {
       const events = this.sim.events.splice(0);
