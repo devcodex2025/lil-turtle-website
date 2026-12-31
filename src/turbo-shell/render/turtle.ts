@@ -1,3 +1,4 @@
+import { LEVELS, levelAt } from "../core/levels";
 import { RocketSkate } from "./skate";
 import * as T from "three";
 import { CONFIG } from "../core/config";
@@ -92,6 +93,7 @@ export class TurtleRig {
     this.head.add(this.outfit.root);
     this.rider.add(mesh);
     this.root.add(this.pivot);
+    this.skate.root.name = "skate";
     this.pivot.add(this.rider,this.skate.root);
     this.rider.position.y = 0.29;
     this.root.traverse(o => {
@@ -110,6 +112,9 @@ export class TurtleRig {
 
   update(mood: Mood, sim: Simulation, dt: number, time: number) {
     const menu = mood === "menu", dead = mood === "dead";
+    const ride = menu ? "skate" : LEVELS[levelAt(sim.d)].ride;
+    const running = ride === "run";
+    this.skate.root.visible = ride === "skate";
     const drift = menu ? 0 : T.MathUtils.clamp(sim.lane - sim.x/CONFIG.track.laneWidth,-1,1);
     const damp = T.MathUtils.damp;
     this.landing = Math.max(0,this.landing-dt*5);
@@ -126,9 +131,11 @@ export class TurtleRig {
     const air = !sim.grounded && !sim.falling;
     const onRamp = sim.grounded && sim.y > 0;
     this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : 0,14,dt);
-    this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead,sim.grounded);
-    body.position.y = 0.29 + arc*0.62;
-    body.rotation.y = menu ? -0.84 : -0.36;
+    if (this.skate.root.visible) this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead,sim.grounded);
+    const gait = running && !dead && sim.grounded ? (1-tuck)*(1-this.landing) : 0;
+    const stride = Math.sin(sim.d*2.5)*gait;
+    body.position.y = (running ? 0 : 0.29) + arc*0.62 + Math.abs(stride)*0.045;
+    body.rotation.y = menu ? -0.84 : running ? stride*0.075 : -0.36;
     // Shift weight back over the heels and fold from the hips. Feet stay
     // planted, while knees travel forward and the neck counter-rotates.
     const bend = tuck + this.landing*0.38*(1-tuck);
@@ -137,8 +144,13 @@ export class TurtleRig {
     this.hips.rotation.set(lean + bend*1.06,0,drift*0.18 + sway*0.027);
     this.head.position.set(0,0.44 - tuck*0.11,0.17 + tuck*0.095);
     this.head.rotation.set(-lean*0.58 - bend*0.61 + sway*0.044,
-      menu ? Math.sin(time)*0.16 : 0.34 + drift*0.25, -this.hips.rotation.z*0.6);
-    for (const knee of this.knees) {
+      menu ? Math.sin(time)*0.16 : (running ? 0 : 0.34) + drift*0.25, -this.hips.rotation.z*0.6);
+    for (let i=0; i<2; i++) {
+      const swing = (i ? -1 : 1)*stride;
+      const foot = this.legs[i], knee = this.knees[i];
+      foot.position.y = 0.04 + Math.max(0,swing)*0.11;
+      foot.position.z = swing*0.185;
+      foot.rotation.x = swing*0.38;
       knee.rotation.x = -bend*0.66;
       knee.position.set(0,0.12 - bend*0.038,bend*0.087);
     }

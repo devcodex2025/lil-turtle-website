@@ -20,6 +20,8 @@ function setup() {
 
 it("folds the torso and neck, bends knees and keeps both feet planted", () => {
   const {rig,sim,frame,mesh} = setup();
+  sim.d = 170;
+  frame();
   const [hips,neck,left,right,knee] = mesh.skeleton.bones;
   const point = (node:T.Object3D) => node.getWorldPosition(new T.Vector3());
   const start = point(neck), l = point(left), r = point(right);
@@ -36,5 +38,16 @@ it("folds the torso and neck, bends knees and keeps both feet planted", () => {
   expect(hips.rotation.x).toBeGreaterThan(1);
   for (let i=0;i<12;i++) frame();
   expect(point(neck).distanceTo(start)).toBeCloseTo(0);
+  rig.dispose();
+});
+
+it("runs in Palm Bay and rolls onto the skateboard at 150 m", () => {
+  const {rig,sim,frame} = setup();
+  const deck = rig.root.getObjectByName("skate")!;
+  for (const d of [0,149.99,150,349.99,350,650,1000,1700]) {
+    sim.d = d;
+    frame();
+    expect(deck.visible).toBe(d>=150 && d<350);
+  }
   rig.dispose();
 });
