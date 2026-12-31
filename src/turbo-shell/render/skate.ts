@@ -9,7 +9,6 @@ function paint(color: string) {
 export class RocketSkate {
   readonly root = new T.Group();
   private readonly jet = new T.Group();
-  private readonly wake = new T.Group();
   private readonly wheels: T.Mesh[] = [];
   private readonly stripe = paint("#ffd736");
 
@@ -50,13 +49,6 @@ export class RocketSkate {
       fin.scale.x = 0.25;
       fin.rotation.x = -0.55;
       this.root.add(fin);
-      const foam = new T.Mesh(new T.ConeGeometry(0.205,2.65,12),new T.MeshBasicMaterial({
-        color:"#adffff",transparent:true,opacity:0.52,depthWrite:false,
-      }));
-      foam.position.set(side*0.75,0.032,-1.52);
-      foam.rotation.set(-Math.PI/2,0,-side*0.28);
-      foam.scale.z = 0.36;
-      this.wake.add(foam);
     }
     for (const [z,radius,material] of [[-0.94,0.185,steel],[-1.085,0.165,rubber]] as const) {
       const engine = new T.Mesh(new T.CylinderGeometry(radius,radius*0.9,0.285,24),material);
@@ -73,14 +65,12 @@ export class RocketSkate {
       this.jet.add(flame);
     }
     this.jet.position.set(0,0.278,-1.21);
-    this.root.add(this.jet,this.wake);
+    this.root.add(this.jet);
     this.root.traverse(o => { if(o instanceof T.Mesh && !o.material.transparent) o.castShadow=true; });
   }
 
   wear(color: string) { this.stripe.color.set(color); }
-  update(time: number, distance: number, boost: number, moving: boolean, grounded: boolean) {
-    this.wake.visible = moving && grounded;
-    this.wake.scale.z = 0.81+boost*0.45+Math.sin(time*21)*0.055;
+  update(time: number, distance: number, boost: number, moving: boolean) {
     this.jet.scale.z = (moving ? 0.76 : 0.72)+boost*1.35+0.13*Math.sin(time*32);
     for (const wheel of this.wheels) wheel.rotation.y = distance/0.127;
   }

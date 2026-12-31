@@ -82,3 +82,41 @@ it("swaps the snowboard for a surfboard with a wake only on water", () => {
   expect(wake.visible).toBe(false);
   rig.dispose();
 });
+
+it("spins the closed shell independently of the board and unfolds after Turbo", () => {
+  const {rig,sim,frame,mesh} = setup();
+  const shell = rig.root.getObjectByName("turbo-shell")!;
+  const skate = rig.root.getObjectByName("skate")!;
+  const neck = mesh.skeleton.bones[1];
+  const outfit = neck.children[0];
+  sim.d = 200;
+  sim.turbo = 3;
+  for (let i=0;i<10;i++) frame();
+  expect(shell.visible).toBe(true);
+  expect(mesh.parent!.visible).toBe(false);
+  expect(outfit.parent).toBe(shell);
+  const angle = shell.rotation.y;
+  frame();
+  expect(shell.rotation.y).not.toEqual(angle);
+  expect(skate.rotation.y).toBe(0);
+  sim.turbo = 0;
+  for (let i=0;i<14;i++) frame();
+  expect(shell.visible).toBe(false);
+  expect(outfit.parent).toBe(neck);
+  expect(mesh.parent!.visible).toBe(true);
+  expect(mesh.parent!.scale.y).toBe(1);
+  rig.dispose();
+});
+
+it("keeps the Turbo pose still with reduced motion and resets on menu", () => {
+  const {rig,sim,mesh} = setup();
+  sim.turbo = 3;
+  const shell = rig.root.getObjectByName("turbo-shell")!;
+  for (let i=0;i<20;i++) rig.update("run",sim,1/60,0,0,true);
+  expect(shell.visible).toBe(true);
+  expect(shell.rotation.y).toBe(0);
+  rig.update("menu",sim,1/60,0);
+  expect(shell.visible).toBe(false);
+  expect(mesh.parent!.visible).toBe(true);
+  rig.dispose();
+});

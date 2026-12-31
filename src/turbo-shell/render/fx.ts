@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { LEVELS, levelAt } from "../core/levels";
+import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
 import type { GameEvent } from "../core/types";
 import { shared } from "./materials";
@@ -36,6 +38,7 @@ export type Shape = "glow" | "puff" | "ring" | "spark";
 const SHAPES: Record<Shape, number> = { glow: 0, puff: 1, ring: 2, spark: 3 };
 
 const COLORS = {
+  sand: [0.94, 0.61, 0.27], snow: [0.93, 0.98, 1], spray: [0.23, 0.83, 1], ember: [1, 0.32, 0.04],
   coin: [1, 0.78, 0.2], energy: [0.2, 1, 0.65], dust: [0.7, 0.95, 1], water: [0.85, 1, 1], turbo: [0.25, 1, 0.6], spark: [1, 0.9, 0.55], leaf: [0.5, 0.75, 0.2],
 } as const;
 
@@ -150,6 +153,31 @@ export class Effects {
     Object.assign(p, { life, max: life, x, y, z, vx, vy, vz, gravity: o.gravity ?? 0, size, grow: o.grow ?? 0, shape: SHAPES[shape], r: color[0], g: color[1], b: color[2], a: o.alpha ?? 1 });
   }
 
+  private trail(stage: number, x: number, y: number, z: number, hard: boolean) {
+    const {ride,location} = LEVELS[stage];
+    const r = Math.random;
+    const side = r() > 0.5 ? 1 : -1;
+    const speed = hard ? 1.8 : 1;
+    switch (ride) {
+      case "skate":
+        this.spawn("spark", r() < 0.55 ? COLORS.ember : COLORS.spark, x+side*0.44,y+0.055,z+0.6,
+          side*r()*2, (0.9+r()*1.9)*speed, 2, 0.23*speed, 0.29, {gravity:16});
+        break;
+      case "snowboard":
+        this.spawn("puff", COLORS.snow, x+side*0.27,y+0.09,z+0.48, side*(1+r())*speed,
+          (1+r())*speed, 0.2, 0.29, 0.48, {gravity:5, grow:1.35, alpha:0.74});
+        break;
+      case "surf":
+        this.spawn("puff", r() > 0.5 ? COLORS.spray : COLORS.water, x+side*0.42,y+0.07,z+0.42,
+          side*(1+r()*2), (1.5+r()*1.8)*speed, 0.7, 0.09+r()*0.12, 0.52, {gravity:12, alpha:0.87});
+        break;
+      case "run":
+        this.spawn("puff", location === "temple" ? COLORS.dust : COLORS.sand, x+(r()-0.5)*0.6,
+          y+0.08,z+0.26, (r()-0.5)*3, 0.85*speed, 1, 0.26, 0.39, {grow:speed, alpha:0.28*speed});
+        break;
+    }
+  }
+
   /** World scrolls towards +Z; `z` is relative to the player. */
   handle(e: GameEvent, distance: number): void {
     const z = distance - e.d, k = this.budget / 110, r = Math.random;
@@ -165,9 +193,14 @@ export class Effects {
         this.spawn("ring", COLORS.energy, e.x, e.y, z, 0, 0, 0, 0.8, 0.4, { grow: 7 });
         burst(12, () => this.spawn("glow", COLORS.energy, e.x, e.y, z, (r() - 0.5) * 7, r() * 5, -r() * 8, 0.36, 0.55));
         break;
+      case "ramp":
+        this.spawn("ring", COLORS.spark, e.x, e.y, z, 0, 0, 0, 0.72, 0.32, {grow:7});
+        burst(10, () => this.spawn("spark", COLORS.ember, e.x + r()-0.5, e.y, z, (r()-0.5)*7, r()*4, 0, 0.5, 0.42, {gravity:9}));
+        break;
       case "jump":
       case "land":
-        burst(e.type === "land" ? 9 : 5, () => this.spawn("puff", COLORS.dust, e.x + (r() - 0.5) * 0.7, 0.12, 0.1, (r() - 0.5) * 3.5, r() * 1.2, r() * 2, 0.35, 0.45, { grow: 1.6, alpha: 0.5 }));
+      case "slide":
+        burst(e.type === "land" ? 12 : 5, () => this.trail(levelAt(e.d),e.x,e.y,z,true));
         break;
       case "turboStart":
         for (let i = 0; i < 3; i++) this.spawn("ring", COLORS.turbo, e.x, 0.7, 0, 0, 0, 0, 0.8 + i * 0.6, 0.5 + i * 0.1, { grow: 9 });
@@ -211,21 +244,22 @@ export class Effects {
     this.debris.instanceColor!.needsUpdate = true;
   }
 
-  update(sim: Simulation, playing: boolean, x: number, y: number, travelled: number, dt: number, pixelRatio: number): void {
+  update(sim: Simulation, playing: boolean, x: number, y: number, travelled: number, dt: number, pixelRatio: number, reducedMotion = false): void {
     const running = playing && !sim.dead;
-    if (running) {
+    if (running && !reducedMotion) {
       this.emitTimer += dt;
       const power = sim.turboBlend;
       if (this.emitTimer > 0.045) {
         this.emitTimer = 0;
         const r = Math.random;
         if (sim.turbo > 0) {
-          this.spawn("glow", COLORS.turbo, x + (r() - 0.5) * 0.9, 0.25 + r() * 0.7, 0.5, (r() - 0.5) * 2, r() * 1.5, 1, 0.6, 0.5, { alpha: power * 0.7 });
-          this.spawn("spark", COLORS.spark, x + (r() - 0.5), 0.12, 0.3, (r() - 0.5) * 8, 2 + r() * 4, 3, 0.45, 0.35, { gravity: 14 });
-        } else if (sim.sliding && sim.grounded) {
-          this.spawn("puff", COLORS.dust, x + (r() - 0.5) * 0.6, 0.1, 0.4, (r() - 0.5) * 3, 0.8, 1, 0.4, 0.45, { grow: 2, alpha: 0.5 });
+          this.spawn("glow", COLORS.turbo, x + (r() - 0.5) * 0.9, y + 0.25 + r() * 0.7, 0.5, (r() - 0.5) * 2, r() * 1.5, 1, 0.6, 0.5, { alpha: power * 0.7 });
+          this.spawn("spark", COLORS.spark, x + (r() - 0.5), y + 0.12, 0.3, (r() - 0.5) * 8, 2 + r() * 4, 3, 0.45, 0.35, { gravity: 14 });
         } else if (sim.grounded) {
-          this.spawn("puff", COLORS.dust, x + (r() - 0.5) * 1.1, 0.06, 0.54, (r() - 0.5)*4, 1.15, 0.8, 0.32, 0.35, { grow: 1.2, alpha: 0.35 });
+          const stage = levelAt(sim.d);
+          const carving = sim.sliding || Math.abs(sim.lane*CONFIG.track.laneWidth - x) > 0.18;
+          const count = carving ? 4 : LEVELS[stage].ride === "surf" ? 2 : 1;
+          for (let i=0; i<count; i++) this.trail(stage,x,y,0,carving);
         }
       }
     }
@@ -268,11 +302,12 @@ export class Effects {
     this.debris.visible = live;
     if (live) this.debris.instanceMatrix.needsUpdate = true;
 
+    this.motes.visible = !reducedMotion;
     this.motes.material.uniforms.uTravel.value = (this.motes.material.uniforms.uTravel.value + travelled) % 44;
     this.motes.material.uniforms.uPixel.value = pixelRatio;
     this.aura.position.set(x, y + 0.12, 0);
     this.aura.material.uniforms.uPower.value = running && sim.turbo > 0 ? sim.turboBlend : 0;
-    this.aura.visible = running && sim.turboBlend > 0.01;
+    this.aura.visible = running && !reducedMotion && sim.turboBlend > 0.01;
   }
 
   dispose(): void {

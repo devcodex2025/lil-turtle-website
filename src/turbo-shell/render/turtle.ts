@@ -16,6 +16,51 @@ const STANCES = {
   surf: {height:0.105, turn:0.86},
 };
 
+// Use the same scutes and NFT accent on the back and the closed shell.
+const PLATES = /* glsl */ `
+  uniform vec3 uAccent;
+  vec3 plates(vec2 q) {
+    vec2 s = vec2(1.,1.732);
+    vec2 a = mod(q+s*0.5,s)-s*0.5;
+    vec2 b = mod(q,s)-s*0.5;
+    vec2 h = abs(dot(a,a)<dot(b,b)?a:b);
+    float edge = max(h.x, dot(h,vec2(0.5,0.866)));
+    vec3 shell = mix(vec3(0.74,0.265,0.046), vec3(0.12,0.028,0.009), smoothstep(0.39,0.48,edge));
+    shell = mix(shell,uAccent,1.0-smoothstep(0.29,0.34,length(q)));
+    return shell;
+  }
+`;
+
+function closedShell(accent: T.Color) {
+  const shell = new T.Group();
+  shell.name = "turbo-shell";
+  shell.visible = false;
+  const enamel = new T.MeshStandardMaterial({roughness:0.34});
+  enamel.onBeforeCompile = shader => {
+    shader.uniforms.uAccent = {value:accent};
+    shader.vertexShader = "varying vec3 platePos;\n" + shader.vertexShader.replace(
+      "#include <begin_vertex>", "#include <begin_vertex>\nplatePos = position;");
+    shader.fragmentShader = "varying vec3 platePos;" + PLATES + shader.fragmentShader.replace(
+      "#include <map_fragment>", "diffuseColor.rgb = plates(platePos.xz * (2.75 - 0.72 * platePos.y));");
+  };
+  const dome = new T.Mesh(new T.SphereGeometry(1,40,16,0,2*Math.PI,0,Math.PI/2),enamel);
+  dome.scale.set(0.64,0.54,0.64);
+  const base = new T.Mesh(new T.SphereGeometry(1,32,12),new T.MeshStandardMaterial({color:"#ffd483"}));
+  base.scale.set(0.62,0.25,0.62);
+  const rim = new T.Mesh(new T.TorusGeometry(0.62,0.062,10,40),new T.MeshStandardMaterial({color:"#ffab25"}));
+  rim.rotation.x = Math.PI/2;
+  const streaks = new T.Group();
+  for (const side of [-1,1]) {
+    const arc = new T.Mesh(new T.TorusGeometry(0.8,0.021,6,28,side > 0 ? 2.7 : 1.8),
+      new T.MeshBasicMaterial({color:side > 0 ? "#72ffdf" : "#fff598",toneMapped:false}));
+    arc.rotation.set(Math.PI/2 + 0.14*side,0,side > 0 ? 0 : Math.PI);
+    arc.position.y = 0.1;
+    streaks.add(arc);
+  }
+  shell.add(dome,base,rim,streaks);
+  return {shell,streaks};
+}
+
 // The original GLB is one connected surface. Blend the neck and ankles instead
 // of cutting holes in the mesh. A morph tucks the crest under fitted headwear.
 function rigGeometry(source: T.BufferGeometry) {
@@ -57,6 +102,8 @@ export class TurtleRig {
   private readonly legs = [new T.Bone(), new T.Bone()];
   private readonly mesh: T.SkinnedMesh;
   private readonly accent = new T.Color();
+  private readonly turbo = closedShell(this.accent);
+  private retract = 0;
   private landing = 0;
   private duck = 0;
   private hit = 0;
@@ -70,21 +117,14 @@ export class TurtleRig {
     material.onBeforeCompile = shader => {
       shader.uniforms.uAccent = { value: this.accent };
       shader.vertexShader = "varying vec3 restPoint;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrestPoint = position;");
-      shader.fragmentShader = "varying vec3 restPoint; uniform vec3 uAccent;\n" + shader.fragmentShader.replace("#include <map_fragment>", `
+      shader.fragmentShader = "varying vec3 restPoint; " + PLATES + shader.fragmentShader.replace("#include <map_fragment>", `
         #include <map_fragment>
         vec3 p = restPoint;
         float rear = (1.0-smoothstep(0.04,0.23,p.z))*smoothstep(0.91,1.0,p.y)*(1.0-smoothstep(1.38,1.49,p.y));
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.115,0.48,0.285),rear);
         vec2 q = (p.xy-vec2(0.,0.54))/vec2(0.3,0.32);
-        vec2 s = vec2(1.,1.732);
-        vec2 a = mod(q+s*0.5,s)-s*0.5;
-        vec2 b = mod(q,s)-s*0.5;
-        vec2 h = abs(dot(a,a)<dot(b,b)?a:b);
-        float edge = max(h.x, dot(h,vec2(0.5,0.866)));
-        vec3 shell = mix(vec3(0.74,0.265,0.046), vec3(0.12,0.028,0.009), smoothstep(0.39,0.48,edge));
-        shell = mix(shell,uAccent,1.0-smoothstep(0.29,0.34,length(q)));
         float back = (1.0-smoothstep(-0.23,-0.03,p.z))*smoothstep(0.18,0.29,p.y)*(1.0-smoothstep(0.83,0.96,p.y));
-        diffuseColor.rgb = mix(diffuseColor.rgb,shell,back);
+        diffuseColor.rgb = mix(diffuseColor.rgb,plates(q),back);
       `);
     };
     const mesh = this.mesh = new T.SkinnedMesh(rigGeometry(source.geometry), material);
@@ -104,7 +144,7 @@ export class TurtleRig {
     this.rider.add(mesh);
     this.root.add(this.pivot);
     this.skate.root.name = "skate";
-    this.pivot.add(this.rider,this.skate.root,this.snow,this.surf.board);
+    this.pivot.add(this.rider,this.turbo.shell,this.skate.root,this.snow,this.surf.board);
     this.rider.position.y = 0.29;
     this.root.traverse(o => {
       if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = options.shadows;
@@ -118,9 +158,9 @@ export class TurtleRig {
     this.outfit.wear(look);
   }
   land(strength: number) { this.landing = strength; }
-  reset() { this.hit = this.duck = this.landing = 0; }
+  reset() { this.retract = this.hit = this.duck = this.landing = 0; }
 
-  update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d)) {
+  update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d), reducedMotion = false) {
     const menu = mood === "menu", dead = mood === "dead";
     const ride = LEVELS[stage].ride;
     const running = ride === "run";
@@ -137,7 +177,10 @@ export class TurtleRig {
     const crouching = sim.sliding && mood === "run";
     const rate = crouching ? 1/0.12 : -1/0.2;
     this.duck = T.MathUtils.clamp(this.duck + dt*rate,0,1);
-    const tuck = T.MathUtils.smootherstep(this.duck,0,1);
+    const boosting = mood === "run" && sim.turbo > 0;
+    this.retract = mood === "run" ? T.MathUtils.clamp(this.retract + dt*(boosting ? 7 : -5),0,1) : 0;
+    const folded = T.MathUtils.smootherstep(this.retract,0,1);
+    const tuck = Math.max(folded,T.MathUtils.smootherstep(this.duck,0,1));
     const arc = Math.sin(Math.PI*this.hit);
     const sway = Math.sin(time*2.2);
     const body = this.rider;
@@ -148,11 +191,28 @@ export class TurtleRig {
     this.pivot.position.y = Math.abs(swell);
     const onRamp = sim.grounded && sim.y > 0;
     this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : swell,14,dt);
-    if (this.skate.root.visible) this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead,sim.grounded);
+    if (this.skate.root.visible) this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead);
     const gait = running && !dead && sim.grounded ? (1-tuck)*(1-this.landing) : 0;
     const stride = Math.sin(sim.d*2.5)*gait;
     const stance = STANCES[ride];
-    body.position.y = stance.height + arc*0.62 + Math.abs(stride)*0.045;
+    const {shell,streaks} = this.turbo;
+    shell.visible = folded > 0;
+    shell.scale.setScalar(folded);
+    shell.position.y = stance.height + 0.28;
+    streaks.visible = !reducedMotion && folded > 0.8;
+    shell.rotation.y = shell.visible && !reducedMotion
+      ? (shell.rotation.y + dt*(9 + sim.speed*0.55)*folded) % (2*Math.PI) : 0;
+    body.visible = folded < 0.95;
+    body.scale.setScalar(1 - folded*0.88);
+    // Reuse the fitted headgear as the rider disappears under the rim.
+    const outfit = this.outfit.root;
+    const onShell = folded > 0.7;
+    const parent = onShell ? shell : this.head;
+    if (outfit.parent !== parent) {
+      parent.add(outfit);
+      outfit.position.set(0,onShell ? -0.87 : -0.88,onShell ? -0.24 : -0.23);
+    }
+    body.position.y = stance.height + folded*0.2 + arc*0.62 + Math.abs(stride)*0.045;
     body.rotation.y = menu ? (running ? 0 : -0.84) : running ? stride*0.075 : -stance.turn;
     // Shift weight back over the heels and fold from the hips. Feet stay
     // planted, while knees travel forward and the neck counter-rotates.

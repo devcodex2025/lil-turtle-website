@@ -130,8 +130,8 @@ class Stage {
     this.world.update(sim, engine.distance, engine.time, stage);
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");
-    if (phase !== "paused") this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage);
-    this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio);
+    if (phase !== "paused") this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage, settings.reducedMotion);
+    this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio, settings.reducedMotion);
     this.camera.update(camera, engine, phase, step, settings.reducedMotion);
     this.sky.position.copy(camera.position);
     shared.uSunView.value.copy(SUN).transformDirection(camera.matrixWorldInverse);
