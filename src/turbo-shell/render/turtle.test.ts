@@ -51,3 +51,16 @@ it("runs in Palm Bay and rolls onto the skateboard at 150 m", () => {
   }
   rig.dispose();
 });
+
+it("fits a snowboard and two bindings only in the third leg", () => {
+  const {rig,sim,frame} = setup();
+  const snow = rig.root.getObjectByName("snowboard")!;
+  expect(snow.children).toHaveLength(3);
+  for (const d of [0,349.99,350,405,649.99,650,1001]) {
+    sim.d = d;
+    frame();
+    expect(snow.visible).toBe(d>=350 && d<650);
+    if (snow.visible) expect(rig.root.getObjectByName("skate")!.visible).toBe(false);
+  }
+  rig.dispose();
+});
