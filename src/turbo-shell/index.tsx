@@ -8,7 +8,7 @@ const Game = dynamic(() => import("./Game"), { ssr: false, loading: Loading });
 
 function Loading() {
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "grid", placeItems: "center", background: "#7fcfd0", color: "#0b0f0d", fontWeight: 700 }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "grid", placeItems: "center", background: "#061c24", color: "#54efac", fontWeight: 700 }}>
       <p role="status">Loading Turbo Shell…</p>
     </div>
   );

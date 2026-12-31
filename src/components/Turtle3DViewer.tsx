@@ -9,7 +9,7 @@ import type { Group } from "three";
 type ViewerProps = { onReady: (ready: boolean) => void };
 
 function TurtleModel({ onReady, animate }: ViewerProps & { animate: boolean }) {
-    const { scene } = useGLTF("/3d/colorfull_glb/compressed_3d_model_lil_turtle.glb");
+    const { scene } = useGLTF("/turbo-shell/riders/lil-turtle.glb", false);
     const group = useRef<Group>(null);
     const firstFrame = useRef<number | null>(null);
 

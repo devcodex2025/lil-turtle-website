@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useState } from "react";
 
 const screenshots = [
-    { file: "gameplay.png", alt: "Bowler spins through the jungle in Turbo mode beside a waterfall" },
-    { file: "characters.jpg", alt: "Choose Bowler or Wizard on the Turbo Shell start screen" },
-    { file: "jump.jpg", alt: "Wizard jumps over a striped log to collect coins" },
-    { file: "bridge.jpg", alt: "Wizard races towards a three-lane wooden bridge across the river" },
+    { file: "gameplay.png", alt: "Lil Turtle races across Palm Bay on a rocket skateboard" },
+    { file: "characters.jpg", alt: "Choose a Mini or Crown rider on the Turbo Shell start screen" },
+    { file: "jump.jpg", alt: "Lil Turtle takes off from an orange launch ramp" },
+    { file: "bridge.jpg", alt: "A Crown rider races past the palms on the water course" },
 ];
 
 function GameGallery() {
@@ -97,7 +97,7 @@ export default function GamePromo() {
                         TURBO <span className="text-gradient-gold lg:block lg:w-fit">SHELL</span>
                     </h2>
                     <p className="mt-5 max-w-lg text-lg leading-relaxed text-gray-300">
-                        Pick Bowler or Wizard and see how far you can run. Jump over logs, slide under gates and grab orbs to charge Turbo. Once the ring fills, spin straight through striped obstacles.
+                        Pick one of 40 Mini and Crown riders. Hit the ramps, duck under branches and collect orbs to power your jet skate. Clear five levels to unlock endless mode.
                     </p>
                     <div className="mt-7 flex flex-wrap items-center gap-4">
                         <Link href="/play" prefetch={false} className="inline-flex items-center gap-3 rounded-xl bg-primary-green px-7 py-3.5 text-lg font-bold text-black transition-colors hover:bg-white">

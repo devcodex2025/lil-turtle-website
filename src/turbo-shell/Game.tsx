@@ -3,6 +3,7 @@
 import "@fontsource/titan-one";
 import "@fontsource-variable/outfit";
 import "./turbo-shell.css";
+import "./landing.css";
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { GameAudio } from "./audio/audio";
 import { Engine } from "./engine";
@@ -59,6 +60,8 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
 
   useEffect(() => {
     if (!surface.current) return;
+    // A client-side navigation can mount a new engine after leaving mid-race.
+    engine.toMenu();
     return attachInput(surface.current, {
       action: (a) => engine.input(a),
       active: () => useGame.getState().phase === "running",
@@ -127,7 +130,7 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
   if (!supported) {
     return (
       <div className="tsg-root">
-        <Dialog title="This browser can't draw the jungle">
+        <Dialog title="This browser can't display the game">
           <p>Turbo Shell needs WebGL 2. Try the current version of Chrome, Edge, Firefox or Safari, and check that hardware acceleration is switched on.</p>
         </Dialog>
       </div>
@@ -135,7 +138,7 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
   }
   return (
     <div className={`tsg-root ${settings.reducedMotion ? "tsg-still" : ""}`} data-phase={phase} data-testid="game">
-      <div ref={surface} className="absolute inset-0" data-testid="surface">
+      <div ref={surface} className="tsg-surface" aria-label="Turbo Shell game screen" data-testid="surface">
         <LoadGuard>
           <Suspense fallback={null}>
             <GameCanvas engine={engine} onProbe={onProbe} />
@@ -177,7 +180,7 @@ class LoadGuard extends Component<{ children: ReactNode }, { failed: boolean }> 
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <Dialog title="The jungle didn't load">
+      <Dialog title="The course didn't load">
         <p className="mb-4">Some game files couldn&apos;t be downloaded. Check your connection, then try again.</p>
         <Button tone="go" onClick={() => window.location.reload()}>Try again</Button>
       </Dialog>

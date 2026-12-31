@@ -2,7 +2,7 @@ import type { FinishedRun } from "../state/store";
 import { gameUrl, X_HANDLE } from "../integrations/config";
 
 export function shareText(run: Pick<FinishedRun, "score" | "distance">): string {
-  return `I scored ${run.score.toLocaleString("en-US")} and ran ${run.distance.toLocaleString("en-US")} m as Lil Turtle in Turbo Shell. Slow by nature. Fast by choice. Beat me:`;
+  return `I scored ${run.score.toLocaleString("en-US")} and rode ${run.distance.toLocaleString("en-US")} m as Lil Turtle in Turbo Shell. Slow by nature. Fast by choice. Beat me:`;
 }
 
 /** Opens X's composer; the player reviews and posts it themselves. */

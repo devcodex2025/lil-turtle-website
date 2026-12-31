@@ -20,7 +20,7 @@ describe('Homepage actions', () => {
     expect(shot(1)).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(shot(2));
     const preview = within(screen.getByRole('figure'));
-    expect(preview.getByRole('img')).toHaveAccessibleName(/Bowler or Wizard/);
+    expect(preview.getByRole('img')).toHaveAccessibleName(/Mini or Crown/);
     expect(screen.getByRole('link', { name: 'Play Turbo Shell' })).toHaveAttribute('href', '/play');
   });
 });

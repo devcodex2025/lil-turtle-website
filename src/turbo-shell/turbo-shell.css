@@ -83,13 +83,6 @@
 .tsg-logo-second { margin-left: 0.35em; color: #fff3d6; }
 .tsg-logo-shell { width: 0.86em; height: 0.86em; margin-left: -0.03em; animation: tsg-spin 9s linear infinite; }
 @keyframes tsg-spin { to { transform: rotate(360deg); } }
-.tsg-tagline { margin-top: 0.85rem; color: #fff; font-weight: 700; font-size: 1.15rem; paint-order: stroke fill; -webkit-text-stroke: 5px var(--ink); }
-
-/* --- menu ---------------------------------------------------------------------- */
-.tsg-menu { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: max(1.1rem, env(safe-area-inset-top)) max(1.1rem, env(safe-area-inset-right)) max(1.4rem, env(safe-area-inset-bottom)) max(1.1rem, env(safe-area-inset-left)); pointer-events: none; }
-.tsg-menu > * { pointer-events: auto; }
-.tsg-menu-head { text-align: center; }
-.tsg-menu-body { width: 100%; max-width: 23rem; display: grid; gap: 0.95rem; }
 .tsg-picker { display:grid; grid-template-columns: auto 1fr auto; gap: .6rem; }
 .tsg-picker button { padding: .35rem .65rem; }
 .tsg-picker small { display:block; font: 700 .8rem "Outfit Variable", sans-serif; }
@@ -101,16 +94,7 @@
 .tsg-keys kbd { display: inline-block; min-width: 1.6rem; margin: 0 0.12rem; padding: 0.05rem 0.4rem; border: 2px solid var(--ink); border-radius: 0.45rem; background: var(--cream); color: var(--ink); font: inherit; font-size: 0.85rem; text-align: center; -webkit-text-stroke: 0; }
 .tsg-if-touch { display: none; }
 @media (pointer: coarse) { .tsg-if-touch { display: inline; } .tsg-if-mouse { display: none; } }
-@media (min-aspect-ratio: 1/1) {
-  .tsg-menu { align-items: flex-start; justify-content: center; gap: clamp(0.8rem, 3.5vh, 2.2rem); padding-left: max(clamp(1.25rem, 6vw, 6rem), env(safe-area-inset-left)); }
-  .tsg-menu-head { text-align: left; }
-}
-/* Phones held sideways: logo and controls side by side would cover the turtle, so shrink instead. */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
-  .tsg-menu { gap: 0.55rem; padding-block: 0.6rem; }
-  .tsg-logo { font-size: 2.7rem; }
-  .tsg-tagline, .tsg-keys { display: none; }
-  .tsg-menu-body { max-width: 19rem; gap: 0.6rem; }
   .tsg-btn-big { min-height: 3.1rem; font-size: 1.5rem; }
   .tsg-btn { min-height: 2.75rem; }
   .tsg-card { padding: 0.8rem 1.1rem; }

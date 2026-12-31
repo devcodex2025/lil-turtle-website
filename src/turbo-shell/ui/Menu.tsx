@@ -1,66 +1,76 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { LEVELS } from "../core/levels";
 import type { Engine } from "../engine";
 import { CHARACTERS } from "../render/characters";
 import { useGame } from "../state/store";
 import { Button, Dialog, Icon, Logo } from "./primitives";
 
 export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }) {
-  const [open, setOpen] = useState(false);
+  const best = useGame(s => s.records[0]?.score ?? 0);
+  const setPanel = useGame(s => s.setPanel);
+  const showRiders = useGame(s => s.panel === "riders");
   const ready = useGame((s) => s.ready);
   const character = useGame((s) => s.character);
   const index = Math.max(0, CHARACTERS.findIndex(c => c.id === character));
   const selected = CHARACTERS[index];
+  const setCharacter = useGame(s => s.setCharacter);
   const cycle = (delta: number) => setCharacter(CHARACTERS[(index + delta + CHARACTERS.length) % CHARACTERS.length].id);
-  const { setCharacter, setPanel } = useGame.getState();
   return (
-    <div className="tsg-menu">
-      <div className="tsg-menu-head">
+    <>
+      <header className="tsg-nav">
+        <a href={homeHref ?? "/"} aria-label="Back to the Lil Turtle website">
+          <Icon name="back" /><Image src="/apple-touch-icon.png" alt="" width={42} height={42} unoptimized />Lil Turtle
+        </a>
+        <button type="button" data-testid="open-leaderboard" onClick={() => setPanel("leaderboard")}>
+          <Icon name="trophy" /> Leaderboard
+        </button>
+        <button type="button" data-testid="open-settings" onClick={() => setPanel("settings")} aria-label="Settings">
+          <Icon name="gear" />
+        </button>
+      </header>
+      <div className="tsg-intro">
         <Logo />
-        <p className="tsg-tagline">Slow by nature. Fast by choice.</p>
+        <p>Pick one of 40 riders and rocket through five tropical levels on your jet skate.</p>
       </div>
-      <div className="tsg-menu-body">
+      <div className="tsg-preview">
         <div className="tsg-picker">
           <Button aria-label="Previous rider" onClick={() => cycle(-1)}><Icon name="back" /></Button>
-          <Button onClick={() => setOpen(true)} aria-label={`Choose rider, ${selected.name}`}>
+          <Button onClick={() => setPanel("riders")} aria-label={`Choose rider, ${selected.name}`}>
             <Image src={selected.portrait} alt="" width={46} height={46} unoptimized className="rounded-xl" />
             <span>{selected.name}<small>Change rider</small></span>
           </Button>
           <Button aria-label="Next rider" onClick={() => cycle(1)}><span className="rotate-180"><Icon name="back" /></span></Button>
         </div>
-        {open && <Dialog wide title="Choose your rider" onClose={() => setOpen(false)}>
+      </div>
+      {showRiders && <Dialog wide title="Choose your rider" onClose={() => setPanel(null)}>
           <div className="tsg-roster">
             {CHARACTERS.map(c => (
               <button type="button" key={c.id} data-autofocus={c.id === character || undefined} aria-pressed={c.id === character}
-                data-testid={`character-${c.id}`} onClick={() => { setCharacter(c.id); setOpen(false); }}>
+                data-testid={`character-${c.id}`} onClick={() => { setCharacter(c.id); setPanel(null); }}>
                 <Image width={104} height={104} src={c.portrait} unoptimized alt="" />{c.name}
               </button>
             ))}
           </div>
         </Dialog>}
+      <div className="tsg-start">
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
-          {ready ? "Play" : "Growing jungle…"}
+          {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>Start</> : "Loading course…"}
         </Button>
-        <div className="flex gap-3">
-          <Button className="flex-1" data-testid="open-leaderboard" onClick={() => setPanel("leaderboard")}>
-            <Icon name="trophy" /> Leaderboard
-          </Button>
-          <Button data-testid="open-settings" onClick={() => setPanel("settings")} aria-label="Settings">
-            <Icon name="gear" />
-          </Button>
-          {homeHref && (
-            <a className="tsg-btn tsg-btn-plain" href={homeHref} aria-label="Back to the Lil Turtle website">
-              <Icon name="back" />
-            </a>
-          )}
-        </div>
         <p className="tsg-keys" aria-label="Controls">
           <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
-          <span className="tsg-if-touch">Swipe to move, jump and slide</span>
+          <span className="tsg-if-touch">Swipe to move, jump or slide. Tap the shell for Turbo.</span>
         </p>
       </div>
-    </div>
+      <section className="tsg-course" aria-label="Course map">
+        <div><h2>Course map</h2><span>Personal best <b>{best.toLocaleString("en-US")}</b></span></div>
+        <ol>{LEVELS.map((l,i) => (
+          <li key={l.name} style={{"--stage":l.sky} as React.CSSProperties}>
+            <b>{i+1}</b><span>{l.name}<small>{l.start.toLocaleString("en-US")} m</small></span>
+          </li>
+        ))}</ol>
+      </section>
+    </>
   );
 }

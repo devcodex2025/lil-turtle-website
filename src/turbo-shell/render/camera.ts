@@ -25,19 +25,11 @@ export class CameraRig {
     let fov: number, stiffness: number;
 
     if (phase === "menu") {
-      // The turtle faces the player; the menu card takes the left (landscape) or bottom (portrait).
-      const sway = reducedMotion ? 0 : Math.sin(engine.time * 0.35) * 0.22;
-      if (portrait) {
-        this.wantPosition.set(0.35 + sway, 1.5, 6.7);
-        this.wantTarget.set(0, 0.5, 0);
-        fov = 46;
-      } else {
-        const shift = THREE.MathUtils.clamp(camera.aspect * 0.625, 0.45, 1.5);
-        this.wantPosition.set(-0.75 + sway, 1.58, 4.55);
-        this.wantTarget.set(-shift, 1.08, 0);
-        fov = 38;
-      }
-      stiffness = 4;
+      const sway = reducedMotion ? 0 : Math.sin(engine.time * 0.35) * 0.15;
+      this.wantPosition.set(-0.38 + sway, 1.47, 4.45);
+      this.wantTarget.set(-0.025, 0.78, 0);
+      fov = Math.max(41, 34 / camera.aspect);
+      stiffness = 6;
     } else {
       const boost = sim.turboBlend, pace = (sim.speed - 11) / 25;
       const dead = sim.dead;
