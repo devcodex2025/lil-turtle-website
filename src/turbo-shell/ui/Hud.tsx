@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FINISH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
+import { COINS } from "../core/coins";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
 import type { Engine } from "../engine";
@@ -31,14 +32,14 @@ export function Hud({ engine }: { engine: Engine }) {
   const multiplier = useRef<HTMLSpanElement>(null);
   const turbo = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const [coinIndex, setCoinIndex] = useState(engine.sim.lastCoin);
+  const coinAmounts = useRef<(HTMLSpanElement | null)[]>([]);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const novice = useGame((s) => s.runs < 2);
 
   useEffect(() => {
     let raf = 0;
-    let shownCoin = -1;
+    let shownTotal = -1;
     const cache = new Map<HTMLElement, string>();
     const write = (el: HTMLElement | null, text: string) => {
       if (!el || cache.get(el) === text) return;
@@ -53,10 +54,10 @@ export function Hud({ engine }: { engine: Engine }) {
       const index = levelAt(sim.d), stage = LEVELS[index];
       write(level.current,engine.practice ? (engine.practice.ride === "plane" ? "Flight practice" : "Lagoon practice") : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
       if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
-      write(coins.current, String(sim.coins));
-      if (shownCoin !== sim.lastCoin) {
-        shownCoin = sim.lastCoin;
-        setCoinIndex(shownCoin);
+      if (shownTotal !== sim.coins) {
+        shownTotal = sim.coins;
+        write(coins.current, String(sim.coins));
+        sim.coinCounts.forEach((count, i) => write(coinAmounts.current[i], String(count)));
       }
       write(multiplier.current, `×${sim.multiplier}`);
       const active = sim.turbo > 0;
@@ -122,14 +123,14 @@ export function Hud({ engine }: { engine: Engine }) {
     <div ref={root} className="tsg-hud" data-testid="hud">
       <div className="tsg-speedlines" aria-hidden="true" />
       <div className="tsg-hud-top">
-        <div>
+        <div className="tsg-hud-stats">
           <div className="flex items-center gap-2">
             <span ref={score} data-testid="score" className="tsg-hud-score">0</span>
             <span ref={multiplier} data-testid="multiplier" className="tsg-hud-mult">×1</span>
           </div>
           <div className="tsg-hud-row">
             <span ref={distance} data-testid="distance">0 m</span>
-            <span className="flex items-center gap-1.5"><CoinIcon index={coinIndex} /><span ref={coins} data-testid="coins">0</span></span>
+            <span>Coins <span ref={coins} data-testid="coins">0</span></span>
           </div>
         </div>
         <div className="tsg-stage">
@@ -139,6 +140,14 @@ export function Hud({ engine }: { engine: Engine }) {
         <button type="button" className="tsg-icon pointer-events-auto" data-testid="pause" aria-label="Pause" onClick={() => engine.pause()}>
           <Icon name="pause" />
         </button>
+        <ul className="tsg-hud-coins" aria-label="Coins by type">
+          {COINS.map((coin, i) => (
+            <li key={coin.symbol}>
+              <CoinIcon index={i} />
+              <span ref={el => { coinAmounts.current[i] = el; }} data-testid={`coins-${coin.symbol}`}>0</span>
+            </li>
+          ))}
+        </ul>
       </div>
       {toast && <div key={toast.id} className="tsg-toast">{toast.text}</div>}
       {hint && <div className="tsg-hint" data-testid="hint">{hint}</div>}
