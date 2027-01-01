@@ -1,6 +1,6 @@
 import { stageNumber } from "../core/levels";
 import { create } from "zustand";
-import type { RunSummary } from "../core/replay";
+import { isCurrentReplay, type Replay, type RunSummary } from "../core/replay";
 import type { DeathCause } from "../core/types";
 import { dressed, type Outfit, type CharacterId } from "../render/characters";
 import { insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
@@ -10,6 +10,8 @@ export type Panel = "settings" | "leaderboard" | "riders" | null;
 
 export interface FinishedRun extends RunSummary {
   cause: DeathCause;
+  replay?: Replay;
+  character: CharacterId;
   best: number;
   isBest: boolean;
   rank: number | null;
@@ -29,14 +31,15 @@ interface GameState extends SaveData {
   setCharacter(character: CharacterId): void;
   styleRider(patch: Partial<Outfit> | null): void;
   setSettings(patch: Partial<Settings>): void;
-  finishRun(summary: RunSummary, cause: DeathCause): void;
+  finishRun(summary: RunSummary, cause: DeathCause, replay?: Replay): void;
+  markSubmitted(replay: Replay): void;
   clearRecords(): void;
 }
 
 export const useGame = create<GameState>((set, get) => {
   const persist = () => {
-    const { character, wardrobe, settings, records, runs } = get();
-    set({ storageOk: save({ version: 1, character, wardrobe, settings, records, runs }) });
+    const { character, wardrobe, settings, records, shareableBest, runs } = get();
+    set({ storageOk: save({ version: 1, character, wardrobe, settings, records, shareableBest, runs }) });
   };
   return {
     ...load(),
@@ -67,21 +70,33 @@ export const useGame = create<GameState>((set, get) => {
       set({ settings: { ...get().settings, ...patch } });
       persist();
     },
-    finishRun: (summary, cause) => {
-      const { records, runs, character } = get();
+    finishRun: (summary, cause, replay) => {
+      const { records, shareableBest, runs, character } = get();
       const previousBest = records[0]?.score ?? 0;
       const run: RunRecord = { stage: stageNumber(summary.distance), score: summary.score, distance: summary.distance, coins: summary.coins, character, at: Date.now() };
       const next = insertRecord(records, run);
+      const eligible = isCurrentReplay(replay) ? replay : undefined;
+      const better = !shareableBest || run.score > shareableBest.score
+        || (run.score === shareableBest.score && run.distance > shareableBest.distance);
       set({
         phase: "over",
         records: next.records,
+        shareableBest: eligible && better
+          ? {score: run.score, distance: run.distance, character, replay: eligible}
+          : shareableBest,
         runs: runs + 1,
-        lastRun: { ...summary, cause, best: Math.max(previousBest, summary.score), isBest: summary.score > previousBest, rank: next.rank },
+        lastRun: { ...summary, cause, replay: eligible, character, best: Math.max(previousBest, summary.score), isBest: summary.score > previousBest, rank: next.rank },
       });
       persist();
     },
+    markSubmitted: (replay) => {
+      const { shareableBest } = get();
+      if (shareableBest?.replay !== replay) return;
+      set({ shareableBest: { ...shareableBest, submitted: true } });
+      persist();
+    },
     clearRecords: () => {
-      set({ records: [] });
+      set({ records: [], shareableBest: undefined });
       persist();
     },
   };

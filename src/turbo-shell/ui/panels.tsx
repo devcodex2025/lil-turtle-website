@@ -84,7 +84,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
           <div><dt>Best ×</dt><dd>{run.bestMultiplier}</dd></div>
         </dl>
         <CoinCollection counts={engine.sim.coinCounts} />
-        <SubmitRun engine={engine} run={run} />
+        <SubmitRun run={run} />
         <Button tone="go" data-autofocus data-testid="play-again" className="tsg-btn-big" onClick={() => engine.start()}>Play again</Button>
         <div className="flex items-stretch gap-3">
           {card && (

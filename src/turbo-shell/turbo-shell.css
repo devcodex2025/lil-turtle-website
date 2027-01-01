@@ -60,6 +60,16 @@
 .tsg-stats > div + div { border-left: 3px solid var(--ink); }
 .tsg-stats dt { font-size: 0.8rem; font-weight: 700; color: #6b4a22; }
 .tsg-stats dd { font-family: "Titan One", sans-serif; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.tsg-best, .tsg-board-note {
+  display: grid; gap: .65rem; padding: .85rem; margin-bottom: .75rem;
+  border: 3px solid var(--ink); border-radius: 1.1rem; background: #e3f4ce;
+}
+.tsg-board-note { text-align: center; font-weight: 700; }
+.tsg-post-fields { display: flex; flex-wrap: wrap; gap: .5rem; }
+.tsg-post-fields input { flex: 1 1 9rem; min-height: 2.9rem; }
+.tsg-post-fields .tsg-btn { flex: 1 0 auto; padding-inline: .7rem; }
+.tsg-best input { background: var(--cream); }
+.tsg-best .tsg-btn { font-size: 1rem; padding-inline: .5rem; }
 .tsg-table li { display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0.25rem; border-top: 2px solid #0b0f0d22; }
 .tsg-table li:first-child { border-top: 0; }
 .tsg-empty { padding: 1.75rem 1rem; border: 3px dashed #0b0f0d55; border-radius: 1rem; text-align: center; font-weight: 600; }

@@ -1,5 +1,6 @@
+import { isCurrentReplay, type Replay } from "../core/replay";
 import { LEVELS } from "../core/levels";
-import { characterById, readWardrobe, type Wardrobe, type CharacterId } from "../render/characters";
+import { characterById, isCharacterId, readWardrobe, type Wardrobe, type CharacterId } from "../render/characters";
 import { guessQuality, type QualityName } from "../render/quality";
 
 export interface Settings {
@@ -21,6 +22,14 @@ export interface RunRecord {
   /** Unix ms. */
   at: number;
 }
+export interface ShareableRun {
+  score: number;
+  distance: number;
+  character: CharacterId;
+  replay: Replay;
+  submitted?: boolean;
+}
+
 export interface SaveData {
   version: 1;
   wardrobe: Wardrobe;
@@ -28,6 +37,8 @@ export interface SaveData {
   settings: Settings;
   /** Best first, at most MAX_RECORDS. This device only. */
   records: RunRecord[];
+  /** Kept independently so ten higher scores from an older version cannot displace it. */
+  shareableBest?: ShareableRun;
   runs: number;
 }
 
@@ -42,6 +53,7 @@ export function defaultSave(): SaveData {
     wardrobe: {},
     settings: { quality: guessQuality(), resolution: 1, adaptive: true, music: 0.5, sfx: 0.8, reducedMotion: reduced, showStats: false },
     records: [],
+    shareableBest: undefined,
     runs: 0,
   };
 }
@@ -57,6 +69,13 @@ const previousFinishes = [300,700,1300,2000,3000,4200,5600];
 /** Accepts anything (old, corrupt or hand-edited) and always returns valid data. */
 export function sanitize(raw: unknown): SaveData {
   const base = defaultSave(), o = obj(raw), s = obj(o.settings);
+  const best = obj(o.shareableBest);
+  const shareableBest = typeof best.score === "number" && Number.isSafeInteger(best.score) && best.score >= 0
+    && typeof best.distance === "number" && Number.isSafeInteger(best.distance) && best.distance >= 0
+    && isCharacterId(best.character) && isCurrentReplay(best.replay)
+    ? { score: best.score, distance: best.distance, character: best.character,
+        replay: best.replay, submitted: best.submitted === true }
+    : undefined;
   const records = (Array.isArray(o.records) ? o.records : [])
     .map(obj)
     .filter((r) => [r.score, r.distance, r.coins].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0))
@@ -82,6 +101,7 @@ export function sanitize(raw: unknown): SaveData {
       showStats: bool(s.showStats, base.settings.showStats),
     },
     records,
+    shareableBest,
     runs: Math.floor(num(o.runs, 0, 1e9, 0)),
   };
 }

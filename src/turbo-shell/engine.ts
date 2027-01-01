@@ -1,7 +1,7 @@
 import { FINISH, type FLIGHT, type LAGOON, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
-import { summarize } from "./core/replay";
+import { summarize, toReplay } from "./core/replay";
 import { randomSeed } from "./core/rng";
 import { Simulation } from "./core/simulation";
 import type { Action, GameEvent } from "./core/types";
@@ -133,6 +133,6 @@ export class Engine {
     this.crash += dt;
     if (this.crash < CRASH_TIME || !this.sim.cause) return;
     if (this.practice) useGame.getState().setPhase("over");
-    else useGame.getState().finishRun(summarize(this.sim), this.sim.cause);
+    else useGame.getState().finishRun(summarize(this.sim), this.sim.cause, this.autopilot ? undefined : toReplay(this.sim));
   }
 }

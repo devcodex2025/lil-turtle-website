@@ -36,15 +36,23 @@ export type ReplayVerdict = { ok: true; summary: RunSummary } | { ok: false; rea
 const MAX_TICKS = 60 * 60 * 60; // one hour
 const ACTIONS = new Set(["left", "right", "jump", "slide", "turbo"]);
 
+// A lightweight format check for local saves. Only verifyReplay establishes a score.
+export function isCurrentReplay(value: unknown): value is Replay {
+  const r = value as Replay | undefined;
+  return r?.version === SIM_VERSION && Number.isInteger(r.seed) && r.seed >= 0 && r.seed <= 0xffffffff
+    && Number.isInteger(r.ticks) && r.ticks >= 1 && r.ticks <= MAX_TICKS
+    && Array.isArray(r.inputs) && r.inputs.length <= 12000
+    && r.inputs.every((input, i) => Array.isArray(input) && input.length === 2
+      && Number.isSafeInteger(input[0]) && input[0] >= 0 && input[0] < r.ticks
+      && (!i || input[0] >= r.inputs[i-1][0]) && ACTIONS.has(input[1]));
+}
+
 /**
  * Recomputes a run from its inputs. The leaderboard server ranks
  * `summary.score` from here and ignores any score the client claims.
  */
 export function verifyReplay(replay: Replay): ReplayVerdict {
-  if (!replay || !Array.isArray(replay.inputs) || replay.inputs.length > 12000 || replay.inputs.some(i => !Array.isArray(i) || i.length !== 2 || !Number.isSafeInteger(i[0]) || !ACTIONS.has(i[1]))) return { ok: false, reason: "invalid inputs" };
-  if (replay.version !== SIM_VERSION) return { ok: false, reason: "version mismatch" };
-  if (!Number.isInteger(replay.seed) || replay.seed < 0 || replay.seed > 0xffffffff || !Number.isInteger(replay.ticks)) return { ok: false, reason: "malformed" };
-  if (replay.ticks < 1 || replay.ticks > MAX_TICKS) return { ok: false, reason: "implausible length" };
+  if (!isCurrentReplay(replay)) return { ok: false, reason: "invalid or incompatible replay" };
 
   const sim = new Simulation(replay.seed);
   let next = 0;
