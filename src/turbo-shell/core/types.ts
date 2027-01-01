@@ -32,6 +32,8 @@ export interface Obstacle {
   d: number;
   broken: boolean;
   passed: boolean;
+  /** A stomp stops the enemy at this world position for the rest of the encounter. */
+  stunned?: { tick: number; x: number; d: number };
 }
 
 export type Pickup = ({ type: "coin"; coinIndex: number } | { type: "energy" }) & {
@@ -80,6 +82,7 @@ export type GameEventType =
   | "turboWarning"
   | "turboEnd"
   | "break"
+  | "stun"
   | "nearMiss"
   | "tierUp"
   | "fall"

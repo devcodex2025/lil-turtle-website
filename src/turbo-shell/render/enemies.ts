@@ -111,7 +111,24 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
     body.add(oval(0.13,0.13,0.055),gold,0,1.007,0.412);
   }
   mesh(body);
-  return {root, limbs};
+  const stars = new T.Group();
+  stars.name = "stun-stars";
+  stars.visible = false;
+  const star = new T.Shape();
+  for (let i = 0; i < 10; i++) {
+    const angle = Math.PI / 2 + i * Math.PI / 5;
+    const radius = i % 2 ? 0.075 : 0.17;
+    if (i === 0) star.moveTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+    else star.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
+  }
+  star.closePath();
+  for (let i = 0; i < 3; i++) {
+    const parts = new Parts();
+    parts.add(new T.ExtrudeGeometry(star, {depth: 0.04, bevelEnabled: false}), gold, 0, 0, 0);
+    stars.add(new T.Mesh(parts.finish(), material));
+  }
+  root.add(stars);
+  return {root, limbs, stars};
 }
 
 /** Encounters are five rows apart, so only the nearest challenger is in range. */
@@ -136,7 +153,10 @@ export class EnemyPool {
   }
 
   update(sim:Simulation, distance:number, stage:number, time:number, reducedMotion = false) {
-    for (const model of this.models) model.root.visible = false;
+    for (const model of this.models) {
+      model.root.visible = false;
+      model.stars.visible = false;
+    }
     if (this.hit) {
       const { sim: source, tick, stage: course, x, z, side } = this.hit;
       const t = (sim.tick - tick) * CONFIG.step / 0.56;
@@ -155,9 +175,25 @@ export class EnemyPool {
       this.hit = null;
     }
     const o = sim.track.obstacles.find(item => item.type === "enemy" && !item.broken &&
-      item.d >= distance - 1.1 && item.d < distance + 70 && levelAt(item.d) === stage);
+      (item.stunned?.d ?? item.d) >= distance - (item.stunned ? CONFIG.track.behind : 1.1) &&
+      item.d < distance + 70 && levelAt(item.d) === stage);
     if (!o) return;
-    const {root,limbs} = this.models[stage];
+    const {root,limbs,stars} = this.models[stage];
+    if (o.stunned) {
+      const { tick, x, d } = o.stunned;
+      const phase = reducedMotion ? 0 : (sim.tick - tick) * CONFIG.step * 4;
+      root.visible = stars.visible = true;
+      root.position.set(x, 0, distance - d);
+      root.scale.set(1.08, 0.72, 1.08);
+      root.rotation.set(0, 0, reducedMotion ? 0 : Math.sin(phase) * 0.06);
+      limbs.forEach((limb, i) => limb.rotation.set(0, 0, i ? 0.4 : -0.4));
+      stars.children.forEach((star, i) => {
+        const angle = phase + i * Math.PI * 2 / 3;
+        star.position.set(Math.cos(angle) * 0.62, 1.85, Math.sin(angle) * 0.4);
+        star.rotation.z = reducedMotion ? 0 : -phase;
+      });
+      return;
+    }
     const location = LEVELS[stage].location;
     const bat = location === "sky", fish = location === "ocean";
     const x = enemyX(o.lane,o.id,sim.tick);
@@ -179,7 +215,9 @@ export class EnemyPool {
 
   dispose() {
     for (const {root} of this.models) {
-      for (const mesh of root.children) if (mesh instanceof T.Mesh) mesh.geometry.dispose();
+      root.traverse(mesh => {
+        if (mesh instanceof T.Mesh) mesh.geometry.dispose();
+      });
     }
   }
 }

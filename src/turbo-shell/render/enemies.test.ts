@@ -75,3 +75,47 @@ it("tumbles the struck enemy away from the lane, freezes on pause and resets the
   pool.dispose();
   material.dispose();
 });
+
+it("shows three orbiting stars over each stunned rival, respects pause and reduced motion, then resets", () => {
+  const parent = new T.Group();
+  const material = new T.MeshStandardMaterial({vertexColors: true});
+  const pool = new EnemyPool(parent, material, false);
+  const sim = new Simulation(42);
+  for (const [stage, level] of LEVELS.entries()) {
+    const d = level.start + 160;
+    sim.tick = 100;
+    sim.track.obstacles.length = 0;
+    sim.track.obstacles.push({id: 7, type: "enemy", lane: 0, d,
+      broken: false, passed: false, stunned: {tick: 100, x: 0.2, d}});
+    pool.update(sim, d, stage, 0);
+    const model = parent.children[stage];
+    const stars = model.getObjectByName("stun-stars")!;
+    expect(model.visible).toBe(true);
+    expect(stars.visible).toBe(true);
+    expect(stars.children).toHaveLength(3);
+    expect(stars.children.every(star => star.position.y > 1.5)).toBe(true);
+    const start = stars.children[0].position.clone();
+    sim.tick += 10;
+    pool.update(sim, d + 2, stage, 1);
+    expect(model.position.x).toBe(0.2);
+    expect(model.position.z).toBe(2);
+    expect(stars.children[0].position).not.toEqual(start);
+    const paused = stars.children[0].position.clone();
+    pool.update(sim, d + 2, stage, 2);
+    expect(stars.children[0].position).toEqual(paused);
+    pool.update(sim, d + 2, stage, 2, true);
+    const still = stars.children[0].position.clone();
+    sim.tick += 10;
+    pool.update(sim, d + 2, stage, 3, true);
+    expect(stars.visible).toBe(true);
+    expect(stars.children[0].position).toEqual(still);
+    pool.update(sim, d + 15, stage, 4);
+    expect(model.visible).toBe(false);
+    sim.track.obstacles[0].stunned = undefined;
+    pool.update(sim, d - 5, stage, 5);
+    expect(stars.visible).toBe(false);
+    expect(model.scale.y).toBe(1);
+  }
+  pool.dispose();
+  material.dispose();
+});

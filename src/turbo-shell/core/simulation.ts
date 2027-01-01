@@ -324,7 +324,7 @@ export class Simulation {
   private collide(): void {
     if (this.falling) return;
     for (const o of this.track.obstacles) {
-      if (o.broken || o.passed) continue;
+      if (o.broken || o.passed || o.stunned) continue;
       const spec = OBSTACLES[o.type];
       const reach = spec.halfDepth + P.halfDepth;
       // Swept along the track, so high speed cannot tunnel through.
@@ -357,6 +357,14 @@ export class Simulation {
         this.score += S.perBreak * this.multiplier;
         this.addFlow(S.flowPerBreak);
         this.emitAt("break", x, 0.8, d, o.type);
+        continue;
+      }
+      if (enemy && !this.flying && !this.grounded && this.vy < 0 && this.prevY >= spec.top) {
+        o.stunned = { tick: this.tick + 1, x, d };
+        this.y = spec.top;
+        this.vy = JUMP_VELOCITY * 0.6;
+        this.slide = this.slideBuffer = 0;
+        this.emitAt("stun", x, spec.top, d, "enemy");
         continue;
       }
       this.die("obstacle", o.type);
