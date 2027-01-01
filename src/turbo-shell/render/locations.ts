@@ -1,6 +1,7 @@
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rng } from "../core/rng";
+import { OBSTACLES } from "../core/types";
 import type { LEVELS } from "../core/levels";
 
 export type Location = typeof LEVELS[number]["location"];
@@ -51,6 +52,12 @@ export function landmarks(location: Exclude<Location,"jungle">, variant: number)
         const z = -10*i-4, h = rng.range(14,27);
         put(new T.ConeGeometry(12,h,6),"#6381a4",x(25),h/2,z);
         put(new T.ConeGeometry(6.6,h*0.52,6),"#e9fbff",x(25),h*0.74,z);
+      }
+      // Windblown banks outside the flags, with a blue layer under the powder.
+      for (let i=0;i<10;i++) {
+        const z = -i*4-2, height = rng.range(0.7,1.65), p = x(rng.range(5.36,5.96));
+        put(new T.IcosahedronGeometry(1,1).scale(1.72,height,3.35),"#83b6de",p,0,z);
+        put(new T.IcosahedronGeometry(1,1).scale(1.69,height*0.89,3.27),"#f3fdff",p,0.26,z);
       }
       for (let i=0;i<21;i++) {
         const z = -rng.range(0,40), s = rng.range(0.68,1.5), p=x(rng.range(6.3,16));
@@ -103,4 +110,25 @@ export function landmarks(location: Exclude<Location,"jungle">, variant: number)
     }
   }
   return mergeGeometries(parts);
+}
+
+// Slope obstacles follow the same jump and Turbo rules as a fallen log.
+export function snowDrift() {
+  const {halfWidth,halfDepth,top} = OBSTACLES.log;
+  const g = new T.SphereGeometry(1,24,12,0,2*Math.PI,0,Math.PI/2);
+  const p = g.attributes.position;
+  const colors = new T.BufferAttribute(new Float32Array(p.count*3),3);
+  const blue = new T.Color("#397db4"), white = new T.Color("#ffffff");
+  const stripe = new T.Color("#ff582c");
+  for (let i=0;i<p.count;i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const h = y*(1-0.13*Math.sin(6*x)**2);
+    p.setXYZ(i,x*halfWidth,h*(top+0.05),z*halfDepth);
+    const chevron = Math.abs(h+Math.abs(x)*0.85-0.74)<0.105 && Math.abs(x)<0.6;
+    const color = chevron ? stripe : blue.clone().lerp(white,T.MathUtils.smoothstep(h,0.18,0.82));
+    colors.setXYZ(i,color.r,color.g,color.b);
+  }
+  g.setAttribute("color",colors);
+  g.computeVertexNormals();
+  return g;
 }

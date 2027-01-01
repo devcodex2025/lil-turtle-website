@@ -1,6 +1,7 @@
 import { it, expect } from "vitest";
 import { LEVELS } from "../core/levels";
-import { landmarks } from "./locations";
+import { OBSTACLES } from "../core/types";
+import { landmarks, snowDrift } from "./locations";
 
 it("keeps level scenery clear of the entire playable corridor", () => {
   expect(new Set(LEVELS.map(l=>l.location)).size).toBe(5);
@@ -18,4 +19,15 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       g.dispose();
     }
   }
+});
+
+it("matches the snow bank obstacle to the jump hitbox",()=>{
+  const g = snowDrift();
+  g.computeBoundingBox();
+  const box = g.boundingBox!;
+  expect(box.max.y-0.05).toBeCloseTo(OBSTACLES.log.top);
+  expect(box.max.x).toBeCloseTo(OBSTACLES.log.halfWidth);
+  expect(box.max.z).toBeCloseTo(OBSTACLES.log.halfDepth);
+  expect(g.attributes.color.count).toBe(g.attributes.position.count);
+  g.dispose();
 });

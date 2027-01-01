@@ -1,5 +1,5 @@
 import { LEVELS } from "../core/levels";
-import { landmarks, type Location } from "./locations";
+import { landmarks, snowDrift, type Location } from "./locations";
 import { launchPad } from "./skate";
 import * as THREE from "three";
 import { CONFIG } from "../core/config";
@@ -134,6 +134,7 @@ export class WorldView {
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<ObstacleType, DynamicProps>;
+  private readonly drift: DynamicProps;
   private readonly coins: DynamicProps;
   private readonly orbs: DynamicProps;
   private readonly bridges: DynamicProps;
@@ -144,6 +145,8 @@ export class WorldView {
   constructor(private readonly library: PropLibrary, private readonly materials: MaterialSet, private readonly quality: Quality) {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
+    library.snow_drift = [{geometry:snowDrift(),material:"solid"}];
+    this.drift = dyn("snow_drift",30);
     this.coins = dyn("coin", 96);
     this.orbs = dyn("energy", 10, false);
     this.root.add(...this.ramps);
@@ -181,6 +184,7 @@ export class WorldView {
     });
 
     for (const pool of Object.values(this.obstacles)) pool.begin();
+    this.drift.begin();
     this.bridges.begin();
     rotation.identity();
     for (const o of sim.track.obstacles) {
@@ -191,13 +195,15 @@ export class WorldView {
       // Once passed, an obstacle would sit between the camera and the turtle: sink it out of the way.
       const behind = Math.max(0, distance - o.d - 0.8);
       matrix.compose(position.set(o.lane * LANE, -0.05 - behind * 0.95, distance - o.d), rotation, scale.setScalar(1));
-      this.obstacles[o.type].add(matrix);
+      const pool = location === "alpine" && o.type === "log" ? this.drift : this.obstacles[o.type];
+      pool.add(matrix);
     }
     for (const s of sim.track.segments) {
       if (!s.hole) continue;
       for (const lane of s.hole.bridges) this.bridges.add(matrix.makeTranslation(lane * LANE, 0.03, distance - (s.hole.from + s.hole.to) / 2));
     }
     for (const pool of Object.values(this.obstacles)) pool.end();
+    this.drift.end();
     this.bridges.end();
 
     this.coins.begin();
