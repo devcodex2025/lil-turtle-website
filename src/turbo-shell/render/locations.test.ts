@@ -34,6 +34,20 @@ it("matches the snow bank obstacle to the jump hitbox",()=>{
   g.dispose();
 });
 
+it("uses blue arrows and no red tint on snowdrifts", () => {
+  const g = snowDrift();
+  const { color, position } = g.attributes;
+  let visibleArrow = false;
+  for (let i = 0; i < color.count; i++) {
+    const r = color.getX(i), green = color.getY(i), b = color.getZ(i);
+    expect(r).toBeLessThanOrEqual(green);
+    expect(green).toBeLessThanOrEqual(b);
+    if (position.getZ(i) > 0 && b > 0.65 && green < 0.15) visibleArrow = true;
+  }
+  expect(visibleArrow).toBe(true);
+  g.dispose();
+});
+
 it("keeps the waves continuous across pooled segments and moving under the board",()=>{
   for(const x of [-2.4,0,2.4]) {
     const a=swell(x,0,0);

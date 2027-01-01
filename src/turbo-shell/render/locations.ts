@@ -152,13 +152,13 @@ export function snowDrift() {
   const p = g.attributes.position;
   const colors = new T.BufferAttribute(new Float32Array(p.count*3),3);
   const blue = new T.Color("#397db4"), white = new T.Color("#ffffff");
-  const stripe = new T.Color("#ff582c");
+  const arrowBlue = new T.Color("#0754e3");
   for (let i=0;i<p.count;i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const h = y*(1-0.13*Math.sin(6*x)**2);
     p.setXYZ(i,x*halfWidth,h*(top+0.05),z*halfDepth);
     const chevron = Math.abs(h+Math.abs(x)*0.85-0.74)<0.105 && Math.abs(x)<0.6;
-    const color = chevron ? stripe : blue.clone().lerp(white,T.MathUtils.smoothstep(h,0.18,0.82));
+    const color = chevron ? arrowBlue : blue.clone().lerp(white,T.MathUtils.smoothstep(h,0.18,0.82));
     colors.setXYZ(i,color.r,color.g,color.b);
   }
   g.setAttribute("color",colors);
