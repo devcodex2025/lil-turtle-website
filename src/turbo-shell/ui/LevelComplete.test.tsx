@@ -33,7 +33,7 @@ it("counts down the last 100 metres, names the completed course and waits for Co
     expect(useGame.getState().phase,name).toBe("cleared");
     const result = render(<LevelComplete engine={engine} />);
     expect(screen.getByText(name)).toBeVisible();
-    expect(screen.getByText(/Finish bonus/)).toBeVisible();
+    expect(screen.getByText(/2,000 m · Finish bonus/)).toBeVisible();
     const next = screen.getByTestId("next-level");
     expect(next).toHaveTextContent(i === LEVELS.length-1 ? "Go endless" : "Start level "+(i+2));
     fireEvent.click(next);

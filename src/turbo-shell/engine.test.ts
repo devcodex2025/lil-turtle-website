@@ -9,18 +9,18 @@ import { summarize, toReplay, verifyReplay } from "./core/replay";
 
 afterEach(()=>useGame.setState({phase:"menu",panel:null}));
 
-const maxLevelSeconds = 5 * 60;
+const maxLevelSeconds = 200;
 const frameSeconds = 0.1;
 const maxFrames = maxLevelSeconds / frameSeconds;
 
-it("keeps the original stage on short-course records alongside longer runs", () => {
+it("keeps original stage numbers alongside new 2 km results", () => {
   const record = { character:"mini-1", distance:3100, coins:3, score:5000 };
-  const saved = sanitize({records:[record, {...record, distance:5600}, {...record, stage:stageNumber(record.distance)}]});
-  expect(saved.records.map(r=>r.stage)).toEqual([6,0,1]);
+  const saved = sanitize({records:[record, {...record, distance:5600}, {...record, stage:1}, {...record, stage:stageNumber(record.distance)}]});
+  expect(saved.records.map(r=>r.stage)).toEqual([6,0,1,2]);
   expect(sanitize(saved).records).toEqual(saved.records);
 });
 
-it("takes just under five active minutes per level without Turbo, including transition easing", () => {
+it("stops at each 2 km finish without Turbo, including after transition easing", () => {
   const engine = new Engine({seed:42});
   engine.start();
   engine.autopilot = new Autopilot({useTurbo:false});
@@ -32,7 +32,8 @@ it("takes just under five active minutes per level without Turbo, including tran
     }
     expect(useGame.getState().phase,level.name).toBe("cleared");
     expect(Math.floor(engine.distance)).toBe(level.end);
-    expect(frames * frameSeconds,level.name).toBeGreaterThanOrEqual(maxLevelSeconds - 3);
+    expect(engine.sim.prevD).toBeLessThan(level.start + 2000);
+    expect(engine.sim.d).toBeGreaterThanOrEqual(level.start + 2000);
     engine.resume();
   }
 });

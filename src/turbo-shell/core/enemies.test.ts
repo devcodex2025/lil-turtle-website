@@ -14,7 +14,8 @@ it("keeps encounters clear of lessons and finish lines, with high coin arcs on t
   const route = new Map(track.route.map(step => [step.d, step]));
   for (const {start, end} of LEVELS) {
     const enemies = encounters.filter(o => o.d >= start && o.d < end);
-    expect(enemies.length).toBeGreaterThan(10);
+    // Check density independently of course length, allowing for holes and safe zones.
+    expect(enemies.length).toBeGreaterThanOrEqual((end - start) / 250);
     expect(enemies.every(o => o.d > start + 85 && o.d < end - FINISH_APPROACH)).toBe(true);
     const jumps = enemies.filter(o => route.get(o.d)?.lane === o.lane);
     expect(jumps.length).toBeGreaterThan(0);

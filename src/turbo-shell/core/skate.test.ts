@@ -1,3 +1,4 @@
+import { CONFIG, speedAt } from "./config";
 import { FINISH, LAGOON } from "./levels";
 import { expect, it } from "vitest";
 import { Simulation } from "./simulation";
@@ -39,7 +40,8 @@ it("lands safely from a dive and uses the classic launch ramp even at full Turbo
   expect(sim.grounded).toBe(true);
   expect([sim.y,sim.vy]).toEqual([0,0]);
   expect(sim.track.ramps[0]).toBe(LAGOON.start + 22);
-  for (let i=0;i<100 && sim.d<LAGOON.start+52;i++) sim.step();
+  const maxSteps = Math.ceil(52 / (speedAt(LAGOON.start) * CONFIG.turbo.speedMultiplier * CONFIG.step));
+  for (let i=0;i<maxSteps && sim.d<LAGOON.start+52;i++) sim.step();
   expect(sim.events.some(event=>event.type==="ramp")).toBe(true);
   expect(sim.dead).toBe(false);
   expect(sim.grounded).toBe(true);
