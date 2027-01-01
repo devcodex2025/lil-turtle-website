@@ -3,18 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { useState, useEffect } from "react";
 import useMinWidth from '../hooks/useMinWidth';
 import { TOKEN_ADDRESS } from "@/services/tokenData";
 
 export default function Footer() {
     // Force grid columns to bypass CSS pollution
-    const [cols, setCols] = useState(3);
-    const gte768 = useMinWidth(768);
-    useEffect(() => {
-        if (!gte768) setCols(1);
-        else setCols(3);
-    }, [gte768]);
+    const cols = useMinWidth(768) ? 3 : 1;
 
     const socialLinks = [
         {

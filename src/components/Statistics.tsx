@@ -87,13 +87,7 @@ export default function Statistics() {
     ];
 
     // Force grid columns to bypass CSS pollution
-    const [cols, setCols] = useState(3);
-
-    const gte768 = useMinWidth(768);
-    useEffect(() => {
-        if (!gte768) setCols(1);
-        else setCols(3);
-    }, [gte768]);
+    const cols = useMinWidth(768) ? 3 : 1;
 
     return (
         <section className="relative py-20 border-y border-white/5 bg-black/40 backdrop-blur-sm" ref={ref}>

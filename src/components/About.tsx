@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
 import useMinWidth from '../hooks/useMinWidth';
 
 export default function About() {
@@ -16,12 +16,7 @@ export default function About() {
     ];
 
     // Force grid columns to bypass CSS pollution
-    const [cols, setCols] = useState(2);
-    const gte1024 = useMinWidth(1024);
-    useEffect(() => {
-        if (!gte1024) setCols(1);
-        else setCols(2);
-    }, [gte1024]);
+    const cols = useMinWidth(1024) ? 2 : 1;
 
     return (
         <section id="about" className="relative py-32 px-6 overflow-hidden" ref={ref}>

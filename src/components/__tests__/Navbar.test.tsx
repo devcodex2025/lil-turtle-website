@@ -9,10 +9,12 @@ vi.mock('next/navigation', () => ({ usePathname: () => usePathnameMock() }));
 import Navbar from '../Navbar';
 
 describe('Navbar mobile menu', () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+
   beforeEach(() => {
     usePathnameMock.mockReturnValue('/');
     // Simulate mobile viewport by default for these tests
-    (global as any).innerWidth = 375;
+    vi.stubGlobal('innerWidth', 375);
   });
 
   it('opens mobile menu and closes on route change', async () => {
@@ -46,7 +48,7 @@ describe('Navbar mobile menu', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     // Simulate desktop resize
-    (global as any).innerWidth = 1024;
+    vi.stubGlobal('innerWidth', 1024);
     await act(async () => fireEvent(window, new Event('resize')));
     await waitFor(() => expect(button).toHaveAttribute('aria-expanded', 'false'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -83,7 +85,7 @@ describe('Navbar mobile menu', () => {
     usePathnameMock.mockReturnValue('/');
 
     // Simulate desktop viewport
-    (global as any).innerWidth = 1400;
+    vi.stubGlobal('innerWidth', 1400);
     // Simulate third-party polluting font-size before mount
     document.documentElement.style.fontSize = '10px';
 
@@ -117,7 +119,7 @@ describe('Navbar mobile menu', () => {
 
     // Now navigate to non-buy page and simulate desktop viewport
     usePathnameMock.mockReturnValue('/');
-    (global as any).innerWidth = 1400;
+    vi.stubGlobal('innerWidth', 1400);
 
     await act(async () => rerender(<Navbar />));
 
