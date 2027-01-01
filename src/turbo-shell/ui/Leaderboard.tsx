@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { FINISH, levelAt } from "../core/levels";
+import { stageNumber } from "../core/levels";
 import { toReplay } from "../core/replay";
 import type { Engine } from "../engine";
 import { type Entry, leaderboardPath, postRun, SubmissionError } from "../integrations/leaderboard";
@@ -92,7 +92,7 @@ export function LeaderboardPanel() {
       .catch(()=>{ if (!controller.signal.aborted) setOffline(true); });
     return ()=>controller.abort();
   },[]);
-  const rows = local ? records.map(r=>({...r,player:characterById(r.character).name})) : shared;
+  const rows = local ? records.map(r=>({...r,player:characterById(r.character).name})) : shared?.map(r=>({...r,stage:stageNumber(r.distance)}));
   return (
     <Dialog title="Leaderboard" onClose={()=>setPanel(null)}>
       <div className="tsg-segments mb-3" style={{gridTemplateColumns:"1fr 1fr"}}>
@@ -110,7 +110,7 @@ export function LeaderboardPanel() {
               <strong className="tsg-display w-6">{i+1}</strong>
               <Image alt={rider.name} src={rider.portrait} width={38} height={38} unoptimized className="rounded-lg" />
               <div className="min-w-0 flex-1"><b className="block truncate">{r.player}</b>
-                <small>{r.distance >= FINISH ? "Endless" : "L"+(levelAt(r.distance)+1)} · {r.distance} m</small>
+                <small>{r.stage === 0 ? "Endless" : "L"+r.stage} · {r.distance} m</small>
               </div>
               <span className="tsg-display">{r.score.toLocaleString("en-US")}</span>
             </li>;

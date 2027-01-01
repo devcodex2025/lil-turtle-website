@@ -1,3 +1,4 @@
+import { LEVELS } from "../core/levels";
 import { characterById, readWardrobe, type Wardrobe, type CharacterId } from "../render/characters";
 import { guessQuality, type QualityName } from "../render/quality";
 
@@ -12,6 +13,7 @@ export interface Settings {
   showStats: boolean;
 }
 export interface RunRecord {
+  stage: number;
   score: number;
   distance: number;
   coins: number;
@@ -49,6 +51,9 @@ const num = (v: unknown, min: number, max: number, fallback: number) =>
 const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
 const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" ? (v as Record<string, unknown>) : {});
 
+// Local runs before the five-minute courses only saved distance.
+const previousFinishes = [300,700,1300,2000,3000,4200,5600];
+
 /** Accepts anything (old, corrupt or hand-edited) and always returns valid data. */
 export function sanitize(raw: unknown): SaveData {
   const base = defaultSave(), o = obj(raw), s = obj(o.settings);
@@ -56,6 +61,8 @@ export function sanitize(raw: unknown): SaveData {
     .map(obj)
     .filter((r) => [r.score, r.distance, r.coins].every((n) => typeof n === "number" && Number.isFinite(n) && n >= 0))
     .map((r) => ({
+      stage: typeof r.stage === "number" && Number.isInteger(r.stage) && r.stage >= 0 && r.stage <= LEVELS.length
+        ? r.stage : previousFinishes.findIndex(end => (r.distance as number) < end) + 1,
       score: Math.floor(r.score as number), distance: Math.floor(r.distance as number), coins: Math.floor(r.coins as number),
       character: characterById(r.character).id, at: num(r.at, 0, 8.64e15, 0),
     }))

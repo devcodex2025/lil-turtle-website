@@ -1,3 +1,4 @@
+import { stageNumber } from "../core/levels";
 import { create } from "zustand";
 import type { RunSummary } from "../core/replay";
 import type { DeathCause } from "../core/types";
@@ -69,7 +70,7 @@ export const useGame = create<GameState>((set, get) => {
     finishRun: (summary, cause) => {
       const { records, runs, character } = get();
       const previousBest = records[0]?.score ?? 0;
-      const run: RunRecord = { score: summary.score, distance: summary.distance, coins: summary.coins, character, at: Date.now() };
+      const run: RunRecord = { stage: stageNumber(summary.distance), score: summary.score, distance: summary.distance, coins: summary.coins, character, at: Date.now() };
       const next = insertRecord(records, run);
       set({
         phase: "over",

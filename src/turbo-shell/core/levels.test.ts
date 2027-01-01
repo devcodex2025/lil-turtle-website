@@ -17,7 +17,6 @@ it("awards seven checkpoints once and continues into endless mode", () => {
 });
 
 it("connects seven stages without gaps",()=>{
-  expect(LEVELS.map(l=>l.end-l.start)).toEqual([300,400,600,700,1000,1200,1400]);
   LEVELS.forEach((l,i)=>expect(l.start).toBe(i ? LEVELS[i-1].end : 0));
-  expect(FINISH).toBe(5600);
+  expect(FINISH).toBe(38420);
 });

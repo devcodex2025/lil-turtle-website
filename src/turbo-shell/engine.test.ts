@@ -1,30 +1,60 @@
 import { afterEach, expect, it } from "vitest";
+import { Autopilot } from "./core/autopilot";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT, LAGOON } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, LAGOON, stageNumber } from "./core/levels";
+import { sanitize } from "./state/storage";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
 import { summarize, toReplay, verifyReplay } from "./core/replay";
 
 afterEach(()=>useGame.setState({phase:"menu",panel:null}));
 
+const maxLevelSeconds = 5 * 60;
+const frameSeconds = 0.1;
+const maxFrames = maxLevelSeconds / frameSeconds;
+
+it("keeps the original stage on short-course records alongside longer runs", () => {
+  const record = { character:"mini-1", distance:3100, coins:3, score:5000 };
+  const saved = sanitize({records:[record, {...record, distance:5600}, {...record, stage:stageNumber(record.distance)}]});
+  expect(saved.records.map(r=>r.stage)).toEqual([6,0,1]);
+  expect(sanitize(saved).records).toEqual(saved.records);
+});
+
+it("takes just under five active minutes per level without Turbo, including transition easing", () => {
+  const engine = new Engine({seed:42});
+  engine.start();
+  engine.autopilot = new Autopilot({useTurbo:false});
+  for (const level of LEVELS) {
+    let frames = 0;
+    while (frames < maxFrames && useGame.getState().phase === "running") {
+      engine.frame(frameSeconds);
+      frames++;
+    }
+    expect(useGame.getState().phase,level.name).toBe("cleared");
+    expect(Math.floor(engine.distance)).toBe(level.end);
+    expect(frames * frameSeconds,level.name).toBeGreaterThanOrEqual(maxLevelSeconds - 3);
+    engine.resume();
+  }
+});
+
 it("stops once at all seven checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
-    for(let i=0;i<1200 && useGame.getState().phase==="running" && !engine.sim.dead;i++) engine.frame(0.1);
+    for(let i=0;i<maxFrames && useGame.getState().phase==="running" && !engine.sim.dead;i++) engine.frame(frameSeconds);
     expect(useGame.getState().phase).toBe("cleared");
     expect(Math.floor(engine.distance)).toBe(stage.end);
     const before = toReplay(engine.sim), score=engine.sim.score;
     engine.input("left");
     engine.pause();
-    engine.frame(0.1);
+    engine.frame(frameSeconds);
     expect(toReplay(engine.sim)).toEqual(before);
     expect(engine.sim.score).toBe(score);
     engine.resume();
     expect(useGame.getState().phase).toBe("running");
   }
   engine.autopilot=null;
-  for(let i=0;i<500 && !engine.sim.dead;i++) engine.frame(0.1);
+  for(let i=0;i<500 && !engine.sim.dead;i++) engine.frame(frameSeconds);
   expect(verifyReplay(toReplay(engine.sim))).toEqual({ok:true,summary:summarize(engine.sim)});
 });
 
@@ -44,12 +74,12 @@ it("keeps flight practice separate from personal records and the next race",()=>
   const {records, runs} = useGame.getState();
   engine.start(FLIGHT);
   expect(engine.distance).toBe(FLIGHT.start);
-  for (let i=0;i<1000 && useGame.getState().phase==="running";i++) engine.frame(0.1);
+  for (let i=0;i<maxFrames && useGame.getState().phase==="running";i++) engine.frame(frameSeconds);
   expect(Math.floor(engine.distance)).toBe(FLIGHT.end);
   expect(useGame.getState().phase).toBe("cleared");
   engine.autopilot = null;
   engine.start(FLIGHT);
-  for (let i=0;i<100;i++) engine.frame(0.1);
+  for (let i=0;i<100;i++) engine.frame(frameSeconds);
   expect(useGame.getState().phase).toBe("over");
   expect(useGame.getState().lastRun).toBeNull();
   expect(useGame.getState().records).toEqual(records);
@@ -69,7 +99,7 @@ it("starts lagoon practice at the original launch pad and stops at the seventh f
   expect(engine.sim.flying).toBe(false);
   let ramps = 0;
   engine.subscribe(events=>{ramps += events.filter(e=>e.type==="ramp").length;});
-  for (let i=0;i<1000 && useGame.getState().phase==="running";i++) engine.frame(0.1);
+  for (let i=0;i<maxFrames && useGame.getState().phase==="running";i++) engine.frame(frameSeconds);
   expect(ramps).toBeGreaterThan(0);
   expect(Math.floor(engine.distance)).toBe(LAGOON.end);
   expect(useGame.getState().phase).toBe("cleared");

@@ -4,6 +4,8 @@ Open /play with WebGL 2 enabled. Run `npm test -- src/turbo-shell` for the simul
 
 The picker features six Mini and Crown riders plus Bowler and Wizard. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
 
+Each of the seven courses lasts just under five minutes at normal speed. Turbo shortens a ride. The seven courses span 38,420 metres before Endless, with a break at every finish. Personal records from the shorter courses keep their previous stage numbers.
+
 ## Scores
 
 The browser retains ten personal bests independently of sharing. To join the shared leaderboard, select Share on X after a ride, publish the prefilled post publicly, then paste its link and enter a nickname. Opening or closing X never submits a score. The game needs HTTPS or localhost for Web Crypto.

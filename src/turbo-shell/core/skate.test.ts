@@ -19,10 +19,10 @@ it("launches only from the centre of a pad, then lands and replays exactly", () 
 it("keeps routes passable across gap ramps", () => {
   for (let seed=1; seed<=10; seed++) {
     const sim = new Simulation(seed), pilot = new Autopilot();
-    while (!sim.dead && sim.d < FINISH) { pilot.update(sim); sim.step(); }
+    while (!sim.dead && sim.d < FINISH) { pilot.update(sim); sim.step(); sim.events.length = 0; }
     expect(sim.d, "seed " + seed).toBeGreaterThanOrEqual(FINISH);
   }
-});
+}, 20000);
 
 
 it("lands safely from a dive and uses the classic launch ramp even at full Turbo", () => {

@@ -4,7 +4,7 @@ import { LEVELS, levelAt } from "./levels";
  * Changing anything in this file changes simulation results, so bump
  * SIM_VERSION: replays recorded under another version must be rejected.
  */
-export const SIM_VERSION = 7;
+export const SIM_VERSION = 8;
 
 export const CONFIG = {
   /** Fixed simulation step. Rendering interpolates between steps. */
@@ -36,7 +36,7 @@ export const CONFIG = {
     start: 11,
     max: 24,
     /** Distance at which ~63% of the start→max ramp is reached. */
-    ramp: 3000,
+    ramp: 24000,
   },
 
   player: {
@@ -58,7 +58,7 @@ export const CONFIG = {
 
   difficulty: {
     /** Distance constant for the 0→1 difficulty curve. */
-    ramp: 3600,
+    ramp: 28800,
     /** Seconds between obstacle rows at difficulty 0 and 1. */
     rowTimeEasy: 1.6,
     rowTimeHard: 0.95,
