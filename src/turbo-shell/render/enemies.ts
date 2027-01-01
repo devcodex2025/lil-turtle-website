@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { CONFIG } from "../core/config";
 import { ENEMIES, enemyDistance, enemyX } from "../core/enemies";
 import { LEVELS, levelAt } from "../core/levels";
+import type { GameEvent } from "../core/types";
 import type { Simulation } from "../core/simulation";
 import type { Location } from "./locations";
 import { Parts } from "./parts";
@@ -115,6 +116,8 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
 
 /** Encounters are five rows apart, so only the nearest challenger is in range. */
 export class EnemyPool {
+  private readonly pivot = new T.Vector3();
+  private hit: { sim: Simulation; tick: number; stage: number; x: number; z: number; side: number } | null = null;
   private readonly models: ReturnType<typeof creature>[];
 
   constructor(parent:T.Group,material:T.Material,shadows:boolean) {
@@ -126,8 +129,31 @@ export class EnemyPool {
     });
   }
 
+  knockAway(sim: Simulation, event: GameEvent) {
+    // Knock the rival toward the nearest verge, away from the next lane.
+    const side = Math.sign(Math.abs(event.x) > 1 ? event.x : event.x - sim.x) || 1;
+    this.hit = { sim, tick: sim.tick, stage: levelAt(event.d), x: event.x, z: sim.d - event.d, side };
+  }
+
   update(sim:Simulation, distance:number, stage:number, time:number, reducedMotion = false) {
     for (const model of this.models) model.root.visible = false;
+    if (this.hit) {
+      const { sim: source, tick, stage: course, x, z, side } = this.hit;
+      const t = (sim.tick - tick) * CONFIG.step / 0.56;
+      if (sim === source && stage === course && !reducedMotion && t >= 0 && t < 1) {
+        const { root, limbs } = this.models[stage];
+        root.visible = true;
+        root.scale.setScalar(1 - T.MathUtils.smoothstep(t, 0.62, 1));
+        root.rotation.set(-t * 2.4, side * t * 1.2, -side * t * Math.PI * 2.5);
+        // Rotate about the belly instead of the feet while the centre follows a parabola.
+        this.pivot.set(0, 0.55 * root.scale.y, 0).applyQuaternion(root.quaternion);
+        root.position.set(x + side * 5.5 * t, 0.65 + 7.6 * t * (1-t), z - 2.6 * t).sub(this.pivot);
+        limbs[0].rotation.z = -1.1;
+        limbs[1].rotation.z = 1.1;
+        return;
+      }
+      this.hit = null;
+    }
     const o = sim.track.obstacles.find(item => item.type === "enemy" && !item.broken &&
       item.d >= distance - 1.1 && item.d < distance + 70 && levelAt(item.d) === stage);
     if (!o) return;
@@ -142,8 +168,8 @@ export class EnemyPool {
     const lift = fish ? swell(x,d,time) : bat ? 0.15 : 0;
     root.visible = true;
     root.position.set(x,lift + (stride+1)*(bat ? 0.068 : 0.028),distance-d);
-    root.rotation.y = reducedMotion ? 0 : Math.cos(phase)*0.19;
-    root.rotation.x = charge*0.11;
+    root.scale.setScalar(1);
+    root.rotation.set(charge*0.11, reducedMotion ? 0 : Math.cos(phase)*0.19, 0);
     limbs.forEach((limb,i) => {
       const side = i ? 1 : -1;
       limb.rotation.z = bat || fish ? side*stride*0.69 : side*charge*0.77 + stride*0.31;

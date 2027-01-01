@@ -141,7 +141,7 @@ export class WorldView {
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<StaticObstacle, DynamicProps>;
   private readonly gates: Record<StaticObstacle, DynamicProps>;
-  private readonly enemies: EnemyPool;
+  readonly enemies: EnemyPool;
   private readonly finish: FinishGate;
   private readonly drift: DynamicProps;
   private readonly coins: CoinPool;

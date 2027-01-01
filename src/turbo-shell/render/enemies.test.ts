@@ -31,3 +31,47 @@ it("animates the correct model at its collision position and hides it after a Tu
   pool.dispose();
   material.dispose();
 });
+
+it("tumbles the struck enemy away from the lane, freezes on pause and resets the reused model", () => {
+  const parent = new T.Group();
+  const material = new T.MeshStandardMaterial({vertexColors: true});
+  const pool = new EnemyPool(parent, material, false);
+  for (const [stage, level] of LEVELS.entries()) {
+    const sim = new Simulation(42);
+    sim.d = level.start + 120;
+    sim.track.obstacles.length = 0;
+    const side = stage % 2 ? -1 : 1;
+    const hit = { type: "break" as const, detail: "enemy", x: side * 2.4, y: 0.8, d: sim.d + 0.7 };
+    pool.knockAway(sim, hit);
+    sim.tick += 12;
+    pool.update(sim, sim.d, stage, 0.2);
+    const model = parent.children[stage];
+    expect(model.visible).toBe(true);
+    expect(model.position.x * side).toBeGreaterThan(3);
+    expect(model.position.y).toBeGreaterThan(1);
+    expect(Math.abs(model.rotation.z)).toBeGreaterThan(1);
+    const pose = model.position.clone();
+    pool.update(sim, sim.d, stage, 0.9);
+    expect(model.position).toEqual(pose);
+    sim.tick += 16;
+    pool.update(sim, sim.d, stage, 1);
+    expect(model.scale.x).toBeLessThan(1);
+    sim.tick += 7;
+    pool.update(sim, sim.d, stage, 1.1);
+    expect(model.visible).toBe(false);
+    sim.track.obstacles.push({id: 8, lane: 0, d: sim.d+50, type:"enemy", broken:false, passed:false});
+    pool.update(sim, sim.d, stage, 1.2);
+    expect(model.visible).toBe(true);
+    expect(model.scale.x).toBe(1);
+    expect(model.rotation.z).toBe(0);
+    sim.track.obstacles.length = 0;
+    pool.knockAway(sim, hit);
+    pool.update(sim, sim.d, stage, 1.3, true);
+    expect(model.visible).toBe(false);
+    pool.knockAway(sim, hit);
+    pool.update(new Simulation(42), sim.d, stage, 1.4);
+    expect(model.visible).toBe(false);
+  }
+  pool.dispose();
+  material.dispose();
+});

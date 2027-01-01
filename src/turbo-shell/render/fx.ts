@@ -23,6 +23,7 @@ interface Particle {
   size: number;
   grow: number;
   shape: number;
+  impact: boolean;
   r: number;
   g: number;
   b: number;
@@ -36,8 +37,8 @@ interface Chunk {
   rot: THREE.Euler;
   size: THREE.Vector3;
 }
-export type Shape = "glow" | "puff" | "ring" | "spark";
-const SHAPES: Record<Shape, number> = { glow: 0, puff: 1, ring: 2, spark: 3 };
+export type Shape = "glow" | "puff" | "ring" | "spark" | "star";
+const SHAPES: Record<Shape, number> = { glow: 0, puff: 1, ring: 2, spark: 3, star: 4 };
 
 const COLORS = {
   sand: [0.94, 0.61, 0.27], snow: [0.93, 0.98, 1], spray: [0.23, 0.83, 1], ember: [1, 0.32, 0.04],
@@ -47,7 +48,7 @@ const COLORS = {
 /** Fixed-size particle and debris pools. Nothing is allocated after construction. */
 export class Effects {
   readonly root = new THREE.Group();
-  private readonly particles: Particle[] = Array.from({ length: MAX }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gravity: 0, size: 0, grow: 0, shape: 0, r: 1, g: 1, b: 1, a: 1 }));
+  private readonly particles: Particle[] = Array.from({ length: MAX }, () => ({ life: 0, max: 1, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, gravity: 0, size: 0, grow: 0, shape: 0, impact: false, r: 1, g: 1, b: 1, a: 1 }));
   private readonly chunks: Chunk[] = Array.from({ length: CHUNKS }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), spin: new THREE.Vector3(), rot: new THREE.Euler(), size: new THREE.Vector3() }));
   private nextParticle = 0;
   private nextChunk = 0;
@@ -59,6 +60,7 @@ export class Effects {
   private readonly motes: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private readonly aura: THREE.Mesh<THREE.RingGeometry, THREE.ShaderMaterial>;
   private emitTimer = 0;
+  private impactRun: Simulation | null = null;
   private matrix = new THREE.Matrix4();
   private quaternion = new THREE.Quaternion();
 
@@ -86,7 +88,12 @@ export class Effects {
           vec4 mv = modelViewMatrix * vec4(aOffset, 1.0);
           float z2 = mv.z * mv.z;
           mv.xyz += viewMatrix[1].xyz * uBend.y * z2 + viewMatrix[0].xyz * uBend.x * z2;
-          mv.xy += position.xy * aLook.x * (vShape > 2.5 ? vec2(0.12, 1.6) : vec2(1.0));
+          vec2 corner = position.xy;
+          if (vShape > 3.5) {
+            float angle = (1.0 - vTint.a) * 4.0;
+            corner = mat2(cos(angle), sin(angle), -sin(angle), cos(angle)) * corner;
+          } else if (vShape > 2.5) corner *= vec2(0.12, 1.6);
+          mv.xy += corner * aLook.x;
           gl_Position = projectionMatrix * mv;
         }`,
       // Premultiplied output: alpha 0 adds light, alpha 1 covers.
@@ -94,6 +101,17 @@ export class Effects {
         varying vec2 vUv; varying vec4 vTint; varying float vShape;
         void main() {
           float r = length(vUv), a, cover = 0.0;
+          if (vShape > 3.5) {
+            // Fold each of the five points into a single wedge and ink its edge.
+            float angle = abs(mod(atan(vUv.x, vUv.y) + 0.628319, 1.256637) - 0.628319);
+            float edge = r * (cos(angle) + 2.15 * sin(angle));
+            float aa = max(0.015, 0.55 * fwidth(edge));
+            float alpha = vTint.a * (1.0 - smoothstep(0.96-aa, 0.96+aa, edge));
+            vec3 gold = mix(vec3(1.0, 0.98, 0.66), vTint.rgb, smoothstep(0.1, 0.65, edge));
+            vec3 color = mix(gold, vec3(0.18, 0.09, 0.12), smoothstep(0.78-aa, 0.78+aa, edge));
+            gl_FragColor = vec4(color * alpha, alpha);
+            return;
+          }
           if (vShape < 0.5) { a = pow(max(0.0, 1.0 - r), 2.0) + 0.6 * smoothstep(0.35, 0.0, r); }
           else if (vShape < 1.5) { a = smoothstep(1.0, 0.35, r); cover = 1.0; }
           else if (vShape < 2.5) { a = smoothstep(0.16, 0.0, abs(r - 0.82)); }
@@ -149,10 +167,10 @@ export class Effects {
     return this.particles.reduce((n, p) => n + (p.life > 0 ? 1 : 0), 0);
   }
 
-  private spawn(shape: Shape, color: readonly number[], x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, life: number, o: { gravity?: number; grow?: number; alpha?: number } = {}): void {
+  private spawn(shape: Shape, color: readonly number[], x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number, life: number, o: { gravity?: number; grow?: number; alpha?: number; impact?: boolean } = {}): void {
     const p = this.particles[this.nextParticle];
     this.nextParticle = (this.nextParticle + 1) % MAX;
-    Object.assign(p, { life, max: life, x, y, z, vx, vy, vz, gravity: o.gravity ?? 0, size, grow: o.grow ?? 0, shape: SHAPES[shape], r: color[0], g: color[1], b: color[2], a: o.alpha ?? 1 });
+    Object.assign(p, { life, max: life, x, y, z, vx, vy, vz, gravity: o.gravity ?? 0, size, grow: o.grow ?? 0, shape: SHAPES[shape], impact: !!o.impact, r: color[0], g: color[1], b: color[2], a: o.alpha ?? 1 });
   }
 
   private trail(stage: number, x: number, y: number, z: number, hard: boolean) {
@@ -194,7 +212,7 @@ export class Effects {
   }
 
   /** World scrolls towards +Z; `z` is relative to the player. */
-  handle(e: GameEvent, distance: number): void {
+  handle(e: GameEvent, distance: number, sim: Simulation): void {
     const z = distance - e.d, k = this.budget / 110, r = Math.random;
     const burst = (n: number, f: () => void) => {
       for (let i = 0; i < Math.ceil(n * k); i++) f();
@@ -227,6 +245,22 @@ export class Effects {
         });
         break;
       case "break":
+        if (e.detail === "enemy") {
+          this.impactRun = sim;
+          // Keep the blast in rider space so high Turbo speeds cannot carry it through the camera.
+          const hitZ = sim.d - e.d;
+          this.spawn("ring", COLORS.turbo, e.x, e.y, hitZ, 0, 0.6, 0, 1.2, 0.29, {grow: 16, impact: true});
+          this.spawn("glow", COLORS.spark, e.x, e.y, hitZ, 0, 0, 0, 3.2, 0.16, {impact: true});
+          const count = 5 + Math.round(4 * k);
+          for (let i = 0; i < count; i++) {
+            const angle = Math.PI * (0.08 + 0.84 * i / (count - 1));
+            const speed = i % 2 ? 5.8 : 8.4;
+            this.spawn("star", COLORS.coin, e.x, e.y, hitZ,
+              Math.cos(angle) * speed, Math.sin(angle) * speed + 1.7, -1.4,
+              i % 2 ? 0.48 : 0.74, 0.46 + 0.045 * (i % 3), {gravity: 19, grow: -0.32, impact: true});
+          }
+          break;
+        }
         if (e.detail === "log" && LEVELS[levelAt(e.d)].location === "alpine") {
           burst(34,()=>this.spawn("puff",COLORS.snow,e.x+r()-0.5,0.5,z,(r()-0.5)*10,r()*7,-r()*6,0.32,0.64,{gravity:14,grow:0.72}));
           break;
@@ -286,14 +320,16 @@ export class Effects {
         }
       }
     }
+    if (this.impactRun !== sim || reducedMotion) this.impactRun = null;
     let n = 0;
     for (const p of this.particles) {
+      if (p.impact && !this.impactRun) p.life = 0;
       if (p.life <= 0) continue;
       p.life -= dt;
       p.vy -= p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.z += p.vz * dt + travelled;
+      p.z += p.vz * dt + (p.impact ? 0 : travelled);
       p.size += p.grow * dt;
       const fade = Math.max(0, p.life / p.max);
       this.offset.setXYZ(n, p.x, p.y, p.z);

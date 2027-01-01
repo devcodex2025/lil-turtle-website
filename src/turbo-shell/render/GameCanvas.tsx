@@ -184,9 +184,13 @@ function Scene({ engine, quality, onProbe }: { engine: Engine; quality: Quality;
 
   useEffect(
     () =>
-      engine.subscribe((events) => {
+      engine.subscribe((events, sim) => {
         for (const e of events) {
-          stage.fx.handle(e, engine.distance);
+          if (e.type === "break" && e.detail === "enemy") {
+            if (useGame.getState().settings.reducedMotion) continue;
+            stage.world.enemies.knockAway(sim, e);
+          }
+          stage.fx.handle(e, engine.distance, sim);
           stage.camera.handle(e);
           if (e.type === "land") stage.turtle.land(0.9);
         }
