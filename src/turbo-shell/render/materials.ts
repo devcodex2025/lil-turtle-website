@@ -1,3 +1,4 @@
+import { WAVE_VERTEX } from "./waves";
 import * as THREE from "three";
 
 /**
@@ -117,10 +118,10 @@ function createTerrain(): THREE.MeshStandardMaterial {
   return enhance(material, {
     patch: (shader) => {
       shader.vertexShader = shader.vertexShader
-        .replace("#include <common>", "#include <common>\nuniform int uStage; attribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;");
+        .replace("#include <common>", "#include <common>\nuniform int uStage; varying float vWave; attribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;\n" + WAVE_VERTEX);
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime; uniform int uStage;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime; uniform int uStage; varying float vWave;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <color_fragment>", /* glsl */ `
           vec2 g = vGround.xz;
           vec4 broad = texture2D(uNoise, g / 20.0);
@@ -183,7 +184,10 @@ function createTerrain(): THREE.MeshStandardMaterial {
             float tracks = smoothstep(0.16,0.28,abs(mod(g.x+1.2,2.4)-1.2));
             ground = mix(ground,snow*(0.84+0.16*tracks),surface);
           } else if (uStage == 3) {
-            ground = mix(ground,lagoon,surface);
+            float lip = smoothstep(0.81,1.,vWave + (mid.g-0.5)*0.27);
+            vec3 waveColor = lagoon * (0.74 + 0.36*vWave);
+            waveColor = mix(waveColor,vec3(0.85,1.,1.),lip*(0.6+0.4*fine.g)*(1.-stripe));
+            ground = mix(ground,waveColor,surface);
           } else if (uStage == 4) {
             vec3 rock = mix(vec3(0.14,0.09,0.25),vec3(0.41,0.34,0.54),slab)*(1.-joint*0.55);
             float trim = 1.-smoothstep(0.045,0.079,abs(ax-3.62));

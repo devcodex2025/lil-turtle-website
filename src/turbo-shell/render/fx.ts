@@ -1,3 +1,4 @@
+import { swell } from "./waves";
 import * as THREE from "three";
 import { LEVELS, levelAt } from "../core/levels";
 import { CONFIG } from "../core/config";
@@ -263,7 +264,9 @@ export class Effects {
           const stage = levelAt(sim.d);
           const carving = sim.sliding || Math.abs(sim.lane*CONFIG.track.laneWidth - x) > 0.18;
           const count = carving ? 4 : LEVELS[stage].ride === "surf" ? 2 : 1;
-          for (let i=0; i<count; i++) this.trail(stage,x,y,0,carving);
+          const wave = LEVELS[stage].ride === "surf" ? swell(x,sim.d,shared.uTime.value) : 0;
+          const crest = wave > 0.17;
+          for (let i=0; i<count+(crest ? 3 : 0); i++) this.trail(stage,x,y+wave,0,carving || crest);
         }
       }
     }

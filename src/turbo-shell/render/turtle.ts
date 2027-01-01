@@ -1,3 +1,4 @@
+import { swell } from "./waves";
 import { ClassicRider } from "./classic";
 import { snowboard, surfboard } from "./boards";
 import { LEVELS, levelAt } from "../core/levels";
@@ -198,10 +199,12 @@ export class TurtleRig {
     this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
     this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(this.snow.visible ? 0.35 : 0.21),14,dt);
     const air = !sim.grounded && !sim.falling;
-    const swell = surfing && !air ? Math.sin(sim.d*0.83)*0.043 : 0;
-    this.pivot.position.y = Math.abs(swell);
     const onRamp = sim.grounded && sim.y > 0;
-    this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : swell,14,dt);
+    const afloat = surfing && sim.grounded && !onRamp && !sim.falling;
+    const lift = afloat ? swell(sim.x,sim.d,time) : 0;
+    const pitch = afloat && !reducedMotion ? swell(sim.x,sim.d+0.5,time)-swell(sim.x,sim.d-0.5,time) : 0;
+    this.pivot.position.y = damp(this.pivot.position.y,lift,25,dt);
+    this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : pitch,14,dt);
     if (this.skate.root.visible) this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead);
     const gait = running && !dead && sim.grounded ? (1-tuck)*(1-this.landing) : 0;
     const stride = Math.sin(sim.d*2.5)*gait;

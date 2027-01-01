@@ -1,3 +1,5 @@
+import { swell } from "./waves";
+import { CONFIG } from "../core/config";
 import { it, expect } from "vitest";
 import { LEVELS } from "../core/levels";
 import { OBSTACLES } from "../core/types";
@@ -30,4 +32,12 @@ it("matches the snow bank obstacle to the jump hitbox",()=>{
   expect(box.max.z).toBeCloseTo(OBSTACLES.log.halfDepth);
   expect(g.attributes.color.count).toBe(g.attributes.position.count);
   g.dispose();
+});
+
+it("keeps the waves continuous across pooled segments and moving under the board",()=>{
+  for(const x of [-2.4,0,2.4]) {
+    const a=swell(x,0,0);
+    expect(swell(x,CONFIG.track.segmentLength,0)).toBeCloseTo(a,8);
+    expect(swell(x,0,1)).not.toBeCloseTo(a,4);
+  }
 });

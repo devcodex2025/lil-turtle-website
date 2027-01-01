@@ -140,3 +140,18 @@ it("plays both legacy models on a board and switches back to a Mini",async()=>{
   }
   rig.dispose();
 });
+
+it("follows wave crests on the surf stage only",()=>{
+  const {rig,sim,frame}=setup();
+  const pivot = rig.root.getObjectByName("surf")!.parent!;
+  sim.d=1315;
+  for(let i=0;i<30;i++) frame();
+  expect(pivot.position.y).toBeCloseTo(0.21);
+  sim.d=1325;
+  for(let i=0;i<30;i++) frame();
+  expect(pivot.position.y).toBeCloseTo(0);
+  sim.d=715;
+  for(let i=0;i<30;i++) frame();
+  expect(pivot.position.y).toBeCloseTo(0);
+  rig.dispose();
+});
