@@ -1,3 +1,4 @@
+import { enemyDistance, enemyX } from "./enemies";
 import { COINS } from "./coins";
 import { CHECKPOINT_BONUS, FLIGHT_START, inFlight, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
@@ -328,8 +329,11 @@ export class Simulation {
       const reach = spec.halfDepth + P.halfDepth;
       // Swept along the track, so high speed cannot tunnel through.
       if (o.d - reach > this.d) continue;
-      const dx = Math.abs(o.lane * CONFIG.track.laneWidth - this.x);
-      if (o.d + reach < this.prevD) {
+      const enemy = o.type === "enemy";
+      const d = enemy ? enemyDistance(o.d, this.d) : o.d;
+      if (d - reach > this.d) continue;
+      const prevD = enemy ? enemyDistance(o.d, this.prevD) : o.d;
+      if (prevD + reach < this.prevD) {
         o.passed = true;
         if (spec.top > 2 && o.type !== "branch" && this.justLeft(o.lane, (2 * reach) / this.speed)) {
           this.nearMisses++;
@@ -339,8 +343,9 @@ export class Simulation {
         }
         continue;
       }
-      if (dx >= spec.halfWidth + P.halfWidth) continue;
-      if (this.flying) {
+      const x = enemy ? enemyX(o.lane, o.id, this.tick + 1) : o.lane * CONFIG.track.laneWidth;
+      if (Math.abs(x - this.x) >= spec.halfWidth + P.halfWidth) continue;
+      if (this.flying && !enemy) {
         // The two gate types block opposite halves of the air corridor.
         if (o.type === "log" && this.y >= spec.top) continue;
         if (o.type === "branch" && this.y + this.height <= spec.bottom) continue;
@@ -351,7 +356,7 @@ export class Simulation {
         this.smashed++;
         this.score += S.perBreak * this.multiplier;
         this.addFlow(S.flowPerBreak);
-        this.emitAt("break", o.lane * CONFIG.track.laneWidth, 0.8, o.d, o.type);
+        this.emitAt("break", x, 0.8, d, o.type);
         continue;
       }
       this.die("obstacle", o.type);

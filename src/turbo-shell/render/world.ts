@@ -1,3 +1,4 @@
+import { EnemyPool } from "./enemies";
 import { FinishGate } from "./finish";
 import { airGate } from "./airplane";
 import { CoinPool } from "./coins";
@@ -7,7 +8,7 @@ import { launchPad } from "./skate";
 import * as THREE from "three";
 import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
-import type { ObstacleType, Segment, SegmentKind } from "../core/types";
+import type { StaticObstacle, Segment, SegmentKind } from "../core/types";
 import type { PropLibrary } from "./assets";
 import { buildTemplate, FAR_SUFFIX, propParts, VARIANTS, type Template } from "./landscape";
 import type { MaterialSet } from "./materials";
@@ -138,8 +139,9 @@ export class WorldView {
   private readonly templates = new Map<string, Template>();
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
-  private readonly obstacles: Record<ObstacleType, DynamicProps>;
-  private readonly gates: Record<ObstacleType, DynamicProps>;
+  private readonly obstacles: Record<StaticObstacle, DynamicProps>;
+  private readonly gates: Record<StaticObstacle, DynamicProps>;
+  private readonly enemies: EnemyPool;
   private readonly finish: FinishGate;
   private readonly drift: DynamicProps;
   private readonly coins: CoinPool;
@@ -152,7 +154,7 @@ export class WorldView {
   constructor(private readonly library: PropLibrary, private readonly materials: MaterialSet, private readonly quality: Quality) {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
-    const gate = (type: ObstacleType) => {
+    const gate = (type: StaticObstacle) => {
       const name = "air_" + type;
       library[name] = [{geometry: airGate(type), material:"solid"}];
       return dyn(name,30,false);
@@ -162,6 +164,7 @@ export class WorldView {
     this.drift = dyn("snow_drift",30);
     this.coins = new CoinPool(this.root);
     this.orbs = dyn("energy", 10, false);
+    this.enemies = new EnemyPool(this.root, materials.solid, quality.shadows);
     this.finish = new FinishGate(materials);
     this.root.add(this.finish.root,...this.ramps);
     this.bridges = dyn("bridge", 8);
@@ -180,12 +183,13 @@ export class WorldView {
     return { active: this.active.size, pooled };
   }
 
-  update(sim: Simulation, distance: number, time: number, stage = 0): void {
+  update(sim: Simulation, distance: number, time: number, stage = 0, reducedMotion = false): void {
     if (sim !== this.source) {
       for (const view of this.active.values()) this.release(view);
       this.active.clear();
       this.source = sim;
     }
+    this.enemies.update(sim,distance,stage,time,reducedMotion);
     this.finish.update(stage,distance,time);
     const location = LEVELS[stage].location;
     if (location !== "jungle" && location !== "lagoon" && !this.scenery.has(location)) {
@@ -205,7 +209,7 @@ export class WorldView {
     this.bridges.begin();
     rotation.identity();
     for (const o of sim.track.obstacles) {
-      if (o.broken || flying !== inFlight(o.d)) continue;
+      if (o.broken || o.type === "enemy" || flying !== inFlight(o.d)) continue;
       if (flying) {
         // Remove gates immediately after clearance so they cannot mask the camera.
         if (o.d >= distance - 1.15) this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
@@ -294,6 +298,7 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.enemies.dispose();
     this.finish.dispose();
     this.coins.dispose();
     for (const meshes of this.scenery.values()) for (const g of meshes) g.dispose();

@@ -128,7 +128,7 @@ class Stage {
     this.sun.color.lerp(colors.sun,weight);
     this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
     this.sky.material.uniforms.haze.value.lerp(colors.sky,weight);
-    this.world.update(sim, engine.distance, engine.time, stage);
+    this.world.update(sim, engine.distance, engine.time, stage, settings.reducedMotion);
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");
     if (phase !== "paused") this.turtle.update(phase === "menu" ? "menu" : sim.dead ? "dead" : "run", sim, step, engine.time, stage, settings.reducedMotion);

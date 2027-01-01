@@ -1,5 +1,5 @@
 import { COINS } from "./coins";
-import { FLIGHT_START, inFlight, LAGOON, LEVELS } from "./levels";
+import { FINISH_APPROACH, FLIGHT_START, inFlight, LAGOON, LEVELS, levelAt } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
 import {
@@ -88,6 +88,7 @@ export class TrackGenerator {
       this.placeRow(target, ["rock", null, "rock"], 0);
     } else if (inFlight(target)) {
       // Start with a climb and a dive, then mix in lane changes. No ground gaps.
+      this.lastWasHole = false;
       const lesson = target < FLIGHT_START + 63;
       const lane = lesson ? this.routeLane : this.stepRoute(difficulty);
       const action = target < FLIGHT_START + 40 ? "log" : target < FLIGHT_START + 63 ? "branch"
@@ -164,7 +165,17 @@ export class TrackGenerator {
     return rng.pick(options);
   }
 
-  private placeRow(d: number, cells: readonly Cell[], lane: Lane): void {
+  private placeRow(d: number, cells: Cell[], lane: Lane): void {
+    // One challenger per encounter. Alternate jump encounters and lane dodges.
+    // Avoid tutorials, launch pads, landings after gaps and the finish corridor.
+    const level = LEVELS[levelAt(d)];
+    if (this.rowCount % 5 === 3 && !this.lastWasHole && d > level.start + 85 &&
+        (d < level.end - FINISH_APPROACH || d > level.end + 85)) {
+      const onRoute = this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
+      const other = lane !== this.routeLane ? this.routeLane : lane === 0 ? 1 : 0;
+      const target = onRoute ? lane : other;
+      cells[target+1] = "enemy";
+    }
     cells.forEach((type, i) => {
       if (!type) return;
       this.obstacles.push({
@@ -183,7 +194,8 @@ export class TrackGenerator {
       from: d - half,
       to: d + half,
       lane,
-      action: own === "log" ? "jump" : own === "branch" ? "slide" : "free",
+      enemy: own === "enemy",
+      action: own === "log" || own === "enemy" ? "jump" : own === "branch" ? "slide" : "free",
     });
     this.routeLane = lane;
     this.lastRow = d;
@@ -266,7 +278,13 @@ export class TrackGenerator {
     const coins = rng.chance(0.8);
     const pitch = Math.max(1.5, speedAt(previous) * 0.1);
 
-    if (coins && inFlight(step.d) && step.action !== "free") {
+    if (coins && step.enemy) {
+      // Keep even the leading coins above the rival so its silhouette stays readable.
+      const spacing = speedAt(step.d) * 0.068;
+      for (let i = -2; i <= 2; i++) {
+        this.addPickup("coin", step.lane, step.d + i * spacing, 2.65 - i * i * 0.12);
+      }
+    } else if (coins && inFlight(step.d) && step.action !== "free") {
       const direction = step.action === "jump" ? 1 : -1;
       for (let i = -2; i <= 2; i++) {
         this.addPickup("coin", step.lane, step.d + i * pitch, 0.8 + direction * (1.9 - 0.34 * i * i));

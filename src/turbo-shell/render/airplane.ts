@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Parts } from "./parts";
-import { OBSTACLES, type ObstacleType } from "../core/types";
+import { OBSTACLES, type StaticObstacle } from "../core/types";
 
 const cream = "#fff7de", red = "#ed3024", gold = "#ffb612", ink = "#122540";
 const round = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w,h,d,2,r);
@@ -45,7 +45,7 @@ export function airplane() {
 }
 
 /** Chevron gates indicate altitude. Red towers close a lane at every height. */
-export function airGate(kind: ObstacleType) {
+export function airGate(kind: StaticObstacle) {
   const parts = new Parts();
   const spec = OBSTACLES[kind];
   const up = kind === "log", down = kind === "branch";

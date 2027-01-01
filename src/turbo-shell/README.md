@@ -6,6 +6,8 @@ The picker features six Mini and Crown riders plus Bowler and Wizard. Saved char
 
 Each of the seven courses lasts just under five minutes at normal speed. Turbo shortens a ride. The seven courses span 38,420 metres before Endless, with a break at every finish. Personal records from the shorter courses keep their previous stage numbers.
 
+Moving enemies patrol one lane and charge as you approach. Jump over them, change lanes, or use Turbo to break through for the normal smash bonus. In Sky Islands you can also dive under the bats. Enemies stay away from the opening lessons, landings after gaps and the last 100 metres before each finish.
+
 ## Scores
 
 The browser retains ten personal bests independently of sharing. To join the shared leaderboard, select Share on X after a ride, publish the prefilled post publicly, then paste its link and enter a nickname. Opening or closing X never submits a score. The game needs HTTPS or localhost for Web Crypto.

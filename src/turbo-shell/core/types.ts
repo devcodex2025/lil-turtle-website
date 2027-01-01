@@ -3,7 +3,8 @@ export const LANES: readonly Lane[] = [-1, 0, 1];
 
 export type Action = "left" | "right" | "jump" | "slide" | "turbo";
 
-export type ObstacleType = "log" | "rock" | "branch" | "barrier";
+export type StaticObstacle = "log" | "rock" | "branch" | "barrier";
+export type ObstacleType = StaticObstacle | "enemy";
 export type SegmentKind = "jungle" | "ruins" | "river" | "gap";
 export type PickupType = "coin" | "energy";
 
@@ -17,6 +18,7 @@ export interface ObstacleSpec {
 }
 
 export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
+  enemy: { halfWidth: 0.76, halfDepth: 0.48, bottom: 0, top: 1.1, breakable: true },
   log: { halfWidth: 1.05, halfDepth: 0.4, bottom: 0, top: 0.85, breakable: true },
   rock: { halfWidth: 0.95, halfDepth: 0.7, bottom: 0, top: 2.6, breakable: false },
   branch: { halfWidth: 1.05, halfDepth: 0.35, bottom: 1.05, top: 3.4, breakable: true },
@@ -57,6 +59,7 @@ export interface RouteStep {
   from: number;
   to: number;
   lane: Lane;
+  enemy?: boolean;
   action: "free" | "jump" | "slide";
 }
 

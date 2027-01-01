@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FINISH, FINISH_APPROACH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
+import { ENEMIES } from "../core/enemies";
 import { COINS } from "../core/coins";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
@@ -16,7 +17,7 @@ const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
   nearMiss: () => "Close call!",
   tierUp: (e) => `Flow ×${e.detail}`,
   turboWarning: () => "Turbo fading",
-  break: () => "Smash!",
+  break: e => e.detail === "enemy" ? `${ENEMIES[LEVELS[levelAt(e.d)].location]} defeated!` : "Smash!",
 };
 
 /**
@@ -112,6 +113,11 @@ export function Hud({ engine }: { engine: Engine }) {
     const timer = setInterval(() => {
       const { sim } = engine;
       const step = sim.track.route.find((r) => r.to > sim.d);
+      if (step && sim.turbo <= 0 && step.d > sim.d && step.d - sim.d < sim.speed * 1.25 &&
+          sim.track.obstacles.some(o => o.d === step.d && o.lane === sim.lane && o.type === "enemy" && !o.broken)) {
+        const name = ENEMIES[LEVELS[levelAt(step.d)].location];
+        return setHint(name + (sim.flying ? " · Climb or dive!" : " · Jump or dodge!"));
+      }
       if (sim.flying && sim.d < FLIGHT_START + 135 && step) {
         if (step.d > FLIGHT_START + 63 && step.lane !== sim.lane) return setHint(step.lane < sim.lane ? "← Steer left" : "→ Steer right");
         if (step.d - sim.d > sim.speed * 0.64) return setHint(null);
