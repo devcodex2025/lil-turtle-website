@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FINISH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
+import { FINISH, FINISH_APPROACH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
 import { COINS } from "../core/coins";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
@@ -52,8 +52,16 @@ export function Hud({ engine }: { engine: Engine }) {
       write(score.current, Math.floor(sim.score).toLocaleString("en-US"));
       write(distance.current, `${Math.floor(sim.d - (engine.practice?.start ?? 0)).toLocaleString("en-US")} m`);
       const index = levelAt(sim.d), stage = LEVELS[index];
-      write(level.current,engine.practice ? (engine.practice.ride === "plane" ? "Flight practice" : "Lagoon practice") : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
-      if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
+      const remaining = Math.ceil(stage.end - sim.d);
+      const finishing = remaining > 0 && remaining <= FINISH_APPROACH;
+      const practice = engine.practice?.ride === "plane" ? "Flight practice" : "Lagoon practice";
+      const label = engine.practice ? practice : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`;
+      write(level.current, finishing ? `Finish · ${remaining} m` : label);
+      level.current?.toggleAttribute("data-finishing", finishing);
+      if (progress.current) {
+        progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
+        progress.current.toggleAttribute("hidden", sim.d >= FINISH);
+      }
       if (shownTotal !== sim.coins) {
         shownTotal = sim.coins;
         write(coins.current, String(sim.coins));

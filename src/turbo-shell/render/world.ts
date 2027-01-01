@@ -1,3 +1,4 @@
+import { FinishGate } from "./finish";
 import { airGate } from "./airplane";
 import { CoinPool } from "./coins";
 import { inFlight, LEVELS } from "../core/levels";
@@ -139,6 +140,7 @@ export class WorldView {
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<ObstacleType, DynamicProps>;
   private readonly gates: Record<ObstacleType, DynamicProps>;
+  private readonly finish: FinishGate;
   private readonly drift: DynamicProps;
   private readonly coins: CoinPool;
   private readonly orbs: DynamicProps;
@@ -160,7 +162,8 @@ export class WorldView {
     this.drift = dyn("snow_drift",30);
     this.coins = new CoinPool(this.root);
     this.orbs = dyn("energy", 10, false);
-    this.root.add(...this.ramps);
+    this.finish = new FinishGate(materials);
+    this.root.add(this.finish.root,...this.ramps);
     this.bridges = dyn("bridge", 8);
     for (const kind of Object.keys(VARIANTS) as SegmentKind[]) {
       for (let v = 0; v < VARIANTS[kind]; v++) this.templates.set(`${kind}:${v}`, buildTemplate(kind, v));
@@ -183,6 +186,7 @@ export class WorldView {
       this.active.clear();
       this.source = sim;
     }
+    this.finish.update(stage,distance,time);
     const location = LEVELS[stage].location;
     if (location !== "jungle" && location !== "lagoon" && !this.scenery.has(location)) {
       this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
@@ -290,6 +294,7 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.finish.dispose();
     this.coins.dispose();
     for (const meshes of this.scenery.values()) for (const g of meshes) g.dispose();
     for (const pad of this.ramps) pad.traverse(o => {

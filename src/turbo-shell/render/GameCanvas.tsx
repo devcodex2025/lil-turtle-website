@@ -120,7 +120,8 @@ class Stage {
     const drift = settings.reducedMotion || phase === "menu" ? 0 : Math.sin(engine.distance * 0.0042) * 0.00055 + Math.sin(engine.distance * 0.0013) * 0.0004;
     shared.uBend.value.set(THREE.MathUtils.damp(shared.uBend.value.x, drift, 1.5, step), -0.00055);
 
-    const stage = phase === "menu" ? useGame.getState().preview : levelAt(sim.d);
+    // Keep the completed course and its finish gate until the player continues.
+    const stage = phase === "menu" ? useGame.getState().preview : levelAt(phase === "cleared" ? sim.prevD : sim.d);
     shared.uStage.value = stage;
     const colors = this.tones[stage];
     const weight = phase === "cleared" ? 1 : 1 - Math.exp(-step*2);

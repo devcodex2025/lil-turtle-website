@@ -1,27 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Parts } from "./parts";
 import { OBSTACLES, type ObstacleType } from "../core/types";
-
-// Bake each assembly into one mesh. The propeller spins independently.
-class Parts {
-  private pieces: T.BufferGeometry[] = [];
-
-  add(shape: T.BufferGeometry, paint: string, x: number, y: number, z: number) {
-    const g = shape.index ? shape.toNonIndexed() : shape;
-    g.deleteAttribute("uv");
-    g.translate(x, y, z);
-    const color = new T.Color(paint);
-    const data = new Float32Array(g.attributes.position.count * 3);
-    for (let i = 0; i < data.length; i += 3) color.toArray(data, i);
-    g.setAttribute("color", new T.BufferAttribute(data, 3));
-    this.pieces.push(g);
-  }
-
-  finish() {
-    return mergeGeometries(this.pieces);
-  }
-}
 
 const cream = "#fff7de", red = "#ed3024", gold = "#ffb612", ink = "#122540";
 const round = (w: number, h: number, d: number, r: number) => new RoundedBoxGeometry(w,h,d,2,r);

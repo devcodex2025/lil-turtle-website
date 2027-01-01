@@ -21,6 +21,7 @@ export function levelAt(distance: number) {
   return index === -1 ? LEVELS.length - 1 : index;
 }
 
+export const FINISH_APPROACH = 100;
 export const FINISH = LEVELS[LEVELS.length - 1].end;
 /** One-based course number, or zero for Endless. */
 export function stageNumber(distance: number) {

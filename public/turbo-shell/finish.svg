@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 160" width="960" height="160">
+  <defs>
+    <pattern id="checks" width="64" height="64" patternUnits="userSpaceOnUse" y="16">
+      <path fill="#fff9ec" d="M0 0h64v64H0z"/>
+      <path fill="#0b1726" d="M0 0h32v32H0zM32 32h32v32H32z"/>
+    </pattern>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffed75"/>
+      <stop offset="1" stop-color="#ff9d18"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="160" rx="20" fill="#0b1726"/>
+  <rect x="10" y="16" width="940" height="128" rx="10" fill="url(#checks)"/>
+  <path fill="url(#gold)" stroke="#0b1726" stroke-width="10" d="M213 6h567l-33 148H180z"/>
+  <path fill="#0b1726" transform="translate(268 33) skewX(-12)" d="
+    M0 0h73v22H26v17h40v21H26v34H0z
+    M85 0h27v94H85z
+    M126 0h25l32 50V0h25v94h-25l-32-50v50h-25z
+    M222 0h27v94h-27z
+    M334 9l-11 19q-16-10-30-8c-11 1-10 9 0 12l17 5q28 7 25 31c-3 32-53 37-82 15l13-20q21 15 38 10c8-3 5-10-4-12l-16-5q-28-7-24-31c4-27 44-34 74-16z
+    M347 0h27v35h29V0h27v94h-27V59h-29v35h-27z"/>
+</svg>

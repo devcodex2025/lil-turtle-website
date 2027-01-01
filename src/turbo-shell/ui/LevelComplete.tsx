@@ -3,21 +3,29 @@ import { CHECKPOINT_BONUS, FINISH, LEVELS, RIDE_LABEL, levelAt } from "../core/l
 import type { Engine } from "../engine";
 import { Button, Dialog, Icon } from "./primitives";
 
+function FinishBanner() {
+  return (
+    <div className="tsg-finish-banner">
+      <div className="tsg-prize"><Icon name="trophy" /></div>
+    </div>
+  );
+}
+
 export function LevelComplete({ engine }: { engine: Engine }) {
   const { d, score, coins } = engine.sim;
   const endless = d >= FINISH;
   const cleared = endless ? LEVELS.length : levelAt(d);
-  const next = LEVELS[cleared];
+  const completed = LEVELS[cleared-1], next = LEVELS[cleared];
   return (
     <Dialog title={endless ? "All seven cleared!" : "Level " + cleared + " complete!"}>
       <div className="tsg-clear" data-testid="level-complete">
-        <div className="tsg-prize"><Icon name="trophy" /></div>
-        <p className="tsg-display text-2xl">You did it!</p>
-        <p>{LEVELS[cleared-1].name} · +{CHECKPOINT_BONUS} points</p>
+        <FinishBanner />
+        <p className="tsg-display text-2xl">{completed.name}</p>
+        <p className="font-bold">{(completed.end - completed.start).toLocaleString("en-US")} m · Finish bonus +{CHECKPOINT_BONUS}</p>
         <div className="tsg-totals">
           <span>{Math.floor(score).toLocaleString("en-US")} pts</span>
           <span>{coins} coins</span>
-          <span>{Math.floor(d).toLocaleString("en-US")} m</span>
+          <span>{Math.floor(d).toLocaleString("en-US")} m total</span>
         </div>
         <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
@@ -42,6 +50,7 @@ export function PracticeResult({ engine }: { engine: Engine }) {
   return (
     <Dialog title={d >= course.end ? course.name + " complete!" : "Practice over"}>
       <div className="tsg-clear">
+        {d >= course.end && <FinishBanner />}
         <p className="tsg-display text-2xl">{Math.floor(d-course.start)} / {course.end-course.start} m</p>
         <CoinCollection counts={coinCounts} />
         <p>Practice runs don’t count towards records.</p>
