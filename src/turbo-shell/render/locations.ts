@@ -24,8 +24,65 @@ export function landmarks(location: Exclude<Location,"jungle" | "lagoon">, varia
     put(new T.BoxGeometry(w,h,d),c,x,y,z);
   }
   const white = "#fff9e7", navy = "#19395a", gold = "#ffc151";
+  const lights = ["#ff2148", "#ffde46", "#30ffbd", "#ff75da", "#62dfff"];
+  if (location === "noel") {
+    // Leave headroom for a jumping rider, even at the lowest point of the swag.
+    const z = variant ? -12 : -28;
+    const cord = new T.QuadraticBezierCurve3(
+      new T.Vector3(-4.6,6.6,z), new T.Vector3(0,3.8,z), new T.Vector3(4.6,6.6,z));
+    put(new T.TubeGeometry(cord,20,0.036,5),navy,0,0,0);
+    cord.getPoints(20).forEach(({x,y},i) => {
+      put(new T.IcosahedronGeometry(0.15),lights[(i+variant)%5],x,y-0.12,z);
+    });
+    for (const side of [-1,1]) {
+      for (let i=0;i<17;i++) box(i%2 ? white : "#e21a42",side*4.6,i*0.4+0.2,z,0.21,0.4,0.21);
+      put(new T.IcosahedronGeometry(0.29,1),gold,side*4.6,6.9,z);
+    }
+  }
   for (const side of [-1,1]) {
     const x = (n:number)=>n*side;
+    if (location === "noel") {
+      const star = new T.Shape();
+      for (let i=0;i<10;i++) {
+        const a = i*Math.PI/5, r = i%2 ? 0.22 : 0.49;
+        if (!i) star.moveTo(0,r);
+        else star.lineTo(Math.sin(a)*r,Math.cos(a)*r);
+      }
+      star.closePath();
+      for (let i=0;i<4;i++) {
+        const p=x(6.2), z=-5-i*10, s=rng.range(0.82,1.2);
+        box("#733645",p,0.65,z,0.54,1.6,0.54);
+        for (let k=0;k<3;k++) {
+          const r=(1.72-k*0.32)*s, y=(2+k*1.15)*s;
+          put(new T.ConeGeometry(r,2.6*s,10),k%2 ? "#098467" : "#005f54",p,y,z);
+          put(new T.ConeGeometry(r*0.78,2.1*s,10),"#eaffff",p,y+0.34*s,z);
+          for (let j=0;j<10;j++) {
+            const a=j*Math.PI/5+k;
+            put(new T.IcosahedronGeometry(0.16*s),lights[(j+k+i)%5],
+              p+Math.cos(a)*r*0.91,y-0.96*s,z+Math.sin(a)*r*0.91);
+          }
+        }
+        put(new T.ExtrudeGeometry(star,{depth:0.12,bevelEnabled:false}),"#ffdb21",p,5.8*s,z);
+        for (let j=0;j<2;j++) {
+          const w=j ? 0.68 : 1, px=x(4.45+j*0.94), dz=z+1.75;
+          box(lights[(i+j+variant)%5],px,w/2,dz,w,w,w);
+          box(gold,px,w/2,dz,0.16,w+0.03,w+0.03);
+          box(gold,px,w/2,dz,w+0.03,w+0.03,0.16);
+          for (const dir of [-1,1]) put(new T.TorusGeometry(0.13,0.04,4,8),gold,px+dir*0.13,w+0.12,dz);
+        }
+        // Warm chalet windows and a snow-covered gable behind the trees.
+        const cx=x(12), cz=z+4, h=rng.range(3.3,5.2);
+        box(i%2 ? "#ae4049" : "#455091",cx,h/2,cz,6,h,6);
+        for (const dir of [-1,1]) {
+          put(new T.BoxGeometry(4.4,0.38,7).rotateZ(-dir*0.52),white,cx+dir*1.84,h+0.92,cz);
+          box(navy,x(8.95),2,cz+dir*1.55,0.16,1.9,1.55);
+          for (const a of [-1,1]) for (const b of [-1,1])
+            box("#ffda72",x(8.84),2+a*0.4,cz+dir*1.55+b*0.33,0.1,0.68,0.56);
+        }
+        box("#85384a",cx+1.8,h+1,cz,0.77,3,0.8);
+        box(white,cx+1.8,h+2.5,cz,0.98,0.2,1);
+      }
+    }
     if (location === "sky") {
       // Soft banks well below the flight path, plus a few clouds at eye level.
       for (let i=0;i<7;i++) {

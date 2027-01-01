@@ -5,7 +5,7 @@ export const SKINS = {
   Original: "#62c58f", Lagoon: "#3ac9ec", Lilac: "#bd8cff", Mango: "#ffb531", Coral: "#ff7281", Lime: "#acd955"
 };
 export const HATS = {
-  mohawk:"Mohawk", "bowler-hat":"Bowler", tophat:"Top hat", "magic-1":"Wizard", "horn-1":"Horns", crown:"Crown"
+  mohawk:"Mohawk", "bowler-hat":"Bowler", tophat:"Top hat", "magic-1":"Wizard", "horn-1":"Horns", crown:"Crown", santa:"Santa"
 };
 export type Loadout = typeof roster[number] & { skin?: keyof typeof SKINS };
 export type Outfit = Pick<Loadout,"skin" | "hat" | "shades" | "moustache">;

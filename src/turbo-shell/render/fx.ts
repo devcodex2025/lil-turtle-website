@@ -265,7 +265,7 @@ export class Effects {
           }
           break;
         }
-        if (e.detail === "log" && LEVELS[levelAt(e.d)].location === "alpine") {
+        if (e.detail === "log" && LEVELS[levelAt(e.d)].ride === "snowboard") {
           burst(34,()=>this.spawn("puff",COLORS.snow,e.x+r()-0.5,0.5,z,(r()-0.5)*10,r()*7,-r()*6,0.32,0.64,{gravity:14,grow:0.72}));
           break;
         }

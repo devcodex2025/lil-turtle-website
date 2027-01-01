@@ -11,7 +11,10 @@ export const LEVELS = [
   { name: "Crown Ruins", location: "temple", ride: "run", ...course(5), pace: 2.1, pressure: 0.23, sky: "#8874ec", sun: "#c7cafa" },
   { name: "Sky Islands", location: "sky", ride: "plane", ...course(6), pace: 2.6, pressure: 0.27, sky: "#62ccff", sun: "#ffefd9" },
   { name: "Classic Lagoon", location: "lagoon", ride: "skate", ...course(7), pace: 3.1, pressure: 0.30, sky: "#78d7ef", sun: "#fff1d2" },
+  { name: "Noel Village", location: "noel", ride: "snowboard", ...course(8), pace: 3.4, pressure: 0.32, sky: "#8695ed", sun: "#ffe5b5" },
 ] as const;
+
+export const NOEL = LEVELS[7];
 
 export const FLIGHT = LEVELS[5];
 export const LAGOON = LEVELS[6];

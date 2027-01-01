@@ -133,7 +133,28 @@ class DynamicProps {
   }
 }
 
+// Wrap a single field of flakes around the camera as the course scrolls.
+function snowfall() {
+  const geometry = new THREE.BufferGeometry();
+  const positions = new THREE.BufferAttribute(new Float32Array(420 * 3), 3);
+  geometry.setAttribute("position", positions);
+  const material = new THREE.PointsMaterial({size:0.075, transparent:true, opacity:0.84, depthWrite:false});
+  const flakes = new THREE.Points(geometry,material);
+  flakes.frustumCulled = false;
+  function update(time:number,distance:number) {
+    for (let i=0;i<positions.count;i++) {
+      const x = (i*7.8123)%22-11 + Math.sin(time+i)*0.58;
+      const y = 10 - (i*6.172 + time*(1.2+i%5*0.2))%10;
+      const z = (i*17.217 + distance)%34-32;
+      positions.setXYZ(i,x,y,z);
+    }
+    positions.needsUpdate = true;
+  }
+  return {flakes,update};
+}
+
 export class WorldView {
+  private readonly snow = snowfall();
   readonly root = new THREE.Group();
   private readonly scenery = new Map<Location, THREE.BufferGeometry[]>();
   private readonly templates = new Map<string, Template>();
@@ -166,7 +187,7 @@ export class WorldView {
     this.orbs = dyn("energy", 10, false);
     this.enemies = new EnemyPool(this.root, materials.solid, quality.shadows);
     this.finish = new FinishGate(materials);
-    this.root.add(this.finish.root,...this.ramps);
+    this.root.add(this.finish.root,this.snow.flakes,...this.ramps);
     this.bridges = dyn("bridge", 8);
     for (const kind of Object.keys(VARIANTS) as SegmentKind[]) {
       for (let v = 0; v < VARIANTS[kind]; v++) this.templates.set(`${kind}:${v}`, buildTemplate(kind, v));
@@ -192,6 +213,8 @@ export class WorldView {
     this.enemies.update(sim,distance,stage,time,reducedMotion);
     this.finish.update(stage,distance,time);
     const location = LEVELS[stage].location;
+    this.snow.flakes.visible = location === "noel" && !reducedMotion;
+    if (this.snow.flakes.visible) this.snow.update(time,distance);
     if (location !== "jungle" && location !== "lagoon" && !this.scenery.has(location)) {
       this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
     }
@@ -221,7 +244,7 @@ export class WorldView {
       // Once passed, an obstacle would sit between the camera and the turtle: sink it out of the way.
       const behind = Math.max(0, distance - o.d - 0.8);
       matrix.compose(position.set(o.lane * LANE, -0.05 - behind * 0.95, distance - o.d), rotation, scale.setScalar(1));
-      const pool = location === "alpine" && o.type === "log" ? this.drift : this.obstacles[o.type];
+      const pool = LEVELS[stage].ride === "snowboard" && o.type === "log" ? this.drift : this.obstacles[o.type];
       pool.add(matrix);
     }
     for (const s of sim.track.segments) {
@@ -298,6 +321,8 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.snow.flakes.geometry.dispose();
+    this.snow.flakes.material.dispose();
     this.enemies.dispose();
     this.finish.dispose();
     this.coins.dispose();

@@ -1,4 +1,4 @@
-import { FINISH, type FLIGHT, type LAGOON, levelAt } from "./core/levels";
+import { FINISH, type FLIGHT, type LAGOON, type NOEL, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
 import { summarize, toReplay } from "./core/replay";
@@ -26,7 +26,7 @@ export class Engine {
   travelled = 0;
   /** Seconds of un-paused time. */
   time = 0;
-  practice: typeof FLIGHT | typeof LAGOON | null = null;
+  practice: typeof FLIGHT | typeof LAGOON | typeof NOEL | null = null;
   autopilot: Autopilot | null = null;
 
   private accumulator = 0;
@@ -83,7 +83,7 @@ export class Engine {
     this.practice = null;
     this.sim = new Simulation(this.fixedSeed ?? 20251204);
     this.accumulator = this.crash = this.distance = this.x = this.y = this.travelled = 0;
-    useGame.setState({ phase: "menu", panel: null });
+    useGame.setState({ phase: "menu", panel: null, editingOutfit:false });
   }
 
   input(action: Action): void {

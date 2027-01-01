@@ -4,7 +4,7 @@ import { LEVELS } from "../core/levels";
 import { FinishGate } from "./finish";
 import { swell } from "./waves";
 
-it("places a clear three-lane finish on all seven courses and retires it after crossing", () => {
+it("places a clear three-lane finish on all eight courses and retires it after crossing", () => {
   const solid = new T.MeshStandardMaterial(), glow = new T.MeshBasicMaterial();
   const gate = new FinishGate({solid,glow});
   const [frame,,line] = gate.root.children as T.Mesh[];

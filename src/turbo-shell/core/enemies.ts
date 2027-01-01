@@ -4,7 +4,7 @@ import type { LEVELS } from "./levels";
 
 export const ENEMIES = {
   jungle: "Crab", city: "Bot", alpine: "Yeti", ocean: "Puffer",
-  temple: "Idol", sky: "Bat", lagoon: "Pirate",
+  temple: "Idol", sky: "Bat", lagoon: "Pirate", noel: "Snowman",
 } as const satisfies Record<typeof LEVELS[number]["location"], string>;
 
 // The same fixed-step clock drives the collision centre and the rendered patrol.

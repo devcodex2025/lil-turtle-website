@@ -4,7 +4,9 @@ Open /play with WebGL 2 enabled. Run `npm test -- src/turbo-shell` for the simul
 
 The picker features six Mini and Crown riders plus Bowler and Wizard. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
 
-Each course is 2,000 metres long. The race pauses at each of the seven finishes before continuing into Endless at 14,000 metres. Personal records from previous courses keep their original stage numbers.
+Each course is 2,000 metres long. The race pauses at each of the eight finishes before continuing into Endless at 16,000 metres. Personal records from previous courses keep their original stage numbers.
+
+Open /play?preview=8 and choose Practice Noel Village to snowboard through the Christmas village in a festive outfit. Your usual wardrobe returns when you leave the course.
 
 Moving enemies patrol one lane and charge as you approach. Jump over them, change lanes, or use Turbo to break through for the normal smash bonus. In Sky Islands you can also dive under the bats. Enemies stay away from the opening lessons, landings after gaps and the last 100 metres before each finish.
 

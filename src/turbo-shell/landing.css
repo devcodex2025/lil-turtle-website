@@ -173,20 +173,22 @@
   .tsg-wardrobe legend { margin-bottom:.35rem; }
 }
 
-@media (min-width:1241px) {
+@media (min-width:1501px) {
+  .tsg-course ol { justify-content:space-between; }
+  .tsg-course li, .tsg-course li:last-child { flex:0 1 auto; }
+  .tsg-course li:not(:last-child)::after { display:none; }
   .tsg-course li { gap:.45rem; font-size:.94rem; }
   .tsg-course li:not(:last-child)::after { margin-right:.45rem; }
   .tsg-course li button { gap:.5rem; white-space:nowrap; }
 }
-@media (max-width:1240px) and (min-width:801px) {
+@media (max-width:1500px) and (min-width:801px) {
   .tsg-course li button { flex-direction:column; text-align:center; }
   .tsg-course li, .tsg-course li:last-child { flex:1; justify-content:center; }
   .tsg-course li:not(:last-child)::after { display:none; }
 }
 @media (max-width:560px) {
-  .tsg-course ol { display:grid; grid-template-columns:repeat(3,1fr); row-gap:1.1rem; }
+  .tsg-course ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:1.1rem; }
   .tsg-course li span { max-width:none; }
-  .tsg-course li:last-child { grid-column:2; }
 }
 
 @media (min-width:801px) and (max-height:760px) {

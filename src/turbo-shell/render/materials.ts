@@ -119,7 +119,7 @@ function createTerrain(): THREE.MeshStandardMaterial {
     patch: (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nuniform int uStage; varying float vWave; attribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && uStage != 6 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;\n" + WAVE_VERTEX);
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && uStage != 6 && abs(position.x)>4.2) { transformed.y = (uStage == 2 || uStage == 7) ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;\n" + WAVE_VERTEX);
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime; uniform int uStage; varying float vWave;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <color_fragment>", /* glsl */ `
@@ -182,7 +182,7 @@ function createTerrain(): THREE.MeshStandardMaterial {
             float dash = (1.-smoothstep(0.035,0.064,abs(ax-1.2)))*step(2.,mod(g.y,4.));
             street = mix(street,vec3(1.,0.77,0.28),dash);
             ground = mix(ground,mix(street,stone,step(4.,ax)),surface);
-          } else if (uStage == 2) {
+          } else if ((uStage == 2 || uStage == 7)) {
             vec3 snow = mix(vec3(0.38,0.61,0.88),vec3(0.96,0.99,1.),0.56*mid.g+0.44*fine.g);
             float tracks = smoothstep(0.16,0.28,abs(mod(g.x+1.2,2.4)-1.2));
             ground = mix(ground,snow*(0.84+0.16*tracks),surface);

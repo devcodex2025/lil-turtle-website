@@ -50,6 +50,21 @@ export function createAccessories() {
   piece(wizard, cone, "#9457c0", 0,1.675,0.24);
   band(wizard, gold, 1.49,0.334,0.071);
   piece(wizard, new T.OctahedronGeometry(0.11), "#ffcb51", 0,1.495,0.589);
+  const santa = group("santa");
+  santa.name = "holiday-outfit";
+  const red = "#e31038", fur = "#fff8eb";
+  piece(santa, cone.clone().scale(1.12,1.13,1.12),red,0,1.70,0.24);
+  oval(santa,fur,-0.43,1.74,0.24,0.125,0.125,0.125);
+  piece(santa,new T.TorusGeometry(0.373,0.077,10,32).rotateX(Math.PI/2),fur,0,1.43,0.24);
+  const collar = new T.TorusGeometry(0.327,0.072,10,32).rotateX(Math.PI/2);
+  piece(santa,collar,"#008452",0,0.867,0.21);
+  piece(santa,collar.clone(),red,0,0.804,0.21);
+  for (const side of [-1,1]) {
+    const tail = new T.BoxGeometry(0.135,0.36,0.065);
+    piece(santa,tail,red,side*0.085,0.66,0.551).rotation.z = side*0.17;
+    piece(santa,new T.BoxGeometry(0.14,0.055,0.07),fur,side*0.11,0.52,0.551);
+  }
+  oval(santa,gold,0,0.83,0.59,0.065,0.07,0.065);
   const crown = group("crown");
   band(crown, gold, 1.44,0.35,0.13);
   band(crown, "#ffe780", 1.388,0.36,0.037);

@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { Autopilot } from "./core/autopilot";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT, LAGOON, stageNumber } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, NOEL, LAGOON, stageNumber } from "./core/levels";
 import { sanitize } from "./state/storage";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
@@ -38,7 +38,7 @@ it("stops at each 2 km finish without Turbo, including after transition easing",
   }
 });
 
-it("stops once at all seven checkpoints and resumes with the same replay",()=>{
+it("stops once at all eight checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
@@ -91,6 +91,19 @@ it("keeps flight practice separate from personal records and the next race",()=>
   expect(engine.practice).toBeNull();
 });
 
+
+it("lets players ride Noel Village directly without scoring a full race",()=>{
+  const engine = new Engine({seed:42,autopilot:true});
+  const {records,runs} = useGame.getState();
+  engine.start(NOEL);
+  expect(engine.distance).toBe(NOEL.start);
+  for (let i=0;i<maxFrames && useGame.getState().phase==="running";i++) engine.frame(frameSeconds);
+  expect(Math.floor(engine.distance)).toBe(NOEL.end);
+  expect(useGame.getState().phase).toBe("cleared");
+  expect(useGame.getState().records).toEqual(records);
+  expect(useGame.getState().runs).toBe(runs);
+  engine.toMenu();
+});
 
 it("starts lagoon practice at the original launch pad and stops at the seventh finish",()=>{
   const engine = new Engine({seed:42,autopilot:true});

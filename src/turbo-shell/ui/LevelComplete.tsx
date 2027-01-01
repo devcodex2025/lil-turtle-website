@@ -17,7 +17,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
   const cleared = endless ? LEVELS.length : levelAt(d);
   const completed = LEVELS[cleared-1], next = LEVELS[cleared];
   return (
-    <Dialog title={endless ? "All seven cleared!" : "Level " + cleared + " complete!"}>
+    <Dialog title={endless ? `All ${LEVELS.length} cleared!` : "Level " + cleared + " complete!"}>
       <div className="tsg-clear" data-testid="level-complete">
         <FinishBanner />
         <p className="tsg-display text-2xl">{completed.name}</p>

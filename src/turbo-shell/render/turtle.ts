@@ -11,7 +11,7 @@ import { SkinTint } from "./skin";
 import { isClassic, type Loadout } from "./characters";
 import { createAccessories } from "./accessories";
 
-export type Mood = "menu" | "run" | "dead";
+export type Mood = "wardrobe" | "menu" | "run" | "dead";
 
 const STANCES = {
   plane: {height:0.24, turn:0},
@@ -120,6 +120,8 @@ export class TurtleRig {
   private readonly classic?: ClassicRider;
   private readonly rider = new T.Group();
   private readonly outfit = createAccessories();
+  private look?: Loadout;
+  private festive = false;
   private readonly hips = new T.Bone();
   private readonly knees = [new T.Bone(), new T.Bone()];
   private readonly head = new T.Bone();
@@ -189,6 +191,8 @@ export class TurtleRig {
   }
 
   wear(look: Loadout) {
+    this.look = look;
+    if (this.festive) look = {...look, hat:"santa"};
     if (this.classic) {
       this.classic.root.visible = isClassic(look.id);
       this.mesh.visible = !this.classic.root.visible;
@@ -208,7 +212,12 @@ export class TurtleRig {
   reset() { this.retract = this.hit = this.duck = this.landing = 0; }
 
   update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d), reducedMotion = false) {
-    const menu = mood === "menu", dead = mood === "dead";
+    const menu = mood === "menu" || mood === "wardrobe", dead = mood === "dead";
+    const festive = mood !== "wardrobe" && LEVELS[stage].location === "noel";
+    if (festive !== this.festive) {
+      this.festive = festive;
+      if (this.look) this.wear(this.look);
+    }
     const ride = LEVELS[stage].ride;
     const running = ride === "run";
     const flying = ride === "plane";

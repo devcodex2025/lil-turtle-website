@@ -15,10 +15,10 @@ const box = (x:number,y:number,z:number) => new RoundedBoxGeometry(x,y,z,1,0.045
 const spike = (r:number,h:number) => new T.ConeGeometry(r,h,8);
 const colors: Record<Location,string> = {
   jungle:"#f83b27", city:"#ff9316", alpine:"#b4edff", ocean:"#ffba11",
-  temple:"#00b69a", sky:"#743be2", lagoon:"#db2459",
+  temple:"#00b69a", sky:"#743be2", lagoon:"#db2459", noel:"#effaff",
 };
 
-// All seven rivals face the oncoming rider. Group each moving limb separately
+// All rivals face the oncoming rider. Group each moving limb separately
 // so claws, flippers, wings and fists rotate about their own attachment points.
 function creature(location:Location, material:T.Material, shadows:boolean) {
   const root = new T.Group();
@@ -47,7 +47,7 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
     }
   } else {
     body.add(oval(0.54,crab ? 0.34 : 0.49,0.45),paint,0,0.55,0);
-    body.add(oval(0.37,0.19,0.16),fish ? cream : crab ? "#ff9048" : "#9673dd",0,0.37,0.26);
+    body.add(oval(0.37,0.19,0.16),fish || location === "noel" ? cream : crab ? "#ff9048" : "#9673dd",0,0.37,0.26);
   }
   // Snarl, triangular teeth and sloping brows read even at a distance.
   body.add(oval(0.265,0.11,0.045),ink,0,0.37,0.432);
@@ -109,6 +109,13 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
     body.add(oval(0.54,0.189,0.425),ink,0,0.91,0);
     body.add(oval(0.52,0.07,0.43),"#fa3141",0,0.994,0);
     body.add(oval(0.13,0.13,0.055),gold,0,1.007,0.412);
+  }
+  if (location === "noel") {
+    body.add(new T.CylinderGeometry(0.48,0.48,0.08,16),ink,0,0.98,0);
+    body.add(new T.CylinderGeometry(0.32,0.31,0.32,16),ink,0,1.16,0);
+    body.add(new T.CylinderGeometry(0.33,0.33,0.09,16),"#ef1940",0,1.07,0);
+    body.add(spike(0.09,0.36).rotateX(Math.PI/2),"#ff7015",0,0.54,0.6);
+    body.add(oval(0.5,0.08,0.44),"#ef1940",0,0.23,0);
   }
   mesh(body);
   const stars = new T.Group();

@@ -20,6 +20,7 @@ export interface FinishedRun extends RunSummary {
 /** UI state only. Anything that changes every frame lives in the engine and is read there. */
 interface GameState extends SaveData {
   preview: number;
+  editingOutfit: boolean;
   phase: Phase;
   panel: Panel;
   ready: boolean;
@@ -44,6 +45,7 @@ export const useGame = create<GameState>((set, get) => {
   return {
     ...load(),
     preview: 0,
+    editingOutfit: false,
     phase: "menu",
     panel: null,
     ready: false,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
-import { characterById } from "./characters";
+import { characterById, CHARACTERS } from "./characters";
 import { expect, it } from "vitest";
 import * as T from "three";
 import { FINISH, LEVELS, FLIGHT, LAGOON } from "../core/levels";
@@ -55,19 +55,19 @@ it("equips the rocket skate in Coral City and Classic Lagoon", () => {
   for (const d of boundaries) {
     sim.d = d;
     frame();
-    expect(deck.visible).toBe((d>=city.start && d<city.end) || d>=LAGOON.start);
+    expect(deck.visible).toBe((d>=city.start && d<city.end) || (d>=LAGOON.start && d<LAGOON.end));
   }
   rig.dispose();
 });
 
-it("fits a snowboard and two bindings only in the third leg", () => {
+it("fits a snowboard and two bindings on both snowy courses", () => {
   const {rig,sim,frame} = setup();
   const snow = rig.root.getObjectByName("snowboard")!;
   expect(snow.children).toHaveLength(3);
   for (const d of boundaries) {
     sim.d = d;
     frame();
-    expect(snow.visible).toBe(d>=slope.start && d<slope.end);
+    expect(snow.visible).toBe((d>=slope.start && d<slope.end) || d>=LAGOON.end);
     if (snow.visible) expect(rig.root.getObjectByName("skate")!.visible).toBe(false);
   }
   rig.dispose();
@@ -133,6 +133,17 @@ it("plays both legacy models on a board and switches back to a Mini",async()=>{
   const bytes = Uint8Array.from(readFileSync("public/turbo-shell/turtle.glb"));
   const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer,"");
   const {rig,mesh,sim,frame}=setup(model.scene);
+  for (const rider of CHARACTERS) {
+    rig.wear(rider.loadout);
+    sim.d = LAGOON.end;
+    frame();
+    const outfits: T.Object3D[] = [];
+    rig.root.traverseVisible(node => { if (node.name === "holiday-outfit") outfits.push(node); });
+    expect(outfits).toHaveLength(1);
+    sim.d = city.start;
+    frame();
+    expect(outfits[0].visible).toBe(false);
+  }
   sim.d = city.start + 40;
   for (const id of ["bowler","wizard","mini-9"]) {
     rig.wear(characterById(id).loadout);
