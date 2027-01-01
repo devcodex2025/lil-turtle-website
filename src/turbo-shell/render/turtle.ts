@@ -1,3 +1,4 @@
+import { ClassicRider } from "./classic";
 import { snowboard, surfboard } from "./boards";
 import { LEVELS, levelAt } from "../core/levels";
 import { RocketSkate } from "./skate";
@@ -94,6 +95,7 @@ export class TurtleRig {
   private readonly snow = snowboard();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
+  private readonly classic?: ClassicRider;
   private readonly rider = new T.Group();
   private readonly outfit = createAccessories();
   private readonly hips = new T.Bone();
@@ -108,7 +110,7 @@ export class TurtleRig {
   private duck = 0;
   private hit = 0;
 
-  constructor(model: T.Object3D, options: { shadows: boolean }) {
+  constructor(model: T.Object3D, options: { shadows: boolean; classic?: T.Object3D }) {
     const source = model.getObjectByName("model");
     if (!(source instanceof T.Mesh)) throw new Error("Missing Lil Turtle mesh");
     const material = new T.MeshStandardMaterial({ map: source.material.map, roughness: 0.62 });
@@ -142,6 +144,10 @@ export class TurtleRig {
     this.outfit.root.position.set(0,-0.88,-0.23);
     this.head.add(this.outfit.root);
     this.rider.add(mesh);
+    if (options.classic) {
+      this.classic = new ClassicRider(options.classic);
+      this.rider.add(this.classic.root);
+    }
     this.root.add(this.pivot);
     this.skate.root.name = "skate";
     this.pivot.add(this.rider,this.turbo.shell,this.skate.root,this.snow,this.surf.board);
@@ -152,6 +158,11 @@ export class TurtleRig {
   }
 
   wear(look: Loadout) {
+    if (this.classic) {
+      this.classic.root.visible = look.id === "wizard" || look.id === "bowler";
+      this.mesh.visible = !this.classic.root.visible;
+      this.classic.wear(look);
+    }
     this.mesh.morphTargetInfluences![0] = look.hat === "mohawk" ? 0 : 1;
     this.accent.set(look.color);
     this.skate.wear(look.color);
@@ -218,6 +229,10 @@ export class TurtleRig {
     // planted, while knees travel forward and the neck counter-rotates.
     const bend = tuck + this.landing*0.38*(1-tuck);
     const lean = menu ? 0 : 0.055 + sim.turboBlend*0.13 - arc*0.52;
+    if (this.classic?.root.visible) {
+      this.classic.pose(time,stride,bend,lean,menu ? Math.sin(time)*0.16 : stance.turn*0.91,air,menu);
+      return;
+    }
     this.hips.position.set(0,0.44 - bend*0.105 + sway*0.009,0.06 - bend*0.34);
     this.hips.rotation.set(lean + bend*1.06,0,drift*0.18 + sway*0.027);
     this.head.position.set(0,0.44 - tuck*0.11,0.17 + tuck*0.095);

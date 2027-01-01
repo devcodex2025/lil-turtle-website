@@ -13,7 +13,7 @@ export type PropLibrary = Record<string, PropPart[]>;
 
 const BASE = process.env.NEXT_PUBLIC_TURBO_SHELL_ASSETS ?? "/turbo-shell";
 const EXTENSION = process.env.NEXT_PUBLIC_TURBO_SHELL_MODELS === "json" ? "json" : "glb";
-export const ASSET_URLS = { turtle: "/turbo-shell/riders/lil-turtle.glb", jungle: `${BASE}/jungle.${EXTENSION}` };
+export const ASSET_URLS = { classic: `${BASE}/turtle.${EXTENSION}`, turtle: "/turbo-shell/riders/lil-turtle.glb", jungle: `${BASE}/jungle.${EXTENSION}` };
 
 /**
  * Decodes buffers written inline as data: URIs without a network call. three.js

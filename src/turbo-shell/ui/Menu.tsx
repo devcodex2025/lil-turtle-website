@@ -33,7 +33,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       <div className="tsg-intro">
         <Logo />
-        <p>Pick one of 40 riders. Run, skate, snowboard and surf through five worlds.</p>
+        <p>Pick one of {CHARACTERS.length} riders. Run, skate, snowboard and surf through five worlds.</p>
       </div>
       <div className="tsg-preview">
         <div className="tsg-picker">

@@ -1,9 +1,9 @@
 import roster from "./roster.json";
 
-export type CharacterId = `${"mini" | "crown"}-${number}`;
+export type CharacterId = "bowler" | "wizard" | `${"mini" | "crown"}-${number}`;
 export type Loadout = typeof roster[number];
 
-export const CHARACTERS = roster.map(loadout => {
+const archive = roster.map(loadout => {
   const [collection, number] = loadout.id.split("-");
   return {
     id: loadout.id as CharacterId,
@@ -13,9 +13,12 @@ export const CHARACTERS = roster.map(loadout => {
   };
 });
 
+const classics = (["bowler","wizard"] as const).map((id,i) => {
+  const template = archive.find(c=>c.id === (i ? "mini-9" : "mini-21"))!;
+  return {...template, id, name:i ? "Wizard" : "Bowler", loadout:{...template.loadout,id}};
+});
+export const CHARACTERS = [...archive,...classics];
 export function characterById(id: unknown) {
-  // Preserve choices and records from the two original menu slots.
-  const key = id === "bowler" ? "mini-21" : id === "wizard" ? "mini-9" : id;
-  return CHARACTERS.find(c => c.id === key) ?? CHARACTERS[0];
+  return CHARACTERS.find(c => c.id === id) ?? CHARACTERS[0];
 }
 export const isCharacterId = (id: unknown): id is CharacterId => characterById(id).id === id;

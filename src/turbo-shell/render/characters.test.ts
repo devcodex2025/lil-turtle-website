@@ -7,7 +7,7 @@ import { createAccessories } from "./accessories";
 describe("Lil Turtle roster", () => {
   it("keeps all 40 portraits, distinct outfits and save keys available", () => {
     const pieces = createAccessories();
-    expect(new Set(CHARACTERS.map(c => JSON.stringify({ ...c.loadout, id: undefined }))).size).toBe(40);
+    expect(new Set(CHARACTERS.filter(c=>c.id.includes("-")).map(c => JSON.stringify({ ...c.loadout, id: undefined }))).size).toBe(40);
     for (const [prefix, count] of [["mini",24],["crown",16]] as const) {
       for (let i = 1; i <= count; i++) {
         const id = prefix + "-" + i;
@@ -22,8 +22,11 @@ describe("Lil Turtle roster", () => {
       }
     }
   });
-  it("migrates the old slots", () => {
-    expect(sanitize({character:"bowler"}).character).toBe("mini-21");
-    expect(sanitize({character:"wizard"}).character).toBe("mini-9");
+  it("preserves both original slots in saved runs", () => {
+    for (const id of ["bowler","wizard"]) {
+      const data = sanitize({character:id,records:[{character:id,score:10,distance:5,coins:1}]});
+      expect(data.character).toBe(id);
+      expect(data.records[0].character).toBe(id);
+    }
   });
 });

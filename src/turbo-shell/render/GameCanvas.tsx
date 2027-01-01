@@ -54,10 +54,10 @@ class Stage {
   private readonly tones = LEVELS.map(l => ({ sky: new THREE.Color(l.sky), sun: new THREE.Color(l.sun) }));
   private readonly sun = new THREE.DirectionalLight("#fff1d2", 3.1);
 
-  constructor(turtle: THREE.Object3D, jungle: THREE.Object3D, readonly quality: Quality) {
+  constructor(turtle: THREE.Object3D, classic: THREE.Object3D, jungle: THREE.Object3D, readonly quality: Quality) {
     this.library = buildLibrary(jungle);
     this.world = new WorldView(this.library, this.materials, quality);
-    this.turtle = new TurtleRig(turtle, { shadows: quality.shadows });
+    this.turtle = new TurtleRig(turtle, { shadows: quality.shadows, classic });
     const chips = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8 });
     this.fx = new Effects(quality.particles, chips);
 
@@ -151,12 +151,13 @@ class Stage {
 
 function Scene({ engine, quality, onProbe }: { engine: Engine; quality: Quality; onProbe: (probe: RenderProbe | null) => void }) {
   const turtle = useModel(ASSET_URLS.turtle);
+  const classic = useModel(ASSET_URLS.classic);
   const jungle = useModel(ASSET_URLS.jungle);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
   const setDpr = useThree((s) => s.setDpr);
-  const stage = useMemo(() => new Stage(turtle.scene, jungle.scene, quality), [turtle, jungle, quality]);
+  const stage = useMemo(() => new Stage(turtle.scene, classic.scene, jungle.scene, quality), [turtle, classic, jungle, quality]);
   const perf = useMemo(() => new PerfMonitor(), []);
   const character = useGame((s) => s.character);
   const resolution = useGame((s) => s.settings.resolution);
