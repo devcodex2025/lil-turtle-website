@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from "vitest";
 import { Engine } from "./engine";
-import { LEVELS, FINISH } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT_START } from "./core/levels";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
 import { summarize, toReplay, verifyReplay } from "./core/replay";
 
 afterEach(()=>useGame.setState({phase:"menu",panel:null}));
 
-it("stops once at all five checkpoints and resumes with the same replay",()=>{
+it("stops once at all six checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
@@ -36,4 +36,26 @@ it("leaves approaches and exits clear even around bridges and ramps",()=>{
       expect(generator.route.some(step=>step.from<end+20 && step.to>end-7)).toBe(false);
     }
   }
+});
+
+
+it("keeps flight practice separate from personal records and the next race",()=>{
+  const engine = new Engine({seed:42,autopilot:true});
+  const {records, runs} = useGame.getState();
+  engine.start(true);
+  expect(engine.distance).toBe(FLIGHT_START);
+  for (let i=0;i<1000 && useGame.getState().phase==="running";i++) engine.frame(0.1);
+  expect(engine.distance).toBeGreaterThanOrEqual(FINISH);
+  expect(useGame.getState().phase).toBe("cleared");
+  engine.autopilot = null;
+  engine.start(true);
+  for (let i=0;i<100;i++) engine.frame(0.1);
+  expect(useGame.getState().phase).toBe("over");
+  expect(useGame.getState().lastRun).toBeNull();
+  expect(useGame.getState().records).toEqual(records);
+  expect(useGame.getState().runs).toBe(runs);
+  engine.toMenu();
+  engine.start();
+  expect(engine.distance).toBe(0);
+  expect(engine.practiceFlight).toBe(false);
 });

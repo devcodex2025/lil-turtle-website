@@ -161,6 +161,12 @@ export class Effects {
     const side = r() > 0.5 ? 1 : -1;
     const speed = hard ? 1.8 : 1;
     switch (ride) {
+      case "plane":
+        for (const wing of [-1,1]) {
+          this.spawn("puff",COLORS.dust,x+1.26*wing,y+0.3,z+0.08,wing*0.12,0.02,0,
+            0.16,0.34,{grow:0.42,alpha:hard ? 0.65 : 0.4});
+        }
+        break;
       case "skate":
         this.spawn("spark", r() < 0.55 ? COLORS.ember : COLORS.spark, x+side*0.44,y+0.055,z+0.6,
           side*r()*2, (0.9+r()*1.9)*speed, 2, 0.23*speed, 0.29, {gravity:16});
@@ -263,10 +269,10 @@ export class Effects {
         if (sim.turbo > 0) {
           this.spawn("glow", COLORS.turbo, x + (r() - 0.5) * 0.9, y + 0.25 + r() * 0.7, 0.5, (r() - 0.5) * 2, r() * 1.5, 1, 0.6, 0.5, { alpha: power * 0.7 });
           this.spawn("spark", COLORS.spark, x + (r() - 0.5), y + 0.12, 0.3, (r() - 0.5) * 8, 2 + r() * 4, 3, 0.45, 0.35, { gravity: 14 });
-        } else if (sim.grounded) {
+        } else if (sim.grounded || sim.flying) {
           const stage = levelAt(sim.d);
           const carving = sim.sliding || Math.abs(sim.lane*CONFIG.track.laneWidth - x) > 0.18;
-          const count = carving ? 4 : LEVELS[stage].ride === "surf" ? 2 : 1;
+          const count = sim.flying ? 1 : carving ? 4 : LEVELS[stage].ride === "surf" ? 2 : 1;
           const wave = LEVELS[stage].ride === "surf" ? swell(x,sim.d,shared.uTime.value) : 0;
           const crest = wave > 0.17;
           for (let i=0; i<count+(crest ? 3 : 0); i++) this.trail(stage,x,y+wave,0,carving || crest);

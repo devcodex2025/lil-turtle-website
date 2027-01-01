@@ -1,3 +1,5 @@
+import { LEVELS } from "../core/levels";
+import { useGame } from "../state/store";
 import * as THREE from "three";
 import type { Engine } from "../engine";
 import type { GameEvent } from "../core/types";
@@ -25,19 +27,20 @@ export class CameraRig {
     let fov: number, stiffness: number;
 
     if (phase === "menu") {
+      const flying = LEVELS[useGame.getState().preview].ride === "plane";
       const sway = reducedMotion ? 0 : Math.sin(engine.time * 0.35) * 0.15;
-      this.wantPosition.set(-0.38 + sway, 1.47, 4.45);
-      this.wantTarget.set(-0.025, 0.78, 0);
+      this.wantPosition.set(-0.38 + sway, flying ? 2.16 : 1.47, flying ? 5.05 : 4.45);
+      this.wantTarget.set(-0.025, flying ? 0.68 : 0.78, 0);
       fov = Math.max(41, 34 / camera.aspect);
       stiffness = 6;
     } else {
       const boost = sim.turboBlend, pace = (sim.speed - 11) / 25;
       const dead = sim.dead;
       // Portrait screens are narrow: sit higher and further back so all lanes stay in view.
-      const back = (portrait ? 7.5 : 6.4) - boost * 0.7 - (dead ? 0.5 : 0);
+      const back = (portrait ? 7.5 : 6.4) + (sim.flying ? 0.85 : 0) - boost * 0.7 - (dead ? 0.5 : 0);
       const up = (portrait ? 4.7 : 3.55) - boost * 0.35 - (dead ? 1.7 : 0);
-      this.wantPosition.set(engine.x * 0.72, up + engine.y * 0.22, back);
-      this.wantTarget.set(engine.x * 0.6, dead ? 0.95 : 1.05 + engine.y * 0.2, dead ? 0.6 : portrait ? -6.5 : -7);
+      this.wantPosition.set(engine.x * 0.72, up + engine.y * (sim.flying ? 0.56 : 0.22), back);
+      this.wantTarget.set(engine.x * 0.6, dead ? 0.95 : 1.05 + engine.y * (sim.flying ? 0.38 : 0.2), dead ? 0.6 : portrait ? -6.5 : -7);
       fov = (portrait ? 64 : 56) + (reducedMotion ? 0 : pace * 7 + boost * 11);
       stiffness = dead ? 3 : 9;
     }

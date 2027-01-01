@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FINISH, LEVELS, levelAt } from "../core/levels";
+import { FINISH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
 import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
 import type { Engine } from "../engine";
@@ -49,9 +49,9 @@ export function Hud({ engine }: { engine: Engine }) {
       raf = requestAnimationFrame(loop);
       const { sim } = engine;
       write(score.current, Math.floor(sim.score).toLocaleString("en-US"));
-      write(distance.current, `${Math.floor(sim.d).toLocaleString("en-US")} m`);
+      write(distance.current, `${Math.floor(sim.d - (engine.practiceFlight ? FLIGHT_START : 0)).toLocaleString("en-US")} m`);
       const index = levelAt(sim.d), stage = LEVELS[index];
-      write(level.current,sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
+      write(level.current,engine.practiceFlight ? "Flight practice" : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
       if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
       write(coins.current, String(sim.coins));
       if (shownCoin !== sim.lastCoin) {
@@ -70,7 +70,10 @@ export function Hud({ engine }: { engine: Engine }) {
           button.setAttribute("aria-label", state === "ready" ? "Activate Turbo" : `Turbo ${state}`);
         }
       }
-      if (root.current) root.current.dataset.turbo = String(active);
+      if (root.current) {
+        root.current.dataset.turbo = String(active);
+        root.current.dataset.flying = String(sim.flying);
+      }
     };
     loop();
     return () => cancelAnimationFrame(raf);
@@ -94,14 +97,19 @@ export function Hud({ engine }: { engine: Engine }) {
     };
   }, [engine]);
 
-  // The first three rows teach one move each; name it just before it is needed.
+  // Show the opening controls for ground and air just before the manoeuvre.
   useEffect(() => {
-    if (!novice) return;
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const timer = setInterval(() => {
       const { sim } = engine;
       const step = sim.track.route.find((r) => r.to > sim.d);
-      if (!step || sim.d > 130 || step.d - sim.d > 34) return setHint(null);
+      if (sim.flying && sim.d < FLIGHT_START + 135 && step) {
+        if (step.d > FLIGHT_START + 63 && step.lane !== sim.lane) return setHint(step.lane < sim.lane ? "← Steer left" : "→ Steer right");
+        if (step.d - sim.d > sim.speed * 0.64) return setHint(null);
+        if (step.action === "jump") return setHint(sim.y > 0.3 ? null : touch ? "Swipe up to climb" : "↑ Climb");
+        if (step.action === "slide") return setHint(sim.y < -0.3 ? null : touch ? "Swipe down to dive" : "↓ Dive");
+      }
+      if (!novice || !step || sim.d > 130 || step.d - sim.d > 34) return setHint(null);
       if (step.action === "jump") setHint(touch ? "Swipe up to jump" : "↑ or Space to jump");
       else if (step.action === "slide") setHint(touch ? "Swipe down to slide" : "↓ to slide");
       else if (step.lane !== sim.lane) setHint(touch ? (step.lane < sim.lane ? "Swipe left" : "Swipe right") : step.lane < sim.lane ? "← to change lane" : "→ to change lane");

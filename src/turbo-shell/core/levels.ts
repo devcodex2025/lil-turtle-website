@@ -4,7 +4,10 @@ export const LEVELS = [
   { name: "Frost Peak", location: "alpine", ride: "snowboard", start: 700, end: 1300, pace: 1.1, pressure: 0.11, sky: "#9abcdc", sun: "#dafff8" },
   { name: "Sunset Bay", location: "ocean", ride: "surf", start: 1300, end: 2000, pace: 1.6, pressure: 0.17, sky: "#f87197", sun: "#ff996d" },
   { name: "Crown Ruins", location: "temple", ride: "run", start: 2000, end: 3000, pace: 2.1, pressure: 0.23, sky: "#8874ec", sun: "#c7cafa" },
+  { name: "Sky Islands", location: "sky", ride: "plane", start: 3000, end: 4200, pace: 2.6, pressure: 0.27, sky: "#62ccff", sun: "#ffefd9" },
 ] as const;
+
+export const FLIGHT_START = LEVELS[5].start;
 
 export function levelAt(distance: number) {
   const index = LEVELS.findIndex(l => distance < l.end);
@@ -15,4 +18,4 @@ export const FINISH = LEVELS[LEVELS.length - 1].end;
 export const CHECKPOINT_BONUS = 250;
 
 
-export const RIDE_LABEL = { run:"Run", skate:"Rocket skate", snowboard:"Snowboard", surf:"Surfboard" };
+export const RIDE_LABEL = { run:"Run", skate:"Rocket skate", snowboard:"Snowboard", surf:"Surfboard", plane:"Airplane" };

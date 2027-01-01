@@ -172,3 +172,19 @@
   .tsg-root:has(.tsg-wardrobe) .tsg-nav { margin-bottom:1rem; }
   .tsg-wardrobe legend { margin-bottom:.35rem; }
 }
+
+@media (max-width:1050px) and (min-width:801px) {
+  .tsg-course li button { flex-direction:column; text-align:center; }
+  .tsg-course li, .tsg-course li:last-child { flex:1; justify-content:center; }
+  .tsg-course li:not(:last-child)::after { display:none; }
+}
+@media (max-width:470px) {
+  .tsg-course ol { display:grid; grid-template-columns:repeat(3,1fr); row-gap:1.1rem; }
+  .tsg-course li span { max-width:none; }
+}
+
+@media (min-width:801px) and (max-height:760px) {
+  .tsg-root[data-phase="menu"]:has(.tsg-course li:last-child button[aria-pressed=true]) .tsg-intro p { margin-block:.65rem; font-size:1rem; }
+  .tsg-start .tsg-btn-big:has(+ button) { min-height:3.8rem; }
+  .tsg-start button + button + .tsg-keys { margin-top:.85rem; }
+}

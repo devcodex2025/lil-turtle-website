@@ -1,5 +1,5 @@
 import { COINS } from "./coins";
-import { CHECKPOINT_BONUS, LEVELS, levelAt } from "./levels";
+import { CHECKPOINT_BONUS, FLIGHT_START, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
 import {
@@ -61,6 +61,9 @@ export class Simulation {
   dead = false;
   cause: DeathCause | null = null;
 
+  private flightTime = 0;
+  private flightFrom = 0;
+  private flightTarget = 0;
   private jumpBuffer = 0;
   private slideBuffer = 0;
   private flowHold = 0;
@@ -83,11 +86,16 @@ export class Simulation {
     return this.tier * (this.turbo > 0 ? TB.scoreMultiplier : 1);
   }
 
+  get flying(): boolean {
+    return this.d >= FLIGHT_START;
+  }
+
   get sliding(): boolean {
     return this.slide > 0;
   }
 
   get height(): number {
+    if (this.flying) return P.height;
     if (this.turbo > 0) return P.turboHeight;
     return this.slide > 0 ? P.slideHeight : P.height;
   }
@@ -137,7 +145,8 @@ export class Simulation {
     this.speed = speedAt(this.d) * (1 + (TB.speedMultiplier - 1) * this.turboBlend);
     this.d += this.speed * DT;
     this.x += (this.lane * CONFIG.track.laneWidth - this.x) * (1 - Math.exp(-P.laneResponse * DT));
-    this.stepVertical();
+    if (this.flying) this.stepFlight();
+    else this.stepVertical();
     this.stepFlow();
     this.score += this.speed * DT * S.perMetre * this.multiplier;
 
@@ -163,6 +172,30 @@ export class Simulation {
     this.turbo = Math.max(0, this.turbo - DT);
     if (before > TB.warning && this.turbo <= TB.warning) this.emit("turboWarning");
     if (this.turbo === 0) this.emit("turboEnd");
+  }
+
+  // Cruise is y=0. A tap changes altitude and levels out automatically.
+  // A second tap can reverse the manoeuvre from its current altitude.
+  private stepFlight(): void {
+    this.grounded = false;
+    this.slide = 0;
+    if (this.prevD < FLIGHT_START) {
+      this.y = this.vy = this.jumpBuffer = this.slideBuffer = 0;
+    }
+    if (this.jumpBuffer || this.slideBuffer) {
+      this.flightTime = 0;
+      this.flightFrom = this.y;
+      this.flightTarget = this.jumpBuffer ? 1.9 : -1.9;
+      this.emit(this.jumpBuffer ? "jump" : "slide");
+      this.jumpBuffer = this.slideBuffer = 0;
+    }
+    this.flightTime += DT;
+    const t = this.flightTime;
+    const eased = (u: number) => u * u * (3 - 2 * u);
+    if (t < 0.22) this.y = this.flightFrom + (this.flightTarget - this.flightFrom) * eased(t / 0.22);
+    else if (t < 0.84) this.y = this.flightTarget * (1 - eased(Math.max(0, t - 0.50) / 0.34));
+    else this.y = 0;
+    this.vy = (this.y - this.prevY) / DT;
   }
 
   private stepVertical(): void {
@@ -301,7 +334,11 @@ export class Simulation {
         continue;
       }
       if (dx >= spec.halfWidth + P.halfWidth) continue;
-      if (this.y >= spec.top || this.y + this.height <= spec.bottom) continue;
+      if (this.flying) {
+        // The two gate types block opposite halves of the air corridor.
+        if (o.type === "log" && this.y >= spec.top) continue;
+        if (o.type === "branch" && this.y + this.height <= spec.bottom) continue;
+      } else if (this.y >= spec.top || this.y + this.height <= spec.bottom) continue;
 
       if (spec.breakable && this.turbo > 0) {
         o.broken = true;

@@ -155,3 +155,26 @@ it("follows wave crests on the surf stage only",()=>{
   expect(pivot.position.y).toBeCloseTo(0);
   rig.dispose();
 });
+
+
+it("banks the airplane and spins the propeller only in Sky Islands",()=>{
+  const { rig, sim, frame } = setup();
+  const plane = rig.root.getObjectByName("airplane")!;
+  const prop = plane.getObjectByName("propeller")!;
+  expect(plane.visible).toBe(false);
+  sim.d = 3000;
+  sim.lane = 1;
+  frame();
+  expect(plane.visible).toBe(true);
+  expect(plane.parent!.rotation.z).toBeGreaterThan(0);
+  const before = prop.rotation.z;
+  frame();
+  expect(prop.rotation.z).not.toBe(before);
+  const still = prop.rotation.z;
+  rig.update("run",sim,1/60,1,5,true);
+  expect(prop.rotation.z).toBe(still);
+  sim.d = 2999;
+  frame();
+  expect(plane.visible).toBe(false);
+  rig.dispose();
+});

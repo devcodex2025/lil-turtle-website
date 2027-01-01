@@ -26,6 +26,39 @@ export function landmarks(location: Exclude<Location,"jungle">, variant: number)
   const white = "#fff9e7", navy = "#19395a", gold = "#ffc151";
   for (const side of [-1,1]) {
     const x = (n:number)=>n*side;
+    if (location === "sky") {
+      // Soft banks well below the flight path, plus a few clouds at eye level.
+      for (let i=0;i<7;i++) {
+        const z = -rng.range(0,40), px = x(rng.range(11,32));
+        const y = i<5 ? rng.range(-12,-7) : rng.range(2,10);
+        for (let j=0;j<4;j++) {
+          const r = rng.range(1.8,4.3);
+          put(new T.IcosahedronGeometry(1,1).scale(1.45*r,0.69*r,r),
+            j===0 ? "#accdf7" : "#f5fbff",px+x(j*1.95),y+(j===0 ? -1 : rng.next()),z+j);
+        }
+      }
+      // Suspended islands with a green rim and tiny cypresses.
+      const p = x(10+rng.range(0,5)), z = -rng.range(4,33), y = rng.range(-4,0);
+      put(new T.ConeGeometry(3.8,6,9).rotateZ(Math.PI),"#886376",p,y-3,z);
+      put(new T.CylinderGeometry(3.96,3.7,0.48,9),"#70d056",p,y,z);
+      for (let j=0;j<4;j++) {
+        const h = rng.range(1.1,3.25);
+        put(new T.ConeGeometry(0.72,h,7),j%2 ? "#098563" : "#22b969",p+x(j-1),y+h/2,z+rng.range(-1.5,1.5));
+      }
+      // Striped hot air balloons with underslung baskets.
+      const bx = x(9+variant*4), by = side*2.5 + 2, bz = side>0 ? -7 : -31;
+      for (let j=0;j<12;j++) {
+        put(new T.SphereGeometry(2,3,12,j*Math.PI/6,Math.PI/6).scale(1,1.17,1),
+          j%2 ? white : side>0 ? "#ff4933" : "#7d46de",bx,by,bz);
+      }
+      box("#994631",bx,by-3.14,bz,0.95,0.65,0.92);
+      for (const k of [-1,1]) box(navy,bx+k*0.4,by-2.53,bz,0.06,0.85,0.06);
+      for (let i=0;i<8;i++) {
+        const mark = -i*5;
+        box(white,x(3.77),-0.32,mark,0.08,0.08,2.1);
+        put(new T.OctahedronGeometry(0.19),gold,x(3.77),-0.32,mark);
+      }
+    }
     if (location === "city") {
       const facades = ["#f48a72","#fcbd50","#52b4be","#ec6b88","#9eb2ff"];
       for (let i=0;i<5;i++) {

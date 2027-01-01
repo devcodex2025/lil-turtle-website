@@ -36,8 +36,8 @@ export class Autopilot {
     const eta = (step.from - CONFIG.player.halfDepth - sim.d) / sim.speed;
     const hole = step.to - step.from > 2;
     // Logs need clearance at the leading edge; a hole just needs lift-off before it.
-    const lead = step.action === "slide" ? 0.16 : hole ? 0.08 : 0.17;
-    if (eta <= lead && sim.grounded) {
+    const lead = sim.flying ? 0.24 : step.action === "slide" ? 0.16 : hole ? 0.08 : 0.17;
+    if (eta <= lead && (sim.grounded || sim.flying)) {
       sim.input(step.action);
       this.done = step;
     }

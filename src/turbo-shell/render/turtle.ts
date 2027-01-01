@@ -1,3 +1,4 @@
+import { airplane } from "./airplane";
 import { swell } from "./waves";
 import { ClassicRider } from "./classic";
 import { snowboard, surfboard } from "./boards";
@@ -13,6 +14,7 @@ import { createAccessories } from "./accessories";
 export type Mood = "menu" | "run" | "dead";
 
 const STANCES = {
+  plane: {height:0.24, turn:0},
   run: {height:0, turn:0},
   skate: {height:0.29, turn:0.36},
   snowboard: {height:0.146, turn:1.02},
@@ -95,6 +97,7 @@ export class TurtleRig {
   readonly root = new T.Group();
   private readonly surf = surfboard();
   private readonly snow = snowboard();
+  private readonly plane = airplane();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
   private readonly classic?: ClassicRider;
@@ -154,7 +157,7 @@ export class TurtleRig {
     }
     this.root.add(this.pivot);
     this.skate.root.name = "skate";
-    this.pivot.add(this.rider,this.turbo.shell,this.skate.root,this.snow,this.surf.board);
+    this.pivot.add(this.rider,this.plane.root,this.turbo.shell,this.skate.root,this.snow,this.surf.board);
     this.rider.position.y = 0.29;
     this.root.traverse(o => {
       if (o instanceof T.Mesh) o.castShadow = o.receiveShadow = options.shadows;
@@ -180,6 +183,12 @@ export class TurtleRig {
     const menu = mood === "menu", dead = mood === "dead";
     const ride = LEVELS[stage].ride;
     const running = ride === "run";
+    const flying = ride === "plane";
+    this.plane.root.visible = flying;
+    if (flying && !reducedMotion) {
+      const rpm = menu ? 6 : 33 + 16*sim.turboBlend;
+      this.plane.propeller.rotation.z = (this.plane.propeller.rotation.z + dt*rpm) % (Math.PI*2);
+    }
     const surfing = ride === "surf";
     this.surf.board.visible = surfing;
     this.surf.foam.visible = surfing && sim.grounded && mood === "run";
@@ -200,15 +209,15 @@ export class TurtleRig {
     const arc = Math.sin(Math.PI*this.hit);
     const sway = Math.sin(time*2.2);
     const body = this.rider;
-    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
-    this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(this.snow.visible ? 0.35 : 0.21),14,dt);
+    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (flying ? 0.63 : running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
+    this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(flying ? 0.65 : this.snow.visible ? 0.35 : 0.21),14,dt);
     const air = !sim.grounded && !sim.falling;
     const onRamp = sim.grounded && sim.y > 0;
     const afloat = surfing && sim.grounded && !onRamp && !sim.falling;
-    const lift = afloat ? swell(sim.x,sim.d,time) : 0;
+    const lift = flying && !reducedMotion ? sway*0.07 : afloat ? swell(sim.x,sim.d,time) : 0;
     const pitch = afloat && !reducedMotion ? swell(sim.x,sim.d+0.5,time)-swell(sim.x,sim.d-0.5,time) : 0;
     this.pivot.position.y = damp(this.pivot.position.y,lift,25,dt);
-    this.pivot.rotation.x = damp(this.pivot.rotation.x, air ? -sim.vy*0.019 : onRamp ? -0.106 : pitch,14,dt);
+    this.pivot.rotation.x = damp(this.pivot.rotation.x, flying ? T.MathUtils.clamp(-sim.vy*0.032,-0.42,0.42) : air ? -sim.vy*0.019 : onRamp ? -0.106 : pitch,14,dt);
     if (this.skate.root.visible) this.skate.update(time,sim.d,sim.turboBlend,!menu && !dead);
     const gait = running && !dead && sim.grounded ? (1-tuck)*(1-this.landing) : 0;
     const stride = Math.sin(sim.d*2.5)*gait;
@@ -221,7 +230,7 @@ export class TurtleRig {
     shell.rotation.y = shell.visible && !reducedMotion
       ? (shell.rotation.y + dt*(9 + sim.speed*0.55)*folded) % (2*Math.PI) : 0;
     body.visible = folded < 0.95;
-    body.scale.setScalar(1 - folded*0.88);
+    body.scale.setScalar((flying ? 0.89 : 1) * (1 - folded*0.88));
     // Reuse the fitted headgear as the rider disappears under the rim.
     const outfit = this.outfit.root;
     const onShell = folded > 0.7;
@@ -231,13 +240,14 @@ export class TurtleRig {
       outfit.position.set(0,onShell ? -0.87 : -0.88,onShell ? -0.24 : -0.23);
     }
     body.position.y = stance.height + folded*0.2 + arc*0.62 + Math.abs(stride)*0.045;
-    body.rotation.y = menu ? (running ? 0 : -0.84) : running ? stride*0.075 : -stance.turn;
+    body.position.z = flying ? -0.11 : 0;
+    body.rotation.y = flying ? (menu ? -0.39 : 0) : menu ? (running ? 0 : -0.84) : running ? stride*0.075 : -stance.turn;
     // Shift weight back over the heels and fold from the hips. Feet stay
     // planted, while knees travel forward and the neck counter-rotates.
     const bend = tuck + this.landing*0.38*(1-tuck);
     const lean = menu ? 0 : 0.055 + sim.turboBlend*0.13 - arc*0.52;
     if (this.classic?.root.visible) {
-      this.classic.pose(time,stride,bend,lean,menu ? Math.sin(time)*0.16 : stance.turn*0.91,air,menu);
+      this.classic.pose(time,stride,bend,lean,menu ? Math.sin(time)*0.16 : stance.turn*0.91,air && !flying,menu);
       return;
     }
     this.hips.position.set(0,0.44 - bend*0.105 + sway*0.009,0.06 - bend*0.34);

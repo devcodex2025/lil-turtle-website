@@ -6,11 +6,12 @@ import "./turbo-shell.css";
 import "./landing.css";
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { GameAudio } from "./audio/audio";
+import { LEVELS } from "./core/levels";
 import { Engine } from "./engine";
 import { attachInput } from "./input";
 import GameCanvas, { preloadModels, type RenderProbe } from "./render/GameCanvas";
 import { useGame } from "./state/store";
-import { LevelComplete } from "./ui/LevelComplete";
+import { FlightResult, LevelComplete } from "./ui/LevelComplete";
 import { Hud } from "./ui/Hud";
 import { Menu } from "./ui/Menu";
 import { LeaderboardPanel } from "./ui/Leaderboard";
@@ -63,6 +64,8 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
     if (!surface.current) return;
     // A client-side navigation can mount a new engine after leaving mid-race.
     engine.toMenu();
+    const preview = Number(new URLSearchParams(window.location.search).get("preview")) - 1;
+    if (LEVELS[preview]) useGame.setState({preview});
     return attachInput(surface.current, {
       action: (a) => engine.input(a),
       active: () => useGame.getState().phase === "running",
@@ -148,9 +151,10 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
       </div>
       {(phase === "running" || phase === "paused") && <Hud engine={engine} />}
       {phase === "menu" && <Menu engine={engine} homeHref={homeHref} />}
-      {phase === "cleared" && <LevelComplete engine={engine} />}
+      {phase === "cleared" && !engine.practiceFlight && <LevelComplete engine={engine} />}
+      {(phase === "over" || phase === "cleared") && engine.practiceFlight && <FlightResult engine={engine} />}
       {phase === "paused" && !panel && <PauseMenu engine={engine} />}
-      {phase === "over" && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
+      {phase === "over" && !engine.practiceFlight && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
       {panel === "settings" && <SettingsPanel />}
       {panel === "leaderboard" && <LeaderboardPanel />}
       {(flags.debug || settings.showStats) && <StatsOverlay probe={probe} />}

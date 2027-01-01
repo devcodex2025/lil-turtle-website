@@ -1,5 +1,5 @@
 import { CoinCollection } from "./Coins";
-import { CHECKPOINT_BONUS, FINISH, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
+import { CHECKPOINT_BONUS, FINISH, FLIGHT_START, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
 import type { Engine } from "../engine";
 import { Button, Dialog, Icon } from "./primitives";
 
@@ -9,7 +9,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
   const cleared = endless ? LEVELS.length : levelAt(d);
   const next = LEVELS[cleared];
   return (
-    <Dialog title={endless ? "All five cleared!" : "Level " + cleared + " complete!"}>
+    <Dialog title={endless ? "All six cleared!" : "Level " + cleared + " complete!"}>
       <div className="tsg-clear" data-testid="level-complete">
         <div className="tsg-prize"><Icon name="trophy" /></div>
         <p className="tsg-display text-2xl">You did it!</p>
@@ -21,11 +21,28 @@ export function LevelComplete({ engine }: { engine: Engine }) {
         </div>
         <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
+        {next?.ride === "plane" && <p>↑ Climb · ↓ Dive · ← → Steer<br />Swipe in the same directions on mobile.</p>}
         <Button data-autofocus data-testid="next-level" tone="go" onClick={()=>engine.resume()}>
           {endless ? "Go endless" : "Start level "+(cleared+1)}
           <span className="rotate-180"><Icon name="back" /></span>
         </Button>
         <button type="button" className="cursor-pointer py-1 text-sm font-bold underline" onClick={()=>engine.toMenu()}>Main menu</button>
+      </div>
+    </Dialog>
+  );
+}
+
+
+export function FlightResult({ engine }: { engine: Engine }) {
+  const { d, coinCounts } = engine.sim;
+  return (
+    <Dialog title={d >= FINISH ? "Sky Islands complete!" : "Practice flight over"}>
+      <div className="tsg-clear">
+        <p className="tsg-display text-2xl">{Math.floor(d-FLIGHT_START)} / {FINISH-FLIGHT_START} m</p>
+        <CoinCollection counts={coinCounts} />
+        <p>Practice flights don’t count towards records.</p>
+        <Button tone="go" data-autofocus onClick={() => engine.start(true)}>Fly again</Button>
+        <Button onClick={() => engine.toMenu()}>Main menu</Button>
       </div>
     </Dialog>
   );

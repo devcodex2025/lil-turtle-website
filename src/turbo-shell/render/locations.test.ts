@@ -6,7 +6,7 @@ import { OBSTACLES } from "../core/types";
 import { landmarks, snowDrift } from "./locations";
 
 it("keeps level scenery clear of the entire playable corridor", () => {
-  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(5);
+  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(6);
   for (const {location} of LEVELS) {
     if (location==="jungle") continue;
     for (const i of [0,1]) {
@@ -15,7 +15,7 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       expect(p.count).toBeGreaterThan(100);
       let nearest = Infinity;
       for (let j=0;j<p.count;j++) {
-        if (p.getY(j)<4.3) nearest=Math.min(nearest,Math.abs(p.getX(j)));
+        if (p.getY(j)<4.3 && (location!=="sky" || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
       }
       expect(nearest).toBeGreaterThan(3.5);
       g.dispose();

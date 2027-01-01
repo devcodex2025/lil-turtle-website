@@ -12,6 +12,7 @@ import { Button, Dialog, Icon, Logo } from "./primitives";
 export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }) {
   const [editing,setEditing] = useState(false);
   const preview = useGame(s=>s.preview);
+  const flight = LEVELS[preview].ride === "plane";
   const best = useGame(s => s.records[0]?.score ?? 0);
   const setPanel = useGame(s => s.setPanel);
   const showRiders = useGame(s => s.panel === "riders");
@@ -36,7 +37,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       {!editing && <div className="tsg-intro">
         <Logo />
-        <p>Pick one of {CHARACTERS.length} riders. Run, skate, snowboard and surf through five worlds.</p>
+        <p>Pick one of {CHARACTERS.length} riders. Run, skate, snowboard, surf and fly through six worlds.</p>
       </div>}
       {!editing && <button type="button" className="tsg-customize" onClick={()=>setEditing(true)}>
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,9 +68,10 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
           {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>{preview ? "Start from L1" : "Start"}</> : "Loading course…"}
         </Button>
+        {flight && <Button className="mt-3 w-full" disabled={!ready} onClick={() => engine.start(true)}>Practice flight</Button>}
         <p className="tsg-keys" aria-label="Controls">
-          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
-          <span className="tsg-if-touch">Swipe to move, jump or slide. Tap the shell for Turbo.</span>
+          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> {flight ? "climb" : "jump"} <kbd>↓</kbd> {flight ? "dive" : "slide"} <kbd>Shift</kbd> Turbo</span>
+          <span className="tsg-if-touch">Swipe to move, {flight ? "climb or dive" : "jump or slide"}. Tap the shell for Turbo.</span>
         </p>
       </div>}
       <section className="tsg-course" aria-label="Course map">

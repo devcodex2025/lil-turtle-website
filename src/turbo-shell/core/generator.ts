@@ -1,5 +1,5 @@
 import { COINS } from "./coins";
-import { LEVELS } from "./levels";
+import { FLIGHT_START, LEVELS } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
 import {
@@ -78,7 +78,15 @@ export class TrackGenerator {
       if (target > level.end-9 && target < level.end+22) target = level.end+22;
     }
 
-    if (this.rowCount < 3) {
+    if (target >= FLIGHT_START) {
+      // Start with a climb and a dive, then mix in lane changes. No ground gaps.
+      const lesson = target < FLIGHT_START + 63;
+      const lane = lesson ? this.routeLane : this.stepRoute(difficulty);
+      const action = target < FLIGHT_START + 40 ? "log" : target < FLIGHT_START + 63 ? "branch"
+        : rng.pick(["log", "branch", null, null] as const);
+      const cells: Cell[] = LANES.map(l => lesson || l === lane ? action : rng.chance(0.75) ? "rock" : "barrier");
+      this.placeRow(target, cells, lane);
+    } else if (this.rowCount < 3) {
       this.addLessonRow(target);
     } else {
       const hazard = lerp(CONFIG.difficulty.hazardEasy, CONFIG.difficulty.hazardHard, difficulty);
@@ -183,9 +191,13 @@ export class TrackGenerator {
       const centre = index * L + L / 2;
       if (centre > level.end-15 && centre < level.end+28) index++;
     }
-    while (this.nextSegment < index) this.pushSegment(this.pickKind());
-
     const centre = index * L + L / 2;
+    // Snapping a ground hazard to a segment centre can push it past takeoff.
+    if (centre >= FLIGHT_START) {
+      this.addObstacleRow(target,difficulty);
+      return;
+    }
+    while (this.nextSegment < index) this.pushSegment(this.pickKind());
     const river = rng.chance(0.55);
     const length = river ? T.riverLength : T.gapLength;
     const from = centre - length / 2;
@@ -246,7 +258,12 @@ export class TrackGenerator {
     const coins = rng.chance(0.8);
     const pitch = Math.max(1.5, speedAt(previous) * 0.1);
 
-    if (coins && step.action === "jump") {
+    if (coins && step.d >= FLIGHT_START && step.action !== "free") {
+      const direction = step.action === "jump" ? 1 : -1;
+      for (let i = -2; i <= 2; i++) {
+        this.addPickup("coin", step.lane, step.d + i * pitch, 0.8 + direction * (1.9 - 0.34 * i * i));
+      }
+    } else if (coins && step.action === "jump") {
       // An arc that follows the jump itself: take-off to landing.
       const span = speedAt(step.d) * CONFIG.player.jumpTime * 0.8;
       for (let i = 0; i < 5; i++) {

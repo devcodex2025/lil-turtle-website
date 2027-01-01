@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import TurboShell from "@/turbo-shell";
 
 const title = "Lil Turtle: Turbo Shell | 3D arcade race";
-const description = "Choose one of eight Lil Turtle riders and run, skate, snowboard and surf through five worlds. Play free and compete on the leaderboard.";
+const description = "Choose one of eight Lil Turtle riders and run, skate, snowboard, surf and fly through six worlds. Play free and compete on the leaderboard.";
 
 export const metadata: Metadata = {
   title,

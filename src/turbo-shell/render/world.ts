@@ -1,5 +1,6 @@
+import { airGate } from "./airplane";
 import { CoinPool } from "./coins";
-import { LEVELS } from "../core/levels";
+import { FLIGHT_START, LEVELS } from "../core/levels";
 import { landmarks, snowDrift, type Location } from "./locations";
 import { launchPad } from "./skate";
 import * as THREE from "three";
@@ -24,6 +25,7 @@ class SegmentView {
   segment: Segment | null = null;
   private readonly scenery = new THREE.Group();
   private readonly landmark: THREE.Mesh;
+  private readonly terrain: THREE.Mesh;
   private readonly water: THREE.Mesh;
   private readonly sheets: THREE.Mesh[] = [];
   private readonly lods: { mesh: THREE.InstancedMesh; near: THREE.BufferGeometry; far: THREE.BufferGeometry | null; count: number; farCount: number; shadow: boolean }[] = [];
@@ -36,7 +38,7 @@ class SegmentView {
       this.group.add(mesh);
       return mesh;
     };
-    add(template.terrain, materials.terrain, true);
+    this.terrain = add(template.terrain, materials.terrain, true);
     this.group.add(this.scenery);
     this.landmark = add(template.terrain, materials.solid, true);
     this.landmark.visible = false;
@@ -72,11 +74,12 @@ class SegmentView {
     }
   }
 
-  dress(geometry: THREE.BufferGeometry | undefined) {
+  dress(geometry: THREE.BufferGeometry | undefined, flying: boolean) {
+    this.terrain.visible = !flying;
     this.landmark.visible = !!geometry;
     if (geometry) this.landmark.geometry = geometry;
     this.scenery.visible = !geometry;
-    this.water.visible = !geometry || this.segment?.kind === "river";
+    this.water.visible = !flying && (!geometry || this.segment?.kind === "river");
     for (const sheet of this.sheets) sheet.visible = !geometry;
   }
 
@@ -135,6 +138,7 @@ export class WorldView {
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<ObstacleType, DynamicProps>;
+  private readonly gates: Record<ObstacleType, DynamicProps>;
   private readonly drift: DynamicProps;
   private readonly coins: CoinPool;
   private readonly orbs: DynamicProps;
@@ -146,6 +150,12 @@ export class WorldView {
   constructor(private readonly library: PropLibrary, private readonly materials: MaterialSet, private readonly quality: Quality) {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
+    const gate = (type: ObstacleType) => {
+      const name = "air_" + type;
+      library[name] = [{geometry: airGate(type), material:"solid"}];
+      return dyn(name,30,false);
+    };
+    this.gates = {log:gate("log"), branch:gate("branch"), rock:gate("rock"), barrier:gate("barrier")};
     library.snow_drift = [{geometry:snowDrift(),material:"solid"}];
     this.drift = dyn("snow_drift",30);
     this.coins = new CoinPool(this.root);
@@ -177,19 +187,26 @@ export class WorldView {
     if (location !== "jungle" && !this.scenery.has(location)) {
       this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
     }
-    this.streamSegments(sim,distance,this.scenery.get(location));
+    const flying = location === "sky";
+    this.streamSegments(sim,distance,this.scenery.get(location),flying);
     this.ramps.forEach((pad,i) => {
       const end = sim.track.ramps[i];
-      pad.visible = end !== undefined && end > distance - 8;
+      pad.visible = !flying && end !== undefined && end > distance - 8;
       if (pad.visible) pad.position.set(0, CONFIG.track.rampHeight/2-0.06, distance-end+CONFIG.track.rampLength/2);
     });
 
     for (const pool of Object.values(this.obstacles)) pool.begin();
+    for (const pool of Object.values(this.gates)) pool.begin();
     this.drift.begin();
     this.bridges.begin();
     rotation.identity();
     for (const o of sim.track.obstacles) {
-      if (o.broken) continue;
+      if (o.broken || flying !== (o.d >= FLIGHT_START)) continue;
+      if (flying) {
+        // Remove gates immediately after clearance so they cannot mask the camera.
+        if (o.d >= distance - 1.15) this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
+        continue;
+      }
       // A little yaw per id stops repeated props looking stamped.
       const yaw = o.type === "rock" ? o.id * 2.1 : (((o.id * 37) % 11) - 5) * 0.012;
       rotation.setFromEuler(euler.set(0, yaw, 0));
@@ -200,17 +217,18 @@ export class WorldView {
       pool.add(matrix);
     }
     for (const s of sim.track.segments) {
-      if (!s.hole) continue;
+      if (flying || !s.hole) continue;
       for (const lane of s.hole.bridges) this.bridges.add(matrix.makeTranslation(lane * LANE, 0.03, distance - (s.hole.from + s.hole.to) / 2));
     }
     for (const pool of Object.values(this.obstacles)) pool.end();
+    for (const pool of Object.values(this.gates)) pool.end();
     this.drift.end();
     this.bridges.end();
 
     this.coins.begin();
     this.orbs.begin();
     for (const p of sim.track.pickups) {
-      if (p.taken || p.d - distance > 110) continue;
+      if (p.taken || p.d - distance > 110 || flying !== (p.d >= FLIGHT_START)) continue;
       const coin = p.type === "coin";
       const spin = time * (coin ? 3.2 : 2.2) + p.d * 0.35;
       // Linger face-on, then flip through the thin edge quickly.
@@ -226,7 +244,7 @@ export class WorldView {
     this.orbs.end();
   }
 
-  private streamSegments(sim: Simulation, distance: number, scenery?: THREE.BufferGeometry[]): void {
+  private streamSegments(sim: Simulation, distance: number, scenery: THREE.BufferGeometry[] | undefined, flying: boolean): void {
     const L = CONFIG.track.segmentLength;
     for (const [index, view] of this.active) {
       const gone = (index + 1) * L < distance - CONFIG.track.behind || index * L > distance + this.quality.segments * L;
@@ -243,12 +261,12 @@ export class WorldView {
         view.segment = segment;
         this.active.set(segment.index, view);
       }
-      view.dress(scenery?.[segment.index%2]);
+      view.dress(scenery?.[segment.index%2],flying);
       view.group.position.z = distance - segment.start;
       view.setFar(segment.start - distance > this.quality.lodDistance);
     }
     // The track starts at 0, but the menu camera looks back past it.
-    this.prelude.dress(scenery?.[1]);
+    this.prelude.dress(scenery?.[1],flying);
     this.prelude.group.visible = distance < L;
     this.prelude.group.position.z = distance + L;
   }
