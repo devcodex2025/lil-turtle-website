@@ -6,7 +6,7 @@ import { Effects } from "./fx";
 it("emits sparks at the wheels, powder on the slope and smaller droplets on water", () => {
   const sim = new Simulation(123);
   const chips = new T.MeshStandardMaterial();
-  for (const d of [170,400,720]) {
+  for (const d of [340,800,1440]) {
     const fx = new Effects(110,chips);
     sim.d = d;
     fx.update(sim,true,0,0,0,0.06,1,true);
@@ -16,9 +16,9 @@ it("emits sparks at the wheels, powder on the slope and smaller droplets on wate
     const sprites = fx.root.children.find(o => o instanceof T.InstancedMesh && o.geometry.hasAttribute("aLook")) as T.InstancedMesh;
     const look = sprites.geometry.getAttribute("aLook");
     expect(sprites.count).toEqual(12);
-    expect(look.getY(0)).toBe(d === 170 ? 3 : 1);
-    if (d === 400) expect(look.getX(0)).toBeGreaterThan(0.25);
-    if (d === 720) expect(look.getX(0)).toBeLessThan(0.22);
+    expect(look.getY(0)).toBe(d === 340 ? 3 : 1);
+    if (d === 800) expect(look.getX(0)).toBeGreaterThan(0.25);
+    if (d === 1440) expect(look.getX(0)).toBeLessThan(0.22);
     fx.dispose();
   }
   chips.dispose();

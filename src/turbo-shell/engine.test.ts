@@ -1,6 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import { Engine } from "./engine";
-import { LEVELS } from "./core/levels";
+import { LEVELS, FINISH } from "./core/levels";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
 import { summarize, toReplay, verifyReplay } from "./core/replay";
@@ -31,7 +31,7 @@ it("stops once at all five checkpoints and resumes with the same replay",()=>{
 it("leaves approaches and exits clear even around bridges and ramps",()=>{
   for(let seed=1;seed<=20;seed++) {
     const generator=new TrackGenerator(seed);
-    generator.update(1700,0);
+    generator.update(FINISH+200,0);
     for (const {end} of LEVELS) {
       expect(generator.route.some(step=>step.from<end+20 && step.to>end-7)).toBe(false);
     }

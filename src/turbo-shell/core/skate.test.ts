@@ -1,3 +1,4 @@
+import { FINISH } from "./levels";
 import { expect, it } from "vitest";
 import { Simulation } from "./simulation";
 import { summarize, toReplay, verifyReplay } from "./replay";
@@ -18,7 +19,7 @@ it("launches only from the centre of a pad, then lands and replays exactly", () 
 it("keeps routes passable across gap ramps", () => {
   for (let seed=1; seed<=10; seed++) {
     const sim = new Simulation(seed), pilot = new Autopilot();
-    while (!sim.dead && sim.d < 1500) { pilot.update(sim); sim.step(); }
-    expect(sim.d, "seed " + seed).toBeGreaterThanOrEqual(1500);
+    while (!sim.dead && sim.d < FINISH) { pilot.update(sim); sim.step(); }
+    expect(sim.d, "seed " + seed).toBeGreaterThanOrEqual(FINISH);
   }
 });

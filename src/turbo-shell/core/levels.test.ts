@@ -15,3 +15,9 @@ it("awards five checkpoints once and continues into endless mode", () => {
   expect(sim.events.filter(e=>e.type==="checkpoint").map(e=>e.detail)).toEqual([1,2,3,4,5]);
   expect(sim.dead).toBe(false);
 });
+
+it("doubles all five stages without gaps",()=>{
+  expect(LEVELS.map(l=>l.end-l.start)).toEqual([300,400,600,700,1000]);
+  LEVELS.forEach((l,i)=>expect(l.start).toBe(i ? LEVELS[i-1].end : 0));
+  expect(FINISH).toBe(3000);
+});
