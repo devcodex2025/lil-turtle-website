@@ -71,6 +71,10 @@ function closedShell(accent: T.Color) {
 function rigGeometry(source: T.BufferGeometry) {
   const geometry = source.clone();
   const pos = geometry.attributes.position, tucked = pos.clone();
+  const rounded = pos.clone(), normal = geometry.attributes.normal, roundedNormal = normal.clone();
+  const direction = new T.Vector3(), surfaceNormal = new T.Vector3();
+  const headCenter = new T.Vector3(0,1.15,0.234);
+  const radii = new T.Vector3(0.408,0.39,0.385);
   const indices = new Uint16Array(pos.count*4), weights = new Float32Array(pos.count*4);
   for (let i=0; i<pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
@@ -82,6 +86,18 @@ function rigGeometry(source: T.BufferGeometry) {
     indices[i*4+2] = x < 0 ? 2 : 3;
     indices[i*4+3] = x < 0 ? 4 : 5;
     weights.set([1-neck-leg, neck, leg-knee, knee], i*4);
+    // Horns expose the scalp. Project the crest onto the skull and blend into
+    // the brow, using the ellipsoid normal instead of the original hair normals.
+    if (y > 1.29) {
+      const blend = T.MathUtils.smoothstep(y,1.29,1.39);
+      direction.set(x,y,z).sub(headCenter).divide(radii).normalize();
+      surfaceNormal.copy(direction).divide(radii).normalize();
+      direction.multiply(radii).add(headCenter);
+      rounded.setXYZ(i, T.MathUtils.lerp(x,direction.x,blend),
+        T.MathUtils.lerp(y,direction.y,blend), T.MathUtils.lerp(z,direction.z,blend));
+      direction.fromBufferAttribute(normal,i).lerp(surfaceNormal,blend).normalize();
+      roundedNormal.setXYZ(i,direction.x,direction.y,direction.z);
+    }
     if (y > 1.35) {
       const k = T.MathUtils.smoothstep(y,1.35,1.53);
       tucked.setXYZ(i, x*(1-k*0.9), 1.35+(y-1.35)*0.24, z+(0.24-z)*k);
@@ -89,7 +105,8 @@ function rigGeometry(source: T.BufferGeometry) {
   }
   geometry.setAttribute("skinIndex", new T.BufferAttribute(indices,4));
   geometry.setAttribute("skinWeight", new T.BufferAttribute(weights,4));
-  geometry.morphAttributes.position = [tucked];
+  geometry.morphAttributes.position = [tucked, rounded];
+  geometry.morphAttributes.normal = [normal, roundedNormal];
   return geometry;
 }
 
@@ -109,6 +126,7 @@ export class TurtleRig {
   private readonly legs = [new T.Bone(), new T.Bone()];
   private readonly mesh: T.SkinnedMesh;
   private readonly skin = new SkinTint();
+  private readonly exposedScalp = {value:0};
   private readonly accent = new T.Color();
   private readonly turbo = closedShell(this.accent);
   private retract = 0;
@@ -124,13 +142,19 @@ export class TurtleRig {
     // Restore the skin and a hexagonal shell pattern only on the rear surface.
     material.onBeforeCompile = shader => {
       this.skin.patch(shader);
+      shader.uniforms.uExposedScalp = this.exposedScalp;
       shader.uniforms.uAccent = { value: this.accent };
       shader.vertexShader = "varying vec3 restPoint;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrestPoint = position;");
-      shader.fragmentShader = "varying vec3 restPoint; " + PLATES + shader.fragmentShader.replace("#include <map_fragment>", `
+      shader.fragmentShader = "varying vec3 restPoint; uniform float uExposedScalp; " + PLATES + shader.fragmentShader.replace("#include <map_fragment>", `
         #include <map_fragment>
         vec3 p = restPoint;
         float rear = (1.0-smoothstep(0.04,0.23,p.z))*smoothstep(0.91,1.0,p.y)*(1.0-smoothstep(1.38,1.49,p.y));
         diffuseColor.rgb = mix(diffuseColor.rgb,vec3(0.115,0.48,0.285),rear);
+        // Cover the painted crest before applying the player's chosen skin tint.
+        float brow = smoothstep(0.085,0.23,abs(p.x));
+        float scalp = smoothstep(1.285+0.06*brow,1.323+0.062*brow,p.y)*uExposedScalp;
+        vec3 skin = mix(vec3(0.115,0.48,0.285), vec3(0.51,0.61,0.27), smoothstep(0.24,0.55,p.z));
+        diffuseColor.rgb = mix(diffuseColor.rgb,skin,scalp);
         vec2 q = (p.xy-vec2(0.,0.54))/vec2(0.3,0.32);
         float back = (1.0-smoothstep(-0.23,-0.03,p.z))*smoothstep(0.18,0.29,p.y)*(1.0-smoothstep(0.83,0.96,p.y));
         diffuseColor.rgb = mix(diffuseColor.rgb,plates(q),back);
@@ -170,7 +194,11 @@ export class TurtleRig {
       this.mesh.visible = !this.classic.root.visible;
       this.classic.wear(look);
     }
-    this.mesh.morphTargetInfluences![0] = look.hat === "mohawk" ? 0 : 1;
+    const horns = look.hat === "horn-1";
+    const morph = this.mesh.morphTargetInfluences!;
+    morph[0] = look.hat === "mohawk" || horns ? 0 : 1;
+    morph[1] = horns ? 1 : 0;
+    this.exposedScalp.value = morph[1];
     this.skin.wear(look);
     this.accent.set(look.color);
     this.skate.wear(look.color);

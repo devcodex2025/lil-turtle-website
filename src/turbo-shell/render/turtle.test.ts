@@ -178,3 +178,48 @@ it("banks the airplane and spins the propeller only in Sky Islands",()=>{
   expect(plane.visible).toBe(false);
   rig.dispose();
 });
+
+
+it("rounds the exposed head on Mini #12 without changing the face or other hats", async () => {
+  const bytes = Uint8Array.from(readFileSync("public/turbo-shell/riders/lil-turtle.glb"));
+  const loader = new GLTFLoader().register(parser => ({
+    name: "geometry-only",
+    beforeRoot() {
+      delete parser.json.materials[0].pbrMetallicRoughness.baseColorTexture;
+      return null;
+    },
+  }));
+  const model = await loader.parseAsync(bytes.buffer, "");
+  const rig = new TurtleRig(model.scene, {shadows:false});
+  const mesh = rig.root.getObjectByProperty("isSkinnedMesh",true) as T.SkinnedMesh;
+  const look = characterById("mini-12").loadout;
+  rig.wear(look);
+  expect(mesh.morphTargetInfluences).toEqual([0,1]);
+  const base = mesh.geometry.attributes.position;
+  const rounded = mesh.geometry.morphAttributes.position?.[1];
+  const normal = mesh.geometry.morphAttributes.normal?.[1];
+  if (!rounded || !normal) throw new Error("Missing rounded head morph");
+  const point = new T.Vector3(), original = new T.Vector3();
+  let peak = 0, side = 0, faceChange = 0, normalError = 0;
+  for (let i = 0; i < rounded.count; i++) {
+    point.fromBufferAttribute(rounded,i);
+    original.fromBufferAttribute(base,i);
+    if (original.y <= 1.29) faceChange = Math.max(faceChange,point.distanceTo(original));
+    if (original.y >= 1.39) {
+      normalError = Math.max(normalError,Math.abs(original.fromBufferAttribute(normal,i).length()-1));
+    }
+    peak = Math.max(peak,point.y);
+    if (Math.abs(point.x) > 0.24) side = Math.max(side,point.y);
+  }
+  expect(peak).toBeCloseTo(1.54, 2);
+  expect(peak-side).toBeGreaterThan(0.06);
+  expect(faceChange).toBe(0);
+  expect(normalError).toBeLessThan(0.001);
+  rig.wear({...look,hat:"bowler-hat"});
+  expect(mesh.morphTargetInfluences).toEqual([1,0]);
+  rig.wear({...look,hat:"mohawk"});
+  expect(mesh.morphTargetInfluences).toEqual([0,0]);
+  rig.wear({...look,skin:"Lilac"});
+  expect(mesh.morphTargetInfluences).toEqual([0,1]);
+  rig.dispose();
+});
