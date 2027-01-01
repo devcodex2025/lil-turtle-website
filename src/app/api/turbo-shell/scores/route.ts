@@ -1,4 +1,5 @@
-import { createHash } from "node:crypto";
+import { runFingerprint } from "@/turbo-shell/integrations/xShare";
+import { verifyPost } from "./verifyPost";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SIM_VERSION } from "@/turbo-shell/core/config";
@@ -96,11 +97,15 @@ export async function POST(request: Request) {
   } catch { return error(400); }
   const player = typeof data?.player === "string" ? data.player.trim() : "";
   if (!/^[\p{L}\p{N}_ -]{1,16}$/u.test(player) || !isCharacterId(data.character)) return error(400);
-  const replay = data.replay;
+  const { replay, postId } = data;
+  if (typeof postId !== "string" || !/^[1-9]\d{0,19}$/.test(postId)) return error(400);
   const result = verifyReplay(replay);
   if (!result.ok) return error(400);
   const { distance,score } = result.summary;
-  const id = createHash("sha256").update(JSON.stringify([replay.seed,replay.ticks,replay.inputs])).digest("hex");
+  const id = await runFingerprint(replay);
+  try {
+    if (!await verifyPost(postId, result.summary, id)) return error(422);
+  } catch { return error(502); }
   try {
     const rows = await board({player,character:data.character,score,distance,id});
     const rank = rows.findIndex(row => row.id === id)+1;

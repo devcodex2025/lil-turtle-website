@@ -1,13 +1,14 @@
 import type { FinishedRun } from "../state/store";
+import { runTag, scoreLine } from "../integrations/xShare";
 import { gameUrl, X_HANDLE } from "../integrations/config";
 
 export function shareText(run: Pick<FinishedRun, "score" | "distance">): string {
-  return `I scored ${run.score.toLocaleString("en-US")} and rode ${run.distance.toLocaleString("en-US")} m as Lil Turtle in Turbo Shell. Slow by nature. Fast by choice. Beat me:`;
+  return `${scoreLine(run)} Slow by nature. Fast by choice. Beat me:`;
 }
 
 /** Opens X's composer; the player reviews and posts it themselves. */
-export function xIntentUrl(run: Pick<FinishedRun, "score" | "distance">, url = gameUrl()): string {
-  const params = new URLSearchParams({ text: shareText(run), url });
+export function xIntentUrl(run: Pick<FinishedRun, "score" | "distance">, fingerprint: string): string {
+  const params = new URLSearchParams({ text: `${scoreLine(run)} ${runTag(fingerprint)}. Beat me:`, url: gameUrl() });
   if (X_HANDLE) params.set("via", X_HANDLE);
   return `https://x.com/intent/post?${params}`;
 }

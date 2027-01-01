@@ -6,7 +6,9 @@ The picker features six Mini and Crown riders plus Bowler and Wizard. Saved char
 
 ## Scores
 
-The browser retains ten personal bests. A player may separately post a nickname and a completed replay to /api/turbo-shell/scores. The server simulates that run and keeps twenty scores per simulation version. Only nickname, character, distance and score are public. The saved replay fingerprint prevents an identical run occupying multiple places. Verification checks game rules, and cannot prove a human played the run.
+The browser retains ten personal bests independently of sharing. To join the shared leaderboard, select Share on X after a ride, publish the prefilled post publicly, then paste its link and enter a nickname. Opening or closing X never submits a score. The game needs HTTPS or localhost for Web Crypto.
+
+POST /api/turbo-shell/scores accepts a nickname (player), character, replay and numeric X post ID (postId as a string). The server replays the run and checks the public post via publish.x.com/oembed for its score line and run code before ranking it. An inaccessible or mismatched post returns 422. An X service failure returns 502. This verifies a matching public post at submission time, without authenticating the X account or proving a human played. The top twenty entries per simulation version retain only the nickname, character, distance, score and internal replay fingerprint for deduplication.
 
 A single persistent Node server uses tmp/scores by default. Set TURBO_SHELL_DATA_DIR to a writable mounted directory for persistence across releases. For Vercel or multiple instances set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on the server. The Redis endpoint needs GET and EVAL access. Keep these values private. The API returns 503 on Vercel without shared storage. Personal records still work.
 

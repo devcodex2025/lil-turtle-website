@@ -9,7 +9,7 @@ import type { QualityName } from "../render/quality";
 import { useGame, type FinishedRun } from "../state/store";
 import { gameUrl } from "../integrations/config";
 import { Button, Dialog } from "./primitives";
-import { canShareFile, copyText, drawScoreCard, shareText, xIntentUrl } from "./share";
+import { canShareFile, copyText, drawScoreCard, shareText } from "./share";
 
 export function PauseMenu({ engine }: { engine: Engine }) {
   const { setPanel } = useGame.getState();
@@ -84,7 +84,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
           <div><dt>Best ×</dt><dd>{run.bestMultiplier}</dd></div>
         </dl>
         <CoinCollection counts={engine.sim.coinCounts} />
-        <SubmitRun engine={engine} />
+        <SubmitRun engine={engine} run={run} />
         <Button tone="go" data-autofocus data-testid="play-again" className="tsg-btn-big" onClick={() => engine.start()}>Play again</Button>
         <div className="flex items-stretch gap-3">
           {card && (
@@ -92,12 +92,11 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
             <img src={card.url} alt="Your score card" data-testid="score-card" className="hidden w-40 self-center rounded-xl border-[3px] border-[#0b0f0d] sm:block" />
           )}
           <div className="grid flex-1 grid-cols-2 gap-3">
-            <a className="tsg-btn tsg-btn-dark" data-testid="share-x" href={xIntentUrl(run)} target="_blank" rel="noopener noreferrer">Share on X</a>
             {card && canShareFile(card.file)
               ? <Button onClick={shareCard}>Share card</Button>
               : allowDownload && <a className="tsg-btn tsg-btn-plain" data-testid="save-card" href={card?.url} download={card?.file.name} aria-disabled={!card}>Save card</a>}
             <Button data-testid="copy" onClick={async () => setNote((await copyText(`${shareText(run)} ${gameUrl()}`)) ? "Copied" : "Copy failed")}>{note || "Copy text"}</Button>
-            <Button data-testid="to-menu" onClick={() => engine.toMenu()}>Main menu</Button>
+            <Button data-testid="to-menu" className="col-span-2" onClick={() => engine.toMenu()}>Main menu</Button>
           </div>
         </div>
       </div>

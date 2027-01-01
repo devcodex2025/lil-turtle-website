@@ -5,41 +5,71 @@ import { useEffect, useState } from "react";
 import { FINISH, levelAt } from "../core/levels";
 import { toReplay } from "../core/replay";
 import type { Engine } from "../engine";
-import { type Entry, leaderboardPath, postRun } from "../integrations/leaderboard";
+import { type Entry, leaderboardPath, postRun, SubmissionError } from "../integrations/leaderboard";
 import { characterById } from "../render/characters";
-import { useGame } from "../state/store";
+import { runFingerprint, xPostId } from "../integrations/xShare";
+import { xIntentUrl } from "./share";
+import { type FinishedRun, useGame } from "../state/store";
 import { Button, Dialog, Icon } from "./primitives";
 
-export function SubmitRun({ engine }: { engine: Engine }) {
-  const [player,setPlayer] = useState("");
-  const [status,setStatus] = useState("");
-  const [busy,setBusy] = useState(false);
-  const [sent,setSent] = useState(false);
+export function SubmitRun({ engine, run }: { engine: Engine; run: FinishedRun }) {
+  const [replay] = useState(() => toReplay(engine.sim));
+  const [fingerprint, setFingerprint] = useState<string | null>(null);
+  const [opened, setOpened] = useState(false);
+  const [link, setLink] = useState("");
+  const [player, setPlayer] = useState("");
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const { character, setPanel } = useGame.getState();
+  const postId = xPostId(link);
+  const eligible = !engine.autopilot && !sent;
+
+  useEffect(() => {
+    void runFingerprint(replay).then(setFingerprint).catch(() => {
+      setStatus("Open the game over HTTPS to share a verified score.");
+    });
+  }, [replay]);
+
   return (
-    <div>
-      <form className="flex gap-2" onSubmit={async e => {
+    <div className="grid min-w-0 gap-3">
+      <div className="grid grid-cols-2 gap-2">
+        <a className="tsg-btn tsg-btn-dark" data-testid="share-x"
+          href={fingerprint ? xIntentUrl(run, fingerprint) : undefined}
+          aria-disabled={!fingerprint} target="_blank" rel="noopener noreferrer"
+          onClick={() => { if (fingerprint) setOpened(true); }}>Share on X</a>
+        <Button aria-label="Leaderboard" onClick={() => setPanel("leaderboard")}>
+          <span className="hidden sm:block"><Icon name="trophy" /></span>Leaderboard
+        </Button>
+      </div>
+      {eligible && !opened && !status && <p className="text-center text-sm font-bold">Share on X, then paste your post link to join the leaderboard.</p>}
+      {eligible && opened && <form className="grid min-w-0 gap-2" onSubmit={async e => {
         e.preventDefault();
-        if (busy || sent || !player.trim()) return;
+        if (busy || !player.trim() || !postId) return;
         setBusy(true);
+        setStatus("");
         try {
-          const rank = await postRun(player,character,toReplay(engine.sim));
+          const rank = await postRun(player, character, replay, postId);
           setSent(true);
           setStatus(rank ? "Shared rank #" + rank : "Outside the top 20");
-        } catch {
-          setStatus("Could not post. Check your name or try again later.");
+        } catch (error) {
+          setStatus(error instanceof SubmissionError ? error.message : "Could not post. Check your nickname or try again later.");
         } finally { setBusy(false); }
       }}>
-        {!sent && !engine.autopilot && <>
+        <label className="grid min-w-0 gap-1 text-sm font-bold">
+          Paste the link to your public X post for this ride.
+          <input required type="url" aria-label="X post link" placeholder="https://x.com/…/status/…"
+            className="min-w-0 rounded-2xl border-2 px-3 py-2 text-base" value={link} disabled={busy}
+            onChange={e => { setLink(e.target.value); setStatus(""); }} />
+        </label>
+        {link && !postId && <p role="alert" className="text-sm">Use a link to a post on x.com or twitter.com.</p>}
+        <div className="flex min-w-0 gap-2">
           <input required aria-label="Public nickname" maxLength={16} pattern="[\p{L}\p{N}_ \-]+" placeholder="Public nickname"
-            className="min-w-0 flex-1 rounded-2xl border-2 px-3 font-bold" value={player} onChange={e=>setPlayer(e.target.value)} />
-          <Button type="submit" disabled={busy || !player.trim()}>{busy ? "Checking…" : "Post score"}</Button>
-        </>}
-        <Button className={sent || engine.autopilot ? "w-full" : ""} aria-label="Leaderboard" onClick={()=>setPanel("leaderboard")}>
-          <Icon name="trophy" />{(sent || engine.autopilot) && "Leaderboard"}
-        </Button>
-      </form>
-      {status && <p className="mt-2 font-bold" role="status">{status}</p>}
+            className="min-w-0 flex-1 rounded-2xl border-2 px-3 font-bold" value={player} disabled={busy} onChange={e=>setPlayer(e.target.value)} />
+          <Button tone="go" type="submit" disabled={busy || !postId || !player.trim()}>{busy ? "Checking…" : "Post score"}</Button>
+        </div>
+      </form>}
+      {status && <p className="font-bold" role="status">{status}</p>}
     </div>
   );
 }
@@ -72,7 +102,7 @@ export function LeaderboardPanel() {
         ))}
       </div>
       {!rows ? <p role="status">{offline ? "Shared scores unavailable. Your personal runs are under My best." : "Loading scores…"}</p>
-        : !rows.length ? <p className="tsg-empty">{local ? "Finish a ride to set your first score." : "Finish a ride and post your score to take the lead."}</p>
+        : !rows.length ? <p className="tsg-empty">{local ? "Finish a ride to set your first score." : "Finish a ride, share it on X and post your score here."}</p>
         : <ol className="tsg-table" data-testid="records">
           {rows.map((r,i) => {
             const rider = characterById(r.character);
