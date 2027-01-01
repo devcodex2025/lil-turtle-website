@@ -1,8 +1,40 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export default function CircularBuy() {
+    const badge = useRef<HTMLAnchorElement>(null);
+    const [overlapsGallery, setOverlapsGallery] = useState(false);
+
+    useEffect(() => {
+        const gallery = document.getElementById("game-gallery");
+        const link = badge.current;
+        if (!gallery || !link) return;
+
+        const checkPosition = () => {
+            const media = gallery.getBoundingClientRect();
+            const button = link.getBoundingClientRect();
+            setOverlapsGallery(media.right > button.left && media.bottom > button.top && media.top < button.bottom);
+        };
+
+        checkPosition();
+        window.addEventListener("scroll", checkPosition, { passive: true });
+        window.addEventListener("resize", checkPosition);
+        const observer = new ResizeObserver(checkPosition);
+        observer.observe(gallery);
+        observer.observe(gallery.parentElement!);
+        return () => {
+            window.removeEventListener("scroll", checkPosition);
+            window.removeEventListener("resize", checkPosition);
+            observer.disconnect();
+        };
+    }, []);
+
     return (
         <Link
+            ref={badge}
+            style={{ visibility: overlapsGallery ? "hidden" : "visible" }}
             href="/buy"
             aria-label="Buy Lil Turtle ($LILTURTLE)"
             className="group fixed right-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid size-20 place-items-center rounded-full bg-primary-green text-bg-dark shadow-[0_4px_20px_#0006] transition-colors hover:bg-primary-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:right-6 lg:bottom-6 lg:size-28"
