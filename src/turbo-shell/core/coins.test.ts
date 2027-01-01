@@ -1,9 +1,20 @@
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { COINS } from "./coins";
+import { COIN_ATLAS, COINS } from "./coins";
 import { Autopilot } from "./autopilot";
 import { Simulation } from "./simulation";
 import { summarize, toReplay, verifyReplay } from "./replay";
 import { CONFIG } from "./config";
+
+it("uses the original site logo in the Lil Turtle tile shared by the HUD and 3D coins", () => {
+  const atlas = readFileSync("public" + COIN_ATLAS, "utf8");
+  const doc = new DOMParser().parseFromString(atlas, "image/svg+xml");
+  const logo = doc.querySelector("image");
+  expect(COINS[0].symbol).toBe("LILTURTLE");
+  expect(logo?.getAttribute("xlink:href")).toBe(
+    "data:image/png;base64," + readFileSync("public/LilTurtleLogo.png", "base64")
+  );
+});
 
 it("collects all six designs, counts each once and keeps the leaderboard replay valid", () => {
   const sim = new Simulation(42);
