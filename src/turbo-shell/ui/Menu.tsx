@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { LEVELS, RIDE_LABEL } from "../core/levels";
 import type { Engine } from "../engine";
-import { CHARACTERS } from "../render/characters";
+import { CHARACTERS, characterById } from "../render/characters";
 import { useGame } from "../state/store";
 import { Button, Dialog, Icon, Logo } from "./primitives";
 
@@ -14,10 +14,10 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const showRiders = useGame(s => s.panel === "riders");
   const ready = useGame((s) => s.ready);
   const character = useGame((s) => s.character);
-  const index = Math.max(0, CHARACTERS.findIndex(c => c.id === character));
-  const selected = CHARACTERS[index];
+  const index = CHARACTERS.findIndex(c => c.id === character);
+  const selected = characterById(character);
   const setCharacter = useGame(s => s.setCharacter);
-  const cycle = (delta: number) => setCharacter(CHARACTERS[(index + delta + CHARACTERS.length) % CHARACTERS.length].id);
+  const cycle = (delta: number) => setCharacter(CHARACTERS[((index < 0 && delta < 0 ? 0 : index) + delta + CHARACTERS.length) % CHARACTERS.length].id);
   return (
     <>
       <header className="tsg-nav">

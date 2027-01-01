@@ -2,7 +2,7 @@
 
 Open /play with WebGL 2 enabled. Run `npm test -- src/turbo-shell` for the simulation, wardrobe and scoreboard tests.
 
-The 40 playable looks are generated from the Mini and Crown archives. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
+The picker features six Mini and Crown riders plus Bowler and Wizard. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
 
 ## Scores
 

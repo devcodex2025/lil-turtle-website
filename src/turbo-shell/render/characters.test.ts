@@ -1,13 +1,19 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { CHARACTERS, characterById } from "./characters";
+import { CATALOGUE, CHARACTERS, characterById } from "./characters";
 import { sanitize } from "../state/storage";
 import { createAccessories } from "./accessories";
 
 describe("Lil Turtle roster", () => {
+  it("offers eight riders including the originals and can still load archived outfits",()=>{
+    expect(new Set(CHARACTERS.map(c=>c.id)).size).toBe(8);
+    expect(CHARACTERS.map(c=>c.id)).toEqual(expect.arrayContaining(["bowler","wizard","mini-1","crown-16"]));
+    expect(CHARACTERS.some(c=>c.id==="mini-21")).toBe(false);
+    expect(sanitize({character:"mini-21"}).character).toBe("mini-21");
+  });
   it("keeps all 40 portraits, distinct outfits and save keys available", () => {
     const pieces = createAccessories();
-    expect(new Set(CHARACTERS.filter(c=>c.id.includes("-")).map(c => JSON.stringify({ ...c.loadout, id: undefined }))).size).toBe(40);
+    expect(new Set(CATALOGUE.filter(c=>c.id.includes("-")).map(c => JSON.stringify({ ...c.loadout, id: undefined }))).size).toBe(40);
     for (const [prefix, count] of [["mini",24],["crown",16]] as const) {
       for (let i = 1; i <= count; i++) {
         const id = prefix + "-" + i;

@@ -86,10 +86,11 @@
 .tsg-picker { display:grid; grid-template-columns: auto 1fr auto; gap: .6rem; }
 .tsg-picker button { padding: .35rem .65rem; }
 .tsg-picker small { display:block; font: 700 .8rem "Outfit Variable", sans-serif; }
-.tsg-roster { display:grid; grid-template-columns:repeat(auto-fit,minmax(78px,1fr)); gap:.5rem; padding:.5rem; max-height:60dvh; overflow-y:auto; touch-action:pan-y; }
+.tsg-roster { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; padding:.5rem; max-height:60dvh; overflow-y:auto; touch-action:pan-y; }
 .tsg-roster button { cursor:pointer; font-size:.86rem; font-weight:800; border:3px solid transparent; border-radius:1rem; overflow:hidden; }
 .tsg-roster button:is(:hover,[aria-pressed=true]) { border-color:var(--ink); background:var(--go); }
 .tsg-roster img { width:100%; }
+@media(max-width:460px) { .tsg-roster { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .tsg-keys { text-align: center; color: #fff; font-size: 0.95rem; font-weight: 700; paint-order: stroke fill; -webkit-text-stroke: 4px var(--ink); }
 .tsg-keys kbd { display: inline-block; min-width: 1.6rem; margin: 0 0.12rem; padding: 0.05rem 0.4rem; border: 2px solid var(--ink); border-radius: 0.45rem; background: var(--cream); color: var(--ink); font: inherit; font-size: 0.85rem; text-align: center; -webkit-text-stroke: 0; }
 .tsg-if-touch { display: none; }
