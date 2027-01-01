@@ -4,7 +4,7 @@ import { Simulation } from "./simulation";
 import { Autopilot } from "./autopilot";
 import { speedAt, difficultyAt } from "./config";
 
-it("awards six checkpoints once and continues into endless mode", () => {
+it("awards seven checkpoints once and continues into endless mode", () => {
   LEVELS.forEach((level,i) => {
     expect(levelAt(level.start)).toBe(i);
     expect(speedAt(level.start)).toBeGreaterThan(speedAt(level.start-1));
@@ -12,12 +12,12 @@ it("awards six checkpoints once and continues into endless mode", () => {
   });
   const sim = new Simulation(42), pilot = new Autopilot();
   while (sim.d < FINISH + 50 && !sim.dead) { pilot.update(sim); sim.step(); }
-  expect(sim.events.filter(e=>e.type==="checkpoint").map(e=>e.detail)).toEqual([1,2,3,4,5,6]);
+  expect(sim.events.filter(e=>e.type==="checkpoint").map(e=>e.detail)).toEqual([1,2,3,4,5,6,7]);
   expect(sim.dead).toBe(false);
 });
 
-it("connects six stages without gaps",()=>{
-  expect(LEVELS.map(l=>l.end-l.start)).toEqual([300,400,600,700,1000,1200]);
+it("connects seven stages without gaps",()=>{
+  expect(LEVELS.map(l=>l.end-l.start)).toEqual([300,400,600,700,1000,1200,1400]);
   LEVELS.forEach((l,i)=>expect(l.start).toBe(i ? LEVELS[i-1].end : 0));
-  expect(FINISH).toBe(4200);
+  expect(FINISH).toBe(5600);
 });

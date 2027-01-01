@@ -11,7 +11,7 @@ import { Engine } from "./engine";
 import { attachInput } from "./input";
 import GameCanvas, { preloadModels, type RenderProbe } from "./render/GameCanvas";
 import { useGame } from "./state/store";
-import { FlightResult, LevelComplete } from "./ui/LevelComplete";
+import { PracticeResult, LevelComplete } from "./ui/LevelComplete";
 import { Hud } from "./ui/Hud";
 import { Menu } from "./ui/Menu";
 import { LeaderboardPanel } from "./ui/Leaderboard";
@@ -151,10 +151,10 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
       </div>
       {(phase === "running" || phase === "paused") && <Hud engine={engine} />}
       {phase === "menu" && <Menu engine={engine} homeHref={homeHref} />}
-      {phase === "cleared" && !engine.practiceFlight && <LevelComplete engine={engine} />}
-      {(phase === "over" || phase === "cleared") && engine.practiceFlight && <FlightResult engine={engine} />}
+      {phase === "cleared" && !engine.practice && <LevelComplete engine={engine} />}
+      {(phase === "over" || phase === "cleared") && engine.practice && <PracticeResult engine={engine} />}
       {phase === "paused" && !panel && <PauseMenu engine={engine} />}
-      {phase === "over" && !engine.practiceFlight && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
+      {phase === "over" && !engine.practice && <div hidden={!!panel}><GameOver engine={engine} capture={capture} allowDownload={allowDownload} /></div>}
       {panel === "settings" && <SettingsPanel />}
       {panel === "leaderboard" && <LeaderboardPanel />}
       {(flags.debug || settings.showStats) && <StatsOverlay probe={probe} />}

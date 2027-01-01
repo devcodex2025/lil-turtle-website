@@ -49,9 +49,9 @@ export function Hud({ engine }: { engine: Engine }) {
       raf = requestAnimationFrame(loop);
       const { sim } = engine;
       write(score.current, Math.floor(sim.score).toLocaleString("en-US"));
-      write(distance.current, `${Math.floor(sim.d - (engine.practiceFlight ? FLIGHT_START : 0)).toLocaleString("en-US")} m`);
+      write(distance.current, `${Math.floor(sim.d - (engine.practice?.start ?? 0)).toLocaleString("en-US")} m`);
       const index = levelAt(sim.d), stage = LEVELS[index];
-      write(level.current,engine.practiceFlight ? "Flight practice" : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
+      write(level.current,engine.practice ? (engine.practice.ride === "plane" ? "Flight practice" : "Lagoon practice") : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
       if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
       write(coins.current, String(sim.coins));
       if (shownCoin !== sim.lastCoin) {

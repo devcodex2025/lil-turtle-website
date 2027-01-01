@@ -1,5 +1,5 @@
 import { COINS } from "./coins";
-import { FLIGHT_START, LEVELS } from "./levels";
+import { FLIGHT_START, inFlight, LAGOON, LEVELS } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
 import {
@@ -78,7 +78,15 @@ export class TrackGenerator {
       if (target > level.end-9 && target < level.end+22) target = level.end+22;
     }
 
-    if (target >= FLIGHT_START) {
+    if (previous < LAGOON.start && target >= LAGOON.start) {
+      // Replay the original centre launch. Even at full Turbo the rider
+      // lands before the first row, and the side lanes can bypass the pad.
+      this.ramps.push(LAGOON.start + T.firstRamp);
+      target = LAGOON.start + 60;
+      this.lastWasHole = false;
+      this.rowsSinceHazard = 0;
+      this.placeRow(target, ["rock", null, "rock"], 0);
+    } else if (inFlight(target)) {
       // Start with a climb and a dive, then mix in lane changes. No ground gaps.
       const lesson = target < FLIGHT_START + 63;
       const lane = lesson ? this.routeLane : this.stepRoute(difficulty);
@@ -193,7 +201,7 @@ export class TrackGenerator {
     }
     const centre = index * L + L / 2;
     // Snapping a ground hazard to a segment centre can push it past takeoff.
-    if (centre >= FLIGHT_START) {
+    if (inFlight(centre)) {
       this.addObstacleRow(target,difficulty);
       return;
     }
@@ -258,7 +266,7 @@ export class TrackGenerator {
     const coins = rng.chance(0.8);
     const pitch = Math.max(1.5, speedAt(previous) * 0.1);
 
-    if (coins && step.d >= FLIGHT_START && step.action !== "free") {
+    if (coins && inFlight(step.d) && step.action !== "free") {
       const direction = step.action === "jump" ? 1 : -1;
       for (let i = -2; i <= 2; i++) {
         this.addPickup("coin", step.lane, step.d + i * pitch, 0.8 + direction * (1.9 - 0.34 * i * i));

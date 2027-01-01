@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { FLIGHT_START, FINISH } from "./levels";
+import { FLIGHT_START, FLIGHT } from "./levels";
 import { Simulation } from "./simulation";
 import type { Action, ObstacleType } from "./types";
 
@@ -37,10 +37,10 @@ it("requires the marked direction and lateral steering at full height towers", (
 it("starts with a climb and dive and has no airborne gaps or ramps", () => {
   for (let seed=1;seed<=100;seed++) {
     const { track } = new Simulation(seed);
-    track.update(FINISH+200,FLIGHT_START);
+    track.update(FLIGHT.end,FLIGHT_START);
     expect(track.route.slice(0,2).map(step=>step.action), "seed " + seed).toEqual(["jump","slide"]);
-    expect(track.segments.every(s=>!s.hole || s.hole.to < FLIGHT_START)).toBe(true);
-    expect(track.ramps).toEqual([]);
+    expect(track.segments.every(s=>!s.hole || s.hole.to < FLIGHT_START || s.hole.from >= FLIGHT.end)).toBe(true);
+    expect(track.ramps.every(end=>end >= FLIGHT.end)).toBe(true);
     expect(track.pickups.some(p=>p.y < 0)).toBe(true);
   }
 });

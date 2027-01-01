@@ -1,5 +1,5 @@
 import { COINS } from "./coins";
-import { CHECKPOINT_BONUS, FLIGHT_START, LEVELS, levelAt } from "./levels";
+import { CHECKPOINT_BONUS, FLIGHT_START, inFlight, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
 import {
@@ -87,7 +87,7 @@ export class Simulation {
   }
 
   get flying(): boolean {
-    return this.d >= FLIGHT_START;
+    return inFlight(this.d);
   }
 
   get sliding(): boolean {
@@ -146,7 +146,13 @@ export class Simulation {
     this.d += this.speed * DT;
     this.x += (this.lane * CONFIG.track.laneWidth - this.x) * (1 - Math.exp(-P.laneResponse * DT));
     if (this.flying) this.stepFlight();
-    else this.stepVertical();
+    else {
+      if (inFlight(this.prevD)) {
+        this.grounded = true;
+        this.y = this.vy = this.jumpBuffer = this.slideBuffer = 0;
+      }
+      this.stepVertical();
+    }
     this.stepFlow();
     this.score += this.speed * DT * S.perMetre * this.multiplier;
 

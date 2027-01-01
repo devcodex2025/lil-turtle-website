@@ -168,6 +168,13 @@ export class Effects {
         }
         break;
       case "skate":
+        if (location === "lagoon") {
+          for (const edge of [-1,1]) {
+            this.spawn("puff",COLORS.dust,x+edge*0.44,y+0.06,z+0.54,
+              edge*(1+r())*speed,1.15*speed,0.8,0.32,0.35,{grow:1.2,alpha:0.45});
+          }
+          break;
+        }
         this.spawn("spark", r() < 0.55 ? COLORS.ember : COLORS.spark, x+side*0.44,y+0.055,z+0.6,
           side*r()*2, (0.9+r()*1.9)*speed, 2, 0.23*speed, 0.29, {gravity:16});
         break;

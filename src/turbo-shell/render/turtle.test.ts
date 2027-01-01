@@ -45,13 +45,13 @@ it("folds the torso and neck, bends knees and keeps both feet planted", () => {
   rig.dispose();
 });
 
-it("runs in Palm Bay and rolls onto the skateboard at 300 m", () => {
+it("equips the rocket skate in Coral City and Classic Lagoon", () => {
   const {rig,sim,frame} = setup();
   const deck = rig.root.getObjectByName("skate")!;
-  for (const d of [0,299.99,300,699.99,700,1300,2000,3400]) {
+  for (const d of [0,299.99,300,699.99,700,1300,2000,3400,4199.99,4200,5601]) {
     sim.d = d;
     frame();
-    expect(deck.visible).toBe(d>=300 && d<700);
+    expect(deck.visible).toBe((d>=300 && d<700) || d>=4200);
   }
   rig.dispose();
 });

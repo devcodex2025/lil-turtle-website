@@ -18,7 +18,7 @@ export function PauseMenu({ engine }: { engine: Engine }) {
       <div className="grid gap-3">
         <CoinCollection counts={engine.sim.coinCounts} />
         <Button tone="go" data-autofocus data-testid="resume" onClick={() => engine.resume()}>Resume</Button>
-        <Button data-testid="restart" onClick={() => engine.start(engine.practiceFlight)}>Restart</Button>
+        <Button data-testid="restart" onClick={() => engine.start(engine.practice)}>Restart</Button>
         <Button onClick={() => setPanel("settings")}>Settings</Button>
         <Button data-testid="quit" onClick={() => engine.toMenu()}>Main menu</Button>
       </div>

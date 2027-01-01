@@ -1,13 +1,13 @@
 import { afterEach, expect, it } from "vitest";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT_START } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, LAGOON } from "./core/levels";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
 import { summarize, toReplay, verifyReplay } from "./core/replay";
 
 afterEach(()=>useGame.setState({phase:"menu",panel:null}));
 
-it("stops once at all six checkpoints and resumes with the same replay",()=>{
+it("stops once at all seven checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
@@ -42,13 +42,13 @@ it("leaves approaches and exits clear even around bridges and ramps",()=>{
 it("keeps flight practice separate from personal records and the next race",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   const {records, runs} = useGame.getState();
-  engine.start(true);
-  expect(engine.distance).toBe(FLIGHT_START);
+  engine.start(FLIGHT);
+  expect(engine.distance).toBe(FLIGHT.start);
   for (let i=0;i<1000 && useGame.getState().phase==="running";i++) engine.frame(0.1);
-  expect(engine.distance).toBeGreaterThanOrEqual(FINISH);
+  expect(Math.floor(engine.distance)).toBe(FLIGHT.end);
   expect(useGame.getState().phase).toBe("cleared");
   engine.autopilot = null;
-  engine.start(true);
+  engine.start(FLIGHT);
   for (let i=0;i<100;i++) engine.frame(0.1);
   expect(useGame.getState().phase).toBe("over");
   expect(useGame.getState().lastRun).toBeNull();
@@ -57,5 +57,23 @@ it("keeps flight practice separate from personal records and the next race",()=>
   engine.toMenu();
   engine.start();
   expect(engine.distance).toBe(0);
-  expect(engine.practiceFlight).toBe(false);
+  expect(engine.practice).toBeNull();
+});
+
+
+it("starts lagoon practice at the original launch pad and stops at the seventh finish",()=>{
+  const engine = new Engine({seed:42,autopilot:true});
+  const {records,runs} = useGame.getState();
+  engine.start(LAGOON);
+  expect(engine.distance).toBe(LAGOON.start);
+  expect(engine.sim.flying).toBe(false);
+  let ramps = 0;
+  engine.subscribe(events=>{ramps += events.filter(e=>e.type==="ramp").length;});
+  for (let i=0;i<1000 && useGame.getState().phase==="running";i++) engine.frame(0.1);
+  expect(ramps).toBeGreaterThan(0);
+  expect(Math.floor(engine.distance)).toBe(LAGOON.end);
+  expect(useGame.getState().phase).toBe("cleared");
+  expect(useGame.getState().records).toEqual(records);
+  expect(useGame.getState().runs).toBe(runs);
+  engine.toMenu();
 });

@@ -1,6 +1,6 @@
 import { airGate } from "./airplane";
 import { CoinPool } from "./coins";
-import { FLIGHT_START, LEVELS } from "../core/levels";
+import { inFlight, LEVELS } from "../core/levels";
 import { landmarks, snowDrift, type Location } from "./locations";
 import { launchPad } from "./skate";
 import * as THREE from "three";
@@ -184,7 +184,7 @@ export class WorldView {
       this.source = sim;
     }
     const location = LEVELS[stage].location;
-    if (location !== "jungle" && !this.scenery.has(location)) {
+    if (location !== "jungle" && location !== "lagoon" && !this.scenery.has(location)) {
       this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
     }
     const flying = location === "sky";
@@ -201,7 +201,7 @@ export class WorldView {
     this.bridges.begin();
     rotation.identity();
     for (const o of sim.track.obstacles) {
-      if (o.broken || flying !== (o.d >= FLIGHT_START)) continue;
+      if (o.broken || flying !== inFlight(o.d)) continue;
       if (flying) {
         // Remove gates immediately after clearance so they cannot mask the camera.
         if (o.d >= distance - 1.15) this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
@@ -228,7 +228,7 @@ export class WorldView {
     this.coins.begin();
     this.orbs.begin();
     for (const p of sim.track.pickups) {
-      if (p.taken || p.d - distance > 110 || flying !== (p.d >= FLIGHT_START)) continue;
+      if (p.taken || p.d - distance > 110 || flying !== inFlight(p.d)) continue;
       const coin = p.type === "coin";
       const spin = time * (coin ? 3.2 : 2.2) + p.d * 0.35;
       // Linger face-on, then flip through the thin edge quickly.

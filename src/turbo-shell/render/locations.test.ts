@@ -6,9 +6,9 @@ import { OBSTACLES } from "../core/types";
 import { landmarks, snowDrift } from "./locations";
 
 it("keeps level scenery clear of the entire playable corridor", () => {
-  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(6);
+  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(7);
   for (const {location} of LEVELS) {
-    if (location==="jungle") continue;
+    if (location==="jungle" || location==="lagoon") continue;
     for (const i of [0,1]) {
       const g=landmarks(location,i);
       const p=g.attributes.position;

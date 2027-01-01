@@ -1,4 +1,4 @@
-import { FINISH, FLIGHT_START, levelAt } from "./core/levels";
+import { FINISH, type FLIGHT, type LAGOON, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
 import { summarize } from "./core/replay";
@@ -26,7 +26,7 @@ export class Engine {
   travelled = 0;
   /** Seconds of un-paused time. */
   time = 0;
-  practiceFlight = false;
+  practice: typeof FLIGHT | typeof LAGOON | null = null;
   autopilot: Autopilot | null = null;
 
   private accumulator = 0;
@@ -47,20 +47,20 @@ export class Engine {
   }
 
   /** Starts, or restarts, with completely fresh state. */
-  start(practiceFlight = false): void {
-    this.practiceFlight = practiceFlight;
+  start(practice: Engine["practice"] = null): void {
+    this.practice = practice;
     this.sim = new Simulation(this.fixedSeed ?? randomSeed());
     if (this.autopilot) this.autopilot = new Autopilot({ useTurbo: true });
     this.accumulator = this.crash = this.distance = this.x = this.y = this.travelled = 0;
     this.ease = 1;
-    if (practiceFlight) {
+    if (practice) {
       const { sim } = this;
-      sim.track.update(FLIGHT_START + CONFIG.track.ahead, FLIGHT_START);
-      sim.prevD = sim.d = this.distance = FLIGHT_START;
-      sim.grounded = false;
+      sim.track.update(practice.start + CONFIG.track.ahead, practice.start);
+      sim.prevD = sim.d = this.distance = practice.start;
+      sim.grounded = !sim.flying;
       sim.lane = sim.track.route[0].lane;
       sim.prevX = sim.x = this.x = sim.lane * CONFIG.track.laneWidth;
-      // Allow a moment to read the opening gates in a standalone flight.
+      // Allow a moment to read the course before accelerating.
       this.ease = 0;
     }
     useGame.setState({ phase: "running", panel: null, lastRun: null });
@@ -80,7 +80,7 @@ export class Engine {
   }
 
   toMenu(): void {
-    this.practiceFlight = false;
+    this.practice = null;
     this.sim = new Simulation(this.fixedSeed ?? 20251204);
     this.accumulator = this.crash = this.distance = this.x = this.y = this.travelled = 0;
     useGame.setState({ phase: "menu", panel: null });
@@ -132,7 +132,7 @@ export class Engine {
   private stepCrash(dt: number): void {
     this.crash += dt;
     if (this.crash < CRASH_TIME || !this.sim.cause) return;
-    if (this.practiceFlight) useGame.getState().setPhase("over");
+    if (this.practice) useGame.getState().setPhase("over");
     else useGame.getState().finishRun(summarize(this.sim), this.sim.cause);
   }
 }

@@ -119,7 +119,7 @@ function createTerrain(): THREE.MeshStandardMaterial {
     patch: (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nuniform int uStage; varying float vWave; attribute float aRuins;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;\n" + WAVE_VERTEX);
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nif (uStage != 0 && uStage != 6 && abs(position.x)>4.2) { transformed.y = uStage == 2 ? min(0.52,(abs(position.x)-4.2)*0.24) : 0.; }\nvGround = transformed;\nvRuins = aRuins;\nvUp = normal;\n" + WAVE_VERTEX);
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\nuniform sampler2D uNoise; uniform float uTime; uniform int uStage; varying float vWave;\nvarying vec3 vGround;\nvarying float vRuins;\nvarying vec3 vUp;")
         .replace("#include <color_fragment>", /* glsl */ `
@@ -174,7 +174,10 @@ function createTerrain(): THREE.MeshStandardMaterial {
           lagoon = mix(lagoon, mix(vec3(1.),vec3(1.,0.21,0.025),step(1.,mod(g.y,2.))),stripe);
           lagoon += vec3(0.58,0.85,1.)*smoothstep(0.82,0.98,crest + swell*0.15);
           float surface = smoothstep(-0.2,-0.01,vGround.y);
-          if (uStage == 1) {
+          float channel = (1.-smoothstep(3.82,4.28,ax+wob*0.14))*smoothstep(-0.12,-0.01,vGround.y);
+          if (uStage == 6) {
+            ground = mix(ground,lagoon,channel);
+          } else if (uStage == 1) {
             vec3 street = vec3(0.145,0.17,0.235)*(0.82+0.35*fine.g);
             float dash = (1.-smoothstep(0.035,0.064,abs(ax-1.2)))*step(2.,mod(g.y,4.));
             street = mix(street,vec3(1.,0.77,0.28),dash);
@@ -197,7 +200,7 @@ function createTerrain(): THREE.MeshStandardMaterial {
         `)
         .replace("#include <roughnessmap_fragment>", `
           #include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor,0.18,uStage == 3 ? surface : 0.0);
+          roughnessFactor = mix(roughnessFactor,0.18,uStage == 3 ? surface : uStage == 6 ? channel : 0.0);
         `)
         .replace("#include <normal_fragment_maps>", /* glsl */ `
           vec2 hx = vec2(texture2D(uNoise, (vGround.xz + vec2(0.06, 0.0)) / 2.5).r - texture2D(uNoise, (vGround.xz - vec2(0.06, 0.0)) / 2.5).r,

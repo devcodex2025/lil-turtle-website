@@ -7,7 +7,7 @@ import type { LEVELS } from "../core/levels";
 export type Location = typeof LEVELS[number]["location"];
 
 // Batch each stretch into a single draw. Decorations stay outside the three lanes.
-export function landmarks(location: Exclude<Location,"jungle">, variant: number) {
+export function landmarks(location: Exclude<Location,"jungle" | "lagoon">, variant: number) {
   const parts: T.BufferGeometry[] = [];
   const rng = new Rng(823+variant*67);
   function put(geometry:T.BufferGeometry, color:string, x:number,y:number,z:number) {
