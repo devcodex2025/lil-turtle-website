@@ -1,3 +1,4 @@
+import { COINS } from "../core/coins";
 import { swell } from "./waves";
 import * as THREE from "three";
 import { LEVELS, levelAt } from "../core/levels";
@@ -186,10 +187,12 @@ export class Effects {
       for (let i = 0; i < Math.ceil(n * k); i++) f();
     };
     switch (e.type) {
-      case "coin":
-        this.spawn("ring", COLORS.coin, e.x, e.y, z, 0, 0, 0, 0.5, 0.28, { grow: 5 });
-        burst(5, () => this.spawn("glow", COLORS.coin, e.x, e.y, z, (r() - 0.5) * 5, r() * 4, -r() * 6 - 2, 0.28, 0.4, { gravity: 9 }));
+      case "coin": {
+        const glow = typeof e.detail === "number" ? COINS[e.detail].glow : COLORS.coin;
+        this.spawn("ring", glow, e.x, e.y, z, 0, 0, 0, 0.5, 0.28, { grow: 5 });
+        burst(5, () => this.spawn("glow", glow, e.x, e.y, z, (r() - 0.5) * 5, r() * 4, -r() * 6 - 2, 0.28, 0.4, { gravity: 9 }));
         break;
+      }
       case "energy":
         this.spawn("ring", COLORS.energy, e.x, e.y, z, 0, 0, 0, 0.8, 0.4, { grow: 7 });
         burst(12, () => this.spawn("glow", COLORS.energy, e.x, e.y, z, (r() - 0.5) * 7, r() * 5, -r() * 8, 0.36, 0.55));

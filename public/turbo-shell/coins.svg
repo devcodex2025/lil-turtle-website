@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1152" height="192" viewBox="0 0 600 100">
+  <defs>
+    <linearGradient id="rim" x2=".42" y2="1">
+      <stop stop-color="#fffac4"/><stop offset=".28" stop-color="#ffbf21"/>
+      <stop offset=".48" stop-color="#fff695"/><stop offset=".77" stop-color="#cc6810"/><stop offset="1" stop-color="#ffda44"/>
+    </linearGradient>
+    <linearGradient id="sol" x2=".35" y2="1">
+      <stop stop-color="#00ffa3"/><stop offset=".5" stop-color="#32bdf5"/><stop offset="1" stop-color="#aa4aff"/>
+    </linearGradient>
+    <g id="medal">
+      <circle cx="50" cy="50" r="48.5" fill="url(#rim)" stroke="#512808" stroke-width="3"/>
+      <circle cx="50" cy="50" r="40" stroke="#713500" stroke-width="2"/>
+      <path d="M15 24Q25 9 46 6" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+    </g>
+  </defs>
+  <!-- Lil Turtle -->
+  <use xlink:href="#medal" fill="#05654e"/>
+  <g stroke="#0c231f" stroke-width="3" stroke-linejoin="round">
+    <path fill="#97e56a" d="M20 57Q20 31 49 31Q74 30 77 48Q87 68 63 77Q28 87 20 57Z"/>
+    <path fill="#f54e99" d="M33 37Q23 29 27 19L41 27L39 14Q54 19 58 29L64 21Q70 30 63 37L51 34L44 39Z"/>
+    <ellipse cx="39" cy="50" rx="8" ry="10" fill="#fff"/>
+    <ellipse cx="67" cy="49" rx="5" ry="8" fill="#fff"/>
+    <path fill="#f96980" d="M36 63Q52 67 68 61Q55 84 36 63Z"/>
+  </g>
+  <g fill="#102923"><ellipse cx="42" cy="52" rx="5" ry="7"/><ellipse cx="69" cy="51" rx="3.5" ry="6"/></g>
+  <circle cx="40" cy="49" r="2" fill="white"/>
+  <!-- Solana -->
+  <g transform="translate(100)">
+    <use xlink:href="#medal" fill="#130e23"/>
+    <path fill="url(#sol)" d="M21 38L32 26H79L68 38ZM21 44H68L79 56H32ZM21 74L32 62H79L68 74Z"/>
+  </g>
+  <!-- Bitcoin -->
+  <g transform="translate(200)">
+    <use xlink:href="#medal" fill="#f48609"/>
+    <path transform="rotate(14 50 50)" fill="#fff" fill-rule="evenodd" d="M29 28H40V19H46V28H52V19H58V28C75 29 75 45 65 49C79 53 75 72 58 72V81H52V72H46V81H40V72H29V65H35V35H29ZM46 35V46C64 47 64 34 46 35ZM46 53V65C68 67 68 51 46 53Z"/>
+  </g>
+  <!-- Ethereum -->
+  <g transform="translate(300)">
+    <use xlink:href="#medal" fill="#4859ca"/>
+    <path fill="white" d="M50 15L28 51L50 63ZM28 55L50 85V68Z"/>
+    <path fill="#b9d7ff" d="M50 15L72 51L50 63ZM72 55L50 85V68Z"/>
+    <path fill="#748af4" d="M28 51L50 41L72 51L50 63Z"/>
+    <path fill="#273990" d="M50 41L72 51L50 63Z"/>
+  </g>
+  <!-- Dogecoin -->
+  <g transform="translate(400)">
+    <use xlink:href="#medal" fill="#b48724"/>
+    <path fill="#fff8d7" fill-rule="evenodd" d="M32 24H49C86 24 86 76 49 76H32V54H24V46H32ZM43 33V46H56V54H43V67H49C71 67 71 33 49 33Z"/>
+  </g>
+  <!-- Litecoin -->
+  <g transform="translate(500)">
+    <use xlink:href="#medal" fill="#2375ba"/>
+    <path fill="white" d="M45 23H59L52 44L64 40L61 49L49 53L45 65H72L69 76H28L34 57L25 60L28 51L37 48Z"/>
+  </g>
+</svg>

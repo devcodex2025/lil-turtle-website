@@ -63,7 +63,7 @@ export function Icon({ name }: { name: keyof typeof PATHS }) {
   );
 }
 
-/** Six-plate shell emblem: logo letter, Turbo button and coin counter share it. */
+/** Six-plate shell emblem: logo letter and Turbo button share it. */
 export function ShellMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="-50 -50 100 100" className={className} aria-hidden="true">

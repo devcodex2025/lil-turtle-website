@@ -1,3 +1,4 @@
+import { CoinPool } from "./coins";
 import { LEVELS } from "../core/levels";
 import { landmarks, snowDrift, type Location } from "./locations";
 import { launchPad } from "./skate";
@@ -135,7 +136,7 @@ export class WorldView {
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<ObstacleType, DynamicProps>;
   private readonly drift: DynamicProps;
-  private readonly coins: DynamicProps;
+  private readonly coins: CoinPool;
   private readonly orbs: DynamicProps;
   private readonly bridges: DynamicProps;
   private readonly ramps = Array.from({length: 6}, launchPad);
@@ -147,7 +148,7 @@ export class WorldView {
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
     library.snow_drift = [{geometry:snowDrift(),material:"solid"}];
     this.drift = dyn("snow_drift",30);
-    this.coins = dyn("coin", 96);
+    this.coins = new CoinPool(this.root);
     this.orbs = dyn("energy", 10, false);
     this.root.add(...this.ramps);
     this.bridges = dyn("bridge", 8);
@@ -212,10 +213,14 @@ export class WorldView {
       if (p.taken || p.d - distance > 110) continue;
       const coin = p.type === "coin";
       const spin = time * (coin ? 3.2 : 2.2) + p.d * 0.35;
-      rotation.setFromEuler(euler.set(0, spin, 0));
+      // Linger face-on, then flip through the thin edge quickly.
+      const yaw = coin ? spin - 0.41 * Math.sin(2 * spin) : spin;
+      rotation.setFromEuler(euler.set(coin ? -0.2 : 0, yaw, 0));
       const pulse = coin ? 1 : 1.05 + 0.1 * Math.sin(time * 6);
       position.set(p.lane * LANE, p.y + 0.07 * Math.sin(time * 3 + p.d), distance - p.d);
-      (coin ? this.coins : this.orbs).add(matrix.compose(position, rotation, scale.setScalar(pulse)));
+      matrix.compose(position, rotation, scale.setScalar(pulse));
+      if (coin) this.coins.add(matrix, p.coinIndex);
+      else this.orbs.add(matrix);
     }
     this.coins.end();
     this.orbs.end();
@@ -267,6 +272,7 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.coins.dispose();
     for (const meshes of this.scenery.values()) for (const g of meshes) g.dispose();
     for (const pad of this.ramps) pad.traverse(o => {
       if (o instanceof THREE.Mesh) { o.geometry.dispose(); o.material.dispose(); }

@@ -6,6 +6,7 @@ import { CONFIG } from "../core/config";
 import type { GameEvent } from "../core/types";
 import type { Engine } from "../engine";
 import { useGame } from "../state/store";
+import { CoinIcon } from "./Coins";
 import { Icon, ShellMark } from "./primitives";
 
 const TOASTS: Partial<Record<GameEvent["type"], (e: GameEvent) => string>> = {
@@ -30,12 +31,14 @@ export function Hud({ engine }: { engine: Engine }) {
   const multiplier = useRef<HTMLSpanElement>(null);
   const turbo = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const [coinIndex, setCoinIndex] = useState(engine.sim.lastCoin);
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const novice = useGame((s) => s.runs < 2);
 
   useEffect(() => {
     let raf = 0;
+    let shownCoin = -1;
     const cache = new Map<HTMLElement, string>();
     const write = (el: HTMLElement | null, text: string) => {
       if (!el || cache.get(el) === text) return;
@@ -51,6 +54,10 @@ export function Hud({ engine }: { engine: Engine }) {
       write(level.current,sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`);
       if (progress.current) progress.current.value = (sim.d-stage.start)/(stage.end-stage.start);
       write(coins.current, String(sim.coins));
+      if (shownCoin !== sim.lastCoin) {
+        shownCoin = sim.lastCoin;
+        setCoinIndex(shownCoin);
+      }
       write(multiplier.current, `×${sim.multiplier}`);
       const active = sim.turbo > 0;
       const fill = active ? sim.turbo / CONFIG.turbo.duration : sim.charge / CONFIG.turbo.max;
@@ -114,7 +121,7 @@ export function Hud({ engine }: { engine: Engine }) {
           </div>
           <div className="tsg-hud-row">
             <span ref={distance} data-testid="distance">0 m</span>
-            <span className="flex items-center gap-1.5"><i className="tsg-coin" /><span ref={coins} data-testid="coins">0</span></span>
+            <span className="flex items-center gap-1.5"><CoinIcon index={coinIndex} /><span ref={coins} data-testid="coins">0</span></span>
           </div>
         </div>
         <div className="tsg-stage">

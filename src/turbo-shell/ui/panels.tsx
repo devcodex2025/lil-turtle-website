@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Engine } from "../engine";
+import { CoinCollection } from "./Coins";
 import { SubmitRun } from "./Leaderboard";
 import { FINISH, LEVELS, levelAt } from "../core/levels";
 import type { QualityName } from "../render/quality";
@@ -15,6 +16,7 @@ export function PauseMenu({ engine }: { engine: Engine }) {
   return (
     <Dialog title="Paused">
       <div className="grid gap-3">
+        <CoinCollection counts={engine.sim.coinCounts} />
         <Button tone="go" data-autofocus data-testid="resume" onClick={() => engine.resume()}>Resume</Button>
         <Button data-testid="restart" onClick={() => engine.start()}>Restart</Button>
         <Button onClick={() => setPanel("settings")}>Settings</Button>
@@ -81,6 +83,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
           <div><dt>Smashed</dt><dd>{run.smashed}</dd></div>
           <div><dt>Best ×</dt><dd>{run.bestMultiplier}</dd></div>
         </dl>
+        <CoinCollection counts={engine.sim.coinCounts} />
         <SubmitRun engine={engine} />
         <Button tone="go" data-autofocus data-testid="play-again" className="tsg-btn-big" onClick={() => engine.start()}>Play again</Button>
         <div className="flex items-stretch gap-3">

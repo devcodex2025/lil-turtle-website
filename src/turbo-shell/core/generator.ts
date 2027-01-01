@@ -1,3 +1,4 @@
+import { COINS } from "./coins";
 import { LEVELS } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
@@ -43,6 +44,7 @@ export class TrackGenerator {
   private lastRow: number = T.introClear;
   private routeLane: Lane = 0;
   private rowCount = 0;
+  private coinTrail = 0;
   private rowsSinceEnergy = 0;
   private rowsSinceHazard = 0;
   private lastWasHole = false;
@@ -258,11 +260,14 @@ export class TrackGenerator {
         this.addPickup("coin", step.lane, step.from + 1.4 - i * pitch, step.action === "slide" ? 0.45 : 0.7);
       }
     }
+    // Change the artwork once per trail without consuming any gameplay RNG.
+    if (coins) this.coinTrail = (this.coinTrail + 1) % COINS.length;
     if (energy) this.addPickup("energy", step.lane, previous + room * 0.36, 0.95);
   }
 
   private addPickup(type: Pickup["type"], lane: Lane, d: number, y: number): void {
-    this.pickups.push({ id: this.nextId++, type, lane, d, y, taken: false });
+    const pickup = { id: this.nextId++, lane, d, y, taken: false };
+    this.pickups.push(type === "coin" ? { ...pickup, type, coinIndex: this.coinTrail } : { ...pickup, type });
   }
 }
 

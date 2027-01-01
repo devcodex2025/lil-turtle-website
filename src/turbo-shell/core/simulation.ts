@@ -1,3 +1,4 @@
+import { COINS } from "./coins";
 import { CHECKPOINT_BONUS, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
@@ -49,6 +50,8 @@ export class Simulation {
   turboBlend = 0;
 
   coins = 0;
+  readonly coinCounts = COINS.map(() => 0);
+  lastCoin = 0;
   orbs = 0;
   smashed = 0;
   nearMisses = 0;
@@ -263,9 +266,11 @@ export class Simulation {
       p.taken = true;
       if (p.type === "coin") {
         this.coins++;
+        this.coinCounts[p.coinIndex]++;
+        this.lastCoin = p.coinIndex;
         this.score += S.perCoin * this.multiplier;
         this.addFlow(S.flowPerCoin);
-        this.emitAt("coin", px, p.y, p.d);
+        this.emitAt("coin", px, p.y, p.d, p.coinIndex);
       } else {
         this.orbs++;
         const ready = this.charge >= TB.max;

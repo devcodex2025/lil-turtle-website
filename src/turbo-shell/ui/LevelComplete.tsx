@@ -1,3 +1,4 @@
+import { CoinCollection } from "./Coins";
 import { CHECKPOINT_BONUS, FINISH, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
 import type { Engine } from "../engine";
 import { Button, Dialog, Icon } from "./primitives";
@@ -18,6 +19,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
           <span>{coins} coins</span>
           <span>{Math.floor(d).toLocaleString("en-US")} m</span>
         </div>
+        <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
         <Button data-autofocus data-testid="next-level" tone="go" onClick={()=>engine.resume()}>
           {endless ? "Go endless" : "Start level "+(cleared+1)}

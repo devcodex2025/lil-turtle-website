@@ -32,14 +32,13 @@ export interface Obstacle {
   passed: boolean;
 }
 
-export interface Pickup {
+export type Pickup = ({ type: "coin"; coinIndex: number } | { type: "energy" }) & {
   id: number;
-  type: PickupType;
   lane: Lane;
   d: number;
   y: number;
   taken: boolean;
-}
+};
 
 export interface Segment {
   index: number;
@@ -88,6 +87,6 @@ export interface GameEvent {
   x: number;
   y: number;
   d: number;
-  /** Obstacle type for break/death, tier for tierUp. */
+  /** Obstacle type for break/death, tier for tierUp, sprite index for coin. */
   detail?: string | number;
 }

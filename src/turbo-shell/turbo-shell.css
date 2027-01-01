@@ -112,7 +112,16 @@
 .tsg-hud-mult { padding: 0.1rem 0.6rem; border: 3px solid var(--ink); border-radius: 0.8rem; background: var(--go); color: var(--ink); font-family: "Titan One", sans-serif; font-size: 1.35rem; }
 [data-turbo="true"] .tsg-hud-mult { background: var(--energy); }
 .tsg-hud-row { display: flex; gap: 1.1rem; margin-top: 0.35rem; font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; paint-order: stroke fill; -webkit-text-stroke: 5px var(--ink); }
-.tsg-coin { width: 1.15rem; height: 1.15rem; border: 3px solid var(--ink); border-radius: 50%; background: #ffc02e; }
+.tsg-coin { display:block; width:1.65rem; height:1.65rem; border-radius:50%; flex:none; background-repeat:no-repeat; box-shadow:0 2px 0 #442307; }
+.tsg-collection { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.25rem; padding:0; margin:0; list-style:none; }
+.tsg-collection li { display:flex; flex-direction:column; align-items:center; gap:.18rem; font-size:clamp(.52rem,1.9vw,.7rem); font-weight:800; line-height:1.25; }
+.tsg-collection strong { font:1rem "Titan One",sans-serif; font-variant-numeric:tabular-nums; }
+.tsg-collection .tsg-coin { width:2rem; height:2rem; margin-bottom:.18rem; }
+.tsg-collection [data-found=false] .tsg-coin { filter:grayscale(.7); opacity:.6; }
+@media(max-width:370px), (min-aspect-ratio:1/1) and (max-height:520px) {
+  .tsg-collection { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+  .tsg-collection li { font-size:.6rem; }
+}
 .tsg-toast { position: absolute; top: 21%; left: 50%; font-family: "Titan One", sans-serif; font-size: clamp(1.7rem, 5vw, 2.7rem); white-space: nowrap; color: var(--go); paint-order: stroke fill; -webkit-text-stroke: 0.2em var(--ink); animation: tsg-toast 900ms ease-out both; }
 @keyframes tsg-toast { 0% { transform: translate(-50%, 40%) scale(0.7) rotate(-3deg); opacity: 0; } 15% { transform: translate(-50%, 0) scale(1.06) rotate(-3deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -55%) scale(1) rotate(-3deg); opacity: 0; } }
 .tsg-hint { position: absolute; bottom: max(1.4rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 0.55rem 1.3rem; border: 4px solid var(--ink); border-radius: 1.1rem; background: var(--cream); color: var(--ink); font-family: "Titan One", sans-serif; font-size: 1.4rem; white-space: nowrap; box-shadow: 0 5px 0 var(--ink); }
