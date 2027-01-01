@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { CATALOGUE, CHARACTERS, characterById } from "./characters";
-import { sanitize } from "../state/storage";
+import { CATALOGUE, CHARACTERS, characterById, dressed } from "./characters";
+import { useGame } from "../state/store";
+import { load, sanitize } from "../state/storage";
 import { createAccessories } from "./accessories";
 
 describe("Lil Turtle roster", () => {
@@ -35,4 +36,19 @@ describe("Lil Turtle roster", () => {
       expect(data.records[0].character).toBe(id);
     }
   });
+});
+
+it("stores only validated accessories and colors separately for every rider",()=>{
+  const {setCharacter,styleRider} = useGame.getState();
+  setCharacter("wizard");
+  styleRider({hat:"crown",moustache:true,skin:"Lilac"});
+  setCharacter("mini-4");
+  styleRider({skin:"Mango",shades:false});
+  const saved = load();
+  expect(dressed("wizard",saved.wardrobe)).toMatchObject({id:"wizard",hat:"crown",moustache:true,shades:true,skin:"Lilac"});
+  expect(dressed("mini-4",saved.wardrobe)).toMatchObject({skin:"Mango",shades:false});
+  styleRider(null);
+  expect(load().wardrobe["mini-4"]).toBeUndefined();
+  expect(load().wardrobe.wizard?.hat).toEqual("crown");
+  expect(sanitize({wardrobe:{wizard:{...saved.wardrobe.wizard,skin:"bad"},unknown:saved.wardrobe.wizard}}).wardrobe).toEqual({});
 });

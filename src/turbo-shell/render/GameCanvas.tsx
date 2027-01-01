@@ -9,7 +9,7 @@ import type { Engine } from "../engine";
 import { useGame } from "../state/store";
 import { ASSET_URLS, buildLibrary, decodeInlineBuffers, disposeLibrary } from "./assets";
 import { CameraRig } from "./camera";
-import { characterById } from "./characters";
+import { dressed } from "./characters";
 import { Effects } from "./fx";
 import { createMaterials, createSky, PALETTE, shared, SUN } from "./materials";
 import { PerfMonitor } from "./perf";
@@ -160,6 +160,7 @@ function Scene({ engine, quality, onProbe }: { engine: Engine; quality: Quality;
   const stage = useMemo(() => new Stage(turtle.scene, classic.scene, jungle.scene, quality), [turtle, classic, jungle, quality]);
   const perf = useMemo(() => new PerfMonitor(), []);
   const character = useGame((s) => s.character);
+  const wardrobe = useGame(s=>s.wardrobe);
   const resolution = useGame((s) => s.settings.resolution);
 
   const applyDpr = useRef(() => {});
@@ -178,7 +179,7 @@ function Scene({ engine, quality, onProbe }: { engine: Engine; quality: Quality;
     };
   }, [stage, gl, scene, camera, engine]);
 
-  useEffect(() => stage.turtle.wear(characterById(character).loadout), [stage, character]);
+  useEffect(() => stage.turtle.wear(dressed(character,wardrobe)), [stage, character, wardrobe]);
 
   useEffect(
     () =>

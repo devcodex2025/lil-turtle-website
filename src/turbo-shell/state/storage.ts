@@ -1,4 +1,4 @@
-import { characterById, type CharacterId } from "../render/characters";
+import { characterById, readWardrobe, type Wardrobe, type CharacterId } from "../render/characters";
 import { guessQuality, type QualityName } from "../render/quality";
 
 export interface Settings {
@@ -21,6 +21,7 @@ export interface RunRecord {
 }
 export interface SaveData {
   version: 1;
+  wardrobe: Wardrobe;
   character: CharacterId;
   settings: Settings;
   /** Best first, at most MAX_RECORDS. This device only. */
@@ -36,6 +37,7 @@ export function defaultSave(): SaveData {
   return {
     version: 1,
     character: "mini-1",
+    wardrobe: {},
     settings: { quality: guessQuality(), resolution: 1, adaptive: true, music: 0.5, sfx: 0.8, reducedMotion: reduced, showStats: false },
     records: [],
     runs: 0,
@@ -62,6 +64,7 @@ export function sanitize(raw: unknown): SaveData {
   return {
     version: 1,
     character: characterById(o.character).id,
+    wardrobe: readWardrobe(o.wardrobe),
     settings: {
       quality: (["low", "medium", "high", "ultra"] as const).find((q) => q === s.quality) ?? base.settings.quality,
       resolution: num(s.resolution, 0.5, 1, base.settings.resolution),

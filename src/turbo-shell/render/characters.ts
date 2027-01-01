@@ -1,7 +1,16 @@
 import roster from "./roster.json";
 
 export type CharacterId = "bowler" | "wizard" | `${"mini" | "crown"}-${number}`;
-export type Loadout = typeof roster[number];
+export const SKINS = {
+  Original: "#62c58f", Lagoon: "#3ac9ec", Lilac: "#bd8cff", Mango: "#ffb531", Coral: "#ff7281", Lime: "#acd955"
+};
+export const HATS = {
+  mohawk:"Mohawk", "bowler-hat":"Bowler", tophat:"Top hat", "magic-1":"Wizard", "horn-1":"Horns", crown:"Crown"
+};
+export type Loadout = typeof roster[number] & { skin?: keyof typeof SKINS };
+export type Outfit = Pick<Loadout,"skin" | "hat" | "shades" | "moustache">;
+export type Wardrobe = Partial<Record<CharacterId, Outfit>>;
+export const isClassic = (id:string) => id === "bowler" || id === "wizard";
 
 const archive = roster.map(loadout => {
   const [collection, number] = loadout.id.split("-");
@@ -25,3 +34,26 @@ export function characterById(id: unknown) {
   return CATALOGUE.find(c => c.id === id) ?? CHARACTERS[0];
 }
 export const isCharacterId = (id: unknown): id is CharacterId => characterById(id).id === id;
+
+export function dressed(id: CharacterId, wardrobe: Wardrobe): Loadout {
+  return {...characterById(id).loadout,...wardrobe[id]};
+}
+
+function isSkin(value: unknown): value is keyof typeof SKINS {
+  return typeof value === "string" && Object.hasOwn(SKINS,value);
+}
+
+export function readWardrobe(value: unknown): Wardrobe {
+  const result: Wardrobe = {};
+  if (!value || typeof value !== "object") return result;
+  for (const [key,raw] of Object.entries(value)) {
+    if (!isCharacterId(key) || !raw || typeof raw !== "object") continue;
+    const {hat,skin,shades,moustache} = raw;
+    if (typeof hat === "string" && Object.hasOwn(HATS,hat) &&
+        isSkin(skin) &&
+        typeof shades === "boolean" && typeof moustache === "boolean") {
+      result[key] = {hat,skin,shades,moustache};
+    }
+  }
+  return result;
+}

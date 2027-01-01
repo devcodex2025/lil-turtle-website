@@ -1,10 +1,13 @@
 import * as T from "three";
+import { createAccessories } from "./accessories";
+import type { SkinTint } from "./skin";
 import type { Loadout } from "./characters";
 
 // The original model has separate rigid joints, unlike the Mini/Crown skin.
 // It shares the board, landing, steering and Turbo transforms with that rig.
 export class ClassicRider {
   readonly root: T.Object3D;
+  private readonly extras = createAccessories();
   private readonly body: T.Object3D;
   readonly head: T.Object3D;
   private readonly sides;
@@ -12,7 +15,7 @@ export class ClassicRider {
   private readonly wizard: T.Object3D;
   private readonly shades: T.Object3D;
 
-  constructor(source: T.Object3D) {
+  constructor(source: T.Object3D, skin: SkinTint) {
     this.root = source.clone(true);
     this.root.visible = false;
     this.root.traverse(node => {
@@ -20,6 +23,10 @@ export class ClassicRider {
         node.geometry = node.geometry.clone();
         node.material = node.material.clone();
         node.material.vertexColors = true;
+        if (node.material.name === "skin" && !node.name.startsWith("hat_")) {
+          const mat:T.MeshStandardMaterial = node.material;
+          mat.onBeforeCompile = shader => skin.patch(shader);
+        }
       }
     });
     const get = (name: string) => {
@@ -29,6 +36,9 @@ export class ClassicRider {
     };
     this.body = get("body");
     this.head = get("head");
+    this.extras.root.position.set(0,-0.91,-0.26);
+    this.extras.root.scale.setScalar(1.12);
+    this.head.add(this.extras.root);
     this.bowler = get("hat_bowler");
     this.wizard = get("hat_wizard");
     this.shades = get("glasses_blue");
@@ -39,6 +49,8 @@ export class ClassicRider {
     this.bowler.visible = look.hat === "bowler-hat";
     this.wizard.visible = look.hat === "magic-1";
     this.shades.visible = look.shades;
+    // Keep the two native hats and glasses. Fit the other accessories to the larger head.
+    this.extras.wear({...look,hat:this.bowler.visible || this.wizard.visible ? "" : look.hat,shades:false});
   }
 
   pose(time:number, stride:number, bend:number, lean:number, yaw:number, air:boolean, menu:boolean) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { Wardrobe } from "./Wardrobe";
 import Image from "next/image";
 import { LEVELS, RIDE_LABEL } from "../core/levels";
 import type { Engine } from "../engine";
@@ -8,6 +10,7 @@ import { useGame } from "../state/store";
 import { Button, Dialog, Icon, Logo } from "./primitives";
 
 export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }) {
+  const [editing,setEditing] = useState(false);
   const preview = useGame(s=>s.preview);
   const best = useGame(s => s.records[0]?.score ?? 0);
   const setPanel = useGame(s => s.setPanel);
@@ -31,10 +34,15 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           <Icon name="gear" />
         </button>
       </header>
-      <div className="tsg-intro">
+      {!editing && <div className="tsg-intro">
         <Logo />
         <p>Pick one of {CHARACTERS.length} riders. Run, skate, snowboard and surf through five worlds.</p>
-      </div>
+      </div>}
+      {!editing && <button type="button" className="tsg-customize" onClick={()=>setEditing(true)}>
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M14 6l4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z"/>
+        </svg>Customize
+      </button>}
       <div className="tsg-preview">
         <div className="tsg-picker">
           <Button aria-label="Previous rider" onClick={() => cycle(-1)}><Icon name="back" /></Button>
@@ -55,7 +63,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
             ))}
           </div>
         </Dialog>}
-      <div className="tsg-start">
+      {editing ? <Wardrobe close={()=>setEditing(false)} /> : <div className="tsg-start">
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
           {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>{preview ? "Start from L1" : "Start"}</> : "Loading course…"}
         </Button>
@@ -63,7 +71,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
           <span className="tsg-if-touch">Swipe to move, jump or slide. Tap the shell for Turbo.</span>
         </p>
-      </div>
+      </div>}
       <section className="tsg-course" aria-label="Course map">
         <div><h2>Preview levels</h2><span>Personal best <b>{best.toLocaleString("en-US")}</b></span></div>
         <ol>{LEVELS.map((l,i) => (

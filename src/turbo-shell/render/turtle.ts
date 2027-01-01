@@ -6,7 +6,8 @@ import { RocketSkate } from "./skate";
 import * as T from "three";
 import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
-import type { Loadout } from "./characters";
+import { SkinTint } from "./skin";
+import { isClassic, type Loadout } from "./characters";
 import { createAccessories } from "./accessories";
 
 export type Mood = "menu" | "run" | "dead";
@@ -104,6 +105,7 @@ export class TurtleRig {
   private readonly head = new T.Bone();
   private readonly legs = [new T.Bone(), new T.Bone()];
   private readonly mesh: T.SkinnedMesh;
+  private readonly skin = new SkinTint();
   private readonly accent = new T.Color();
   private readonly turbo = closedShell(this.accent);
   private retract = 0;
@@ -118,6 +120,7 @@ export class TurtleRig {
     // The baked back projection has black smears on the head and shell.
     // Restore the skin and a hexagonal shell pattern only on the rear surface.
     material.onBeforeCompile = shader => {
+      this.skin.patch(shader);
       shader.uniforms.uAccent = { value: this.accent };
       shader.vertexShader = "varying vec3 restPoint;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\nrestPoint = position;");
       shader.fragmentShader = "varying vec3 restPoint; " + PLATES + shader.fragmentShader.replace("#include <map_fragment>", `
@@ -146,7 +149,7 @@ export class TurtleRig {
     this.head.add(this.outfit.root);
     this.rider.add(mesh);
     if (options.classic) {
-      this.classic = new ClassicRider(options.classic);
+      this.classic = new ClassicRider(options.classic,this.skin);
       this.rider.add(this.classic.root);
     }
     this.root.add(this.pivot);
@@ -160,11 +163,12 @@ export class TurtleRig {
 
   wear(look: Loadout) {
     if (this.classic) {
-      this.classic.root.visible = look.id === "wizard" || look.id === "bowler";
+      this.classic.root.visible = isClassic(look.id);
       this.mesh.visible = !this.classic.root.visible;
       this.classic.wear(look);
     }
     this.mesh.morphTargetInfluences![0] = look.hat === "mohawk" ? 0 : 1;
+    this.skin.wear(look);
     this.accent.set(look.color);
     this.skate.wear(look.color);
     this.outfit.wear(look);

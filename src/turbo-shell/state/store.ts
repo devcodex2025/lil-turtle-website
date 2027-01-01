@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import type { RunSummary } from "../core/replay";
 import type { DeathCause } from "../core/types";
-import type { CharacterId } from "../render/characters";
+import { dressed, type Outfit, type CharacterId } from "../render/characters";
 import { insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
 
 export type Phase = "menu" | "running" | "cleared" | "paused" | "over";
@@ -26,6 +26,7 @@ interface GameState extends SaveData {
   setPanel(panel: Panel): void;
   setReady(): void;
   setCharacter(character: CharacterId): void;
+  styleRider(patch: Partial<Outfit> | null): void;
   setSettings(patch: Partial<Settings>): void;
   finishRun(summary: RunSummary, cause: DeathCause): void;
   clearRecords(): void;
@@ -33,8 +34,8 @@ interface GameState extends SaveData {
 
 export const useGame = create<GameState>((set, get) => {
   const persist = () => {
-    const { character, settings, records, runs } = get();
-    set({ storageOk: save({ version: 1, character, settings, records, runs }) });
+    const { character, wardrobe, settings, records, runs } = get();
+    set({ storageOk: save({ version: 1, character, wardrobe, settings, records, runs }) });
   };
   return {
     ...load(),
@@ -49,6 +50,16 @@ export const useGame = create<GameState>((set, get) => {
     setReady: () => set({ ready: true }),
     setCharacter: (character) => {
       set({ character });
+      persist();
+    },
+    styleRider: (patch) => {
+      const { character, wardrobe } = get();
+      const updated = { ...wardrobe };
+      if (patch) {
+        const {skin = "Original", hat, shades, moustache} = dressed(character,wardrobe);
+        updated[character] = {skin,hat,shades,moustache,...patch};
+      } else delete updated[character];
+      set({wardrobe:updated});
       persist();
     },
     setSettings: (patch) => {
