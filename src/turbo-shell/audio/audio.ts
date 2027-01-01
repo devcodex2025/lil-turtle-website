@@ -260,6 +260,16 @@ export class GameAudio {
         case "turboEnd":
           this.tone(out, "sawtooth", 420, 80, t, 0.35, 0.12);
           break;
+        case "stun":
+          this.tone(out, "triangle", 340, 68, t, 0.14, 0.46);
+          this.hiss(out, "lowpass", 2200, 280, t, 0.07, 0.32);
+          // A short metallic sparkle for each star above the enemy.
+          [1260, 1840, 1530].forEach((hz, i) => {
+            const at = t + 0.04 + i * 0.075;
+            this.tone(out, "sine", hz, hz * 0.97, at, 0.24, 0.16);
+            this.tone(out, "sine", hz * 2.43, hz * 2.4, at, 0.09, 0.035);
+          });
+          break;
         case "break":
           this.hiss(out, "lowpass", 3800, 200, t, 0.28, 0.7);
           this.tone(out, "square", 190, 55, t, 0.16, 0.22);

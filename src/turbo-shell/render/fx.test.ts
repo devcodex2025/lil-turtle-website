@@ -36,6 +36,16 @@ it("keeps Turbo knockout stars near the rider and reserves debris for obstacles"
     const debris = fx.root.children.find(o => o instanceof T.InstancedMesh && o !== sprites)!;
     const shapes = sprites.geometry.getAttribute("aLook");
     const positions = sprites.geometry.getAttribute("aOffset");
+    fx.handle({...event, type: "stun"}, 0, sim);
+    fx.update(sim, false, 0, 0, 2, 0.1, 1);
+    expect(debris.visible).toBe(false);
+    expect(sprites.count).toBeGreaterThan(0);
+    for (let i = 0; i < sprites.count; i++) {
+      expect(shapes.getY(i)).toBe(4);
+      expect(positions.getY(i)).toBeGreaterThan(event.y);
+    }
+    for (let i = 0; i < 6; i++) fx.update(sim, false, 0, 0, 2, .1, 1);
+    expect(fx.live).toBe(0);
     fx.handle(event, 0, sim);
     fx.update(sim, false, 0, 0, 3.6, 0.1, 1);
     expect(debris.visible).toBe(false);

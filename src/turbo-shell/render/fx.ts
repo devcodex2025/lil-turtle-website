@@ -244,17 +244,21 @@ export class Effects {
           this.spawn("spark", COLORS.turbo, e.x, 0.6, 0, Math.cos(a) * 9, Math.sin(a) * 6 + 2, 2, 0.8, 0.45);
         });
         break;
+      case "stun":
       case "break":
-        if (e.detail === "enemy") {
+        if (e.type === "stun" || e.detail === "enemy") {
+          const stun = e.type === "stun";
           this.impactRun = sim;
           // Keep the blast in rider space so high Turbo speeds cannot carry it through the camera.
           const hitZ = sim.d - e.d;
-          this.spawn("ring", COLORS.turbo, e.x, e.y, hitZ, 0, 0.6, 0, 1.2, 0.29, {grow: 16, impact: true});
-          this.spawn("glow", COLORS.spark, e.x, e.y, hitZ, 0, 0, 0, 3.2, 0.16, {impact: true});
-          const count = 5 + Math.round(4 * k);
+          if (!stun) {
+            this.spawn("ring", COLORS.turbo, e.x, e.y, hitZ, 0, 0.6, 0, 1.2, 0.29, {grow: 16, impact: true});
+            this.spawn("glow", COLORS.spark, e.x, e.y, hitZ, 0, 0, 0, 3.2, 0.16, {impact: true});
+          }
+          const count = stun ? 6 : 5 + Math.round(4 * k);
           for (let i = 0; i < count; i++) {
             const angle = Math.PI * (0.08 + 0.84 * i / (count - 1));
-            const speed = i % 2 ? 5.8 : 8.4;
+            const speed = stun ? 5.4 : i % 2 ? 5.8 : 8.4;
             this.spawn("star", COLORS.coin, e.x, e.y, hitZ,
               Math.cos(angle) * speed, Math.sin(angle) * speed + 1.7, -1.4,
               i % 2 ? 0.48 : 0.74, 0.46 + 0.045 * (i % 3), {gravity: 19, grow: -0.32, impact: true});
