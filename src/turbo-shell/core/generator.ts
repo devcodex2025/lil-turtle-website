@@ -1,3 +1,4 @@
+import { CUES, sequence, type Beat } from "./sequences";
 import { COINS } from "./coins";
 import { FINISH_APPROACH, FLIGHT_START, inFlight, LAGOON, LEVELS, levelAt } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
@@ -47,6 +48,7 @@ export class TrackGenerator {
   private coinTrail = 0;
   private rowsSinceEnergy = 0;
   private rowsSinceHazard = 0;
+  private beats: Beat[] = [];
   private lastWasHole = false;
   private ruinsLeft = 0;
 
@@ -78,7 +80,13 @@ export class TrackGenerator {
       if (target > level.end-9 && target < level.end+22) target = level.end+22;
     }
 
-    if (previous < LAGOON.start && target >= LAGOON.start) {
+    const stage = LEVELS[levelAt(target)];
+    const section = CUES.findIndex(offset=>previous < stage.start+offset && target>=stage.start+offset);
+    if (section>=0) this.beats = sequence(stage.location,section);
+    const beat = this.beats.shift();
+    if (beat) {
+      this.addBeat(target,beat);
+    } else if (previous < LAGOON.start && target >= LAGOON.start) {
       // Replay the original centre launch. Even at full Turbo the rider
       // lands before the first row, and the side lanes can bypass the pad.
       this.ramps.push(LAGOON.start + T.firstRamp);
@@ -105,6 +113,20 @@ export class TrackGenerator {
     this.rowCount++;
     this.addPickups(previous, this.route[this.route.length - 1]);
     this.fillSegments(this.lastRow);
+  }
+
+  private addBeat(d:number,beat:Beat) {
+    // A turn moves one lane only. The opposite lanes stay closed even in Turbo.
+    const lane = beat!=="turn" ? this.routeLane : this.routeLane===0 ? (this.rng.chance(.5) ? -1 : 1) : 0;
+    const cells:Cell[] = LANES.map(l=>{
+      if (beat==="rest") return l===(lane===0 ? 1 : 0) ? "barrier" : null;
+      if (beat==="turn") return l===lane ? null : "rock";
+      if (beat==="rival") return l===lane ? "enemy" : "barrier";
+      return beat==="jump" ? "log" : "branch";
+    });
+    this.placeRow(d,cells,lane,true);
+    this.lastWasHole = false;
+    this.rowsSinceHazard = 0;
   }
 
   /** The first three rows always teach move, jump, slide, in that order. */
@@ -165,11 +187,11 @@ export class TrackGenerator {
     return rng.pick(options);
   }
 
-  private placeRow(d: number, cells: Cell[], lane: Lane): void {
+  private placeRow(d: number, cells: Cell[], lane: Lane, scripted = false): void {
     // One challenger per encounter. Alternate jump encounters and lane dodges.
     // Avoid tutorials, launch pads, landings after gaps and the finish corridor.
     const level = LEVELS[levelAt(d)];
-    if (this.rowCount % 5 === 3 && !this.lastWasHole && d > level.start + 85 &&
+    if (!scripted && this.rowCount % 5 === 3 && !this.lastWasHole && d > level.start + 85 &&
         (d < level.end - FINISH_APPROACH || d > level.end + 85)) {
       const onRoute = this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
       const other = lane !== this.routeLane ? this.routeLane : lane === 0 ? 1 : 0;
@@ -212,6 +234,13 @@ export class TrackGenerator {
       if (centre > level.end-15 && centre < level.end+28) index++;
     }
     const centre = index * L + L / 2;
+    // A snapped hazard must never skip an authored cue or the Lagoon launch.
+    const stage = LEVELS[levelAt(centre)];
+    if (CUES.some(offset=>target<stage.start+offset && centre+T.riverLength/2>=stage.start+offset)
+        || (target<LAGOON.start && centre>=LAGOON.start)) {
+      this.addObstacleRow(target,difficulty);
+      return;
+    }
     // Snapping a ground hazard to a segment centre can push it past takeoff.
     if (inFlight(centre)) {
       this.addObstacleRow(target,difficulty);

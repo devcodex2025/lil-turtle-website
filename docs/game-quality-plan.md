@@ -57,7 +57,7 @@
 
 ### 4. Читабельність дій і відчуття керування — P1
 
-**Протестовано.** `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `git diff --check`, `npm test -- src/turbo-shell` (59 тестів після виправлення), `node scripts/game-hazards.mjs` — код 0 кожна. [Кадри, затримки та Q2](quality/README.md). **Виконано (VERIFIED).**
+**Протестовано.** `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `git diff --check`, `npm test -- src/turbo-shell` (59 тестів після виправлення), `node scripts/game-hazards.mjs` — код 0 кожна. [Кадри, затримки та Q2](quality/README.md). **Виконано (VERIFIED).** Коміт `617c9c5ea9414b140f988555c5132c6ffe38c729`.
 
 Початкове блокування усунуто. `npm test -- src/turbo-shell` (1), 58/59, ShareScore.test.tsx. Статичний опис зіткнення більше не займає роль status повідомлення про публікацію.
 
@@ -66,6 +66,10 @@
 **Приймання:** у записах desktop/mobile гравець розпізнає тип дії до моменту реакції; для кожної смерті видно причину; візуальний об'єкт відповідає колізії; повторні тести не ламають гарантований маршрут.
 
 ### 5. Ритм і характер восьми трас — P1
+
+**Протестовано.** `npm test` (79 тестів включно з replay, автопілотом та таблицею), `npm test -- src/turbo-shell/core/sequences.test.ts` (25 seed), `node scripts/game-route.mjs`, `node_modules/.bin/vite-node.cmd scripts/check-route.ts`, `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `npx eslint scripts/check-route.ts`, `git diff --check` — код 0 кожна. [Серії, ритм і два replay](quality/rhythm.md). SIM_VERSION 13, попередня версія відхиляється. Ручний прохід виконано агентом покроково з фіксованим часом вводу. Жива сесія з людиною не проводилася. **Виконано (VERIFIED).**
+
+Початкове блокування усунуто. `node scripts/game-route.mjs` (1) — виправлено напрям клавіш сценарію після удару на 58 м. У покроковому проході `node_modules/.bin/vite-node.cmd tmp/play-step.ts` (1) пропущено зміну смуги на 14 044 м. Повтор після корекції вводу (0).
 
 Зробити для кожної локації невеликий сценарій з вступом, розвитком і кульмінацією: особливі комбінації вже наявних механік, безпечні паузи, помітні події на середині та перед фінішем. Додавати нові механіки лише там, де вони справді відрізняють трасу, і навчати їх перед першою вимогою. Перевірити довжину забігу, криву складності й частоту повторюваних рядів за записами гри.
 
