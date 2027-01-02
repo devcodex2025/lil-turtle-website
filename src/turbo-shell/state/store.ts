@@ -6,7 +6,7 @@ import { dressed, type Outfit, type CharacterId } from "../render/characters";
 import { insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
 
 export type Phase = "menu" | "running" | "cleared" | "paused" | "over";
-export type Panel = "settings" | "leaderboard" | "riders" | null;
+export type Panel = "settings" | "leaderboard" | "riders" | "lessons" | null;
 
 export interface FinishedRun extends RunSummary {
   cause: DeathCause;

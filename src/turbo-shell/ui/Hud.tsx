@@ -124,7 +124,9 @@ export function Hud({ engine }: { engine: Engine }) {
         if (step.action === "jump") return setHint(sim.y > 0.3 ? null : touch ? "Swipe up to climb" : "↑ Climb");
         if (step.action === "slide") return setHint(sim.y < -0.3 ? null : touch ? "Swipe down to dive" : "↓ Dive");
       }
-      if (!novice || !step || sim.d > 130 || step.d - sim.d > 34) return setHint(null);
+      if (!novice || engine.practice) return setHint(null);
+      if (sim.charge >= CONFIG.turbo.max && !sim.turbo) return setHint(touch ? "Tap the shell for Turbo" : "Shift for Turbo");
+      if (!step || sim.d > 94 || step.d - sim.d > (step.action === "free" ? 34 : sim.speed * .48)) return setHint(null);
       if (step.action === "jump") setHint(touch ? "Swipe up to jump" : "↑ or Space to jump");
       else if (step.action === "slide") setHint(touch ? "Swipe down to slide" : "↓ to slide");
       else if (step.lane !== sim.lane) setHint(touch ? (step.lane < sim.lane ? "Swipe left" : "Swipe right") : step.lane < sim.lane ? "← to change lane" : "→ to change lane");
@@ -164,7 +166,7 @@ export function Hud({ engine }: { engine: Engine }) {
         </ul>
       </div>
       {toast && <div key={toast.id} className="tsg-toast">{toast.text}</div>}
-      {hint && <div className="tsg-hint" data-testid="hint">{hint}</div>}
+      {hint && <div className="tsg-hint" role="status" data-testid="hint">{hint}</div>}
       <button
         ref={turbo}
         type="button"

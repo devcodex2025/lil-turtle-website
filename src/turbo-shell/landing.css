@@ -196,3 +196,9 @@
   .tsg-start .tsg-btn-big:has(+ button) { min-height:3.8rem; }
   .tsg-start button + button + .tsg-keys { margin-top:.85rem; }
 }
+
+.tsg-start .tsg-btn-go.tsg-btn-big { font-size:clamp(1.15rem, 2vw, 1.65rem); }
+.tsg-mode { color:#d4efea; text-align:center; font-weight:650; margin:.6rem auto; }
+.tsg-lessons { display:block; margin:.4rem auto 0; padding:.55rem; cursor:pointer; color:#79ffbf; text-decoration:underline; text-underline-offset:.25em; font-weight:700; }
+.tsg-lesson-pad:not([hidden]) { display:grid; justify-items:center; align-content:center; gap:.6rem; min-height:10rem; touch-action:none; background:#0b3543; color:#78ffc4; border-radius:1.2rem; font:1.6rem "Titan One",sans-serif; }
+.tsg-start .tsg-keys { margin-top:.8rem; }

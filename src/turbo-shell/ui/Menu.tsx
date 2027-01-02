@@ -1,5 +1,6 @@
 "use client";
 
+import { Lessons } from "./Lessons";
 import { Wardrobe } from "./Wardrobe";
 import Image from "next/image";
 import { LEVELS, RIDE_LABEL } from "../core/levels";
@@ -15,6 +16,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const flight = course.ride === "plane";
   const best = useGame(s => s.records[0]?.score ?? 0);
   const setPanel = useGame(s => s.setPanel);
+  const lessons = useGame(s=>s.panel === "lessons");
   const showRiders = useGame(s => s.panel === "riders");
   const ready = useGame((s) => s.ready);
   const character = useGame((s) => s.character);
@@ -24,6 +26,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const cycle = (delta: number) => setCharacter(CHARACTERS[((index < 0 && delta < 0 ? 0 : index) + delta + CHARACTERS.length) % CHARACTERS.length].id);
   return (
     <>
+      {lessons && <Lessons />}
       <header className="tsg-nav">
         <a href={homeHref ?? "/"} aria-label="Back to the Lil Turtle website">
           <Icon name="back" /><Image src="/apple-touch-icon.png" alt="" width={42} height={42} unoptimized />Lil Turtle
@@ -39,7 +42,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         <Logo />
         <p>{course.location === "noel"
           ? "Celebrate Christmas and New Year on the snowy slopes of Noel Village. Every rider gets a Santa outfit here!"
-          : `Pick one of ${CHARACTERS.length} riders. Explore ${LEVELS.length} levels, including Noel Village.`}</p>
+          : `Pick a rider and clear all ${LEVELS.length} levels to unlock Endless.`}</p>
       </div>}
       {!editing && <button type="button" className="tsg-customize" onClick={()=>useGame.setState({editingOutfit:true})}>
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,18 +70,23 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           </div>
         </Dialog>}
       {editing ? <Wardrobe close={()=>useGame.setState({editingOutfit:false})} /> : <div className="tsg-start">
+        <p className="tsg-mode" aria-live="polite">Preview · {course.name}</p>
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
-          {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>{preview ? "Start from L1" : "Start"}</> : "Loading course…"}
+          {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>Full run · Palm Bay</> : "Loading course…"}
         </Button>
         {(flight || course.location === "lagoon" || course.location === "noel") && (
-          <Button className="mt-3 w-full" disabled={!ready} onClick={() => engine.start(course)}>
-            {flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
-          </Button>
+          <>
+            <Button className="mt-3 w-full" aria-describedby="practice-rule" disabled={!ready} onClick={() => engine.start(course)}>
+              {flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
+            </Button>
+            <p className="tsg-mode" id="practice-rule">{flight && "↑ Climb · ↓ Dive · "}Practice doesn’t count toward records.</p>
+          </>
         )}
         <p className="tsg-keys" aria-label="Controls">
-          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> {flight ? "climb" : "jump"} <kbd>↓</kbd> {flight ? "dive" : "slide"} <kbd>Shift</kbd> Turbo</span>
-          <span className="tsg-if-touch">Swipe to move, {flight ? "climb or dive" : "jump or slide"}. Tap the shell for Turbo.</span>
+          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
+          <span className="tsg-if-touch">Swipe to move, jump or slide. Tap the shell for Turbo.</span>
         </p>
+        <button className="tsg-lessons" type="button" onClick={()=>setPanel("lessons")}>Replay riding lessons</button>
       </div>}
       <section className="tsg-course" aria-label="Course map">
         <div><h2>Preview levels</h2><span>Personal best <b>{best.toLocaleString("en-US")}</b></span></div>
