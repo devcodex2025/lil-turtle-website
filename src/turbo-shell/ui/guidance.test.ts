@@ -6,7 +6,7 @@ import { alignObstacle } from "../render/obstacles";
 import type { PropPart } from "../render/assets";
 import { guidance, impact } from "./guidance";
 
-it("leaves the path unmarked until impact and keeps the Turbo lesson",()=>{
+it("omits movement prompts until impact and keeps the Turbo lesson",()=>{
   const sim = new Simulation(42);
   for (const step of sim.track.route.slice(0,3)) {
     for (const distance of [11,4]) {
@@ -30,7 +30,7 @@ it("leaves the path unmarked until impact and keeps the Turbo lesson",()=>{
 });
 
 it("aligns each ground silhouette with the swept collision bounds",()=>{
-  for(const type of ["branch","barrier","log","rock"] as const) {
+  for(const type of ["barrier","log","rock"] as const) {
     const spec = OBSTACLES[type];
     const parts:PropPart[]=[{geometry:new T.BoxGeometry(3,5,1).translate(1,1,2),material:"solid"}];
     alignObstacle(type,parts);
@@ -39,7 +39,7 @@ it("aligns each ground silhouette with the swept collision bounds",()=>{
     expect(bounds.max.y).toBeCloseTo(spec.top);
     expect(bounds.max.x).toBeCloseTo(spec.halfWidth);
     expect(bounds.max.z).toBeCloseTo(spec.halfDepth);
-    expect(parts).toHaveLength(1);
+    expect(parts.filter(p=>p.material==="glow")).toHaveLength(type==="log"?1:0);
     expect(parts[0].material).toBe("solid");
   }
 });

@@ -1,5 +1,6 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { CONFIG } from "../core/config";
 import { Parts } from "./parts";
 import { OBSTACLES, type StaticObstacle } from "../core/types";
 
@@ -44,19 +45,42 @@ export function airplane() {
   return {root,propeller};
 }
 
-/** The clear space above or below a gate shows the flight path. */
+const gateTop = 4.3;
+
+// A shared arch spans the entire row so the plane can steer under any panel.
+export function airGateFrame() {
+  const parts = new Parts();
+  const span = CONFIG.track.laneWidth * 1.5 + .4;
+  const foot = -2.8;
+  parts.add(new T.BoxGeometry(2*span,.22,.42),ink,0,gateTop,0);
+  for (const x of [-span,span]) {
+    parts.add(new T.BoxGeometry(.23,gateTop-foot,.38),ink,x,(gateTop+foot)/2,0);
+    for (const y of [foot+.18,gateTop]) parts.add(round(.42,.38,.52,.06),gold,x,y,0);
+    parts.add(new T.CylinderGeometry(.95,.9,.24,9),"#70d056",x,foot,0);
+    parts.add(new T.ConeGeometry(.9,1.6,9).rotateZ(Math.PI),"#886376",x,foot-.9,0);
+  }
+  return parts.finish();
+}
+
 export function airGate(kind: StaticObstacle) {
   const parts = new Parts();
   const spec = OBSTACLES[kind];
   const up = kind === "log", down = kind === "branch";
   const bottom = down ? spec.bottom : -2.6;
-  const top = up ? spec.top : 4.3;
+  const top = up ? spec.top : gateTop;
   const mid = (bottom + top) / 2;
   const width = spec.halfWidth * 2, depth = spec.halfDepth * 2;
   const color = up ? "#f87312" : down ? "#0059ee" : kind === "rock" ? "#e22436" : "#be3778";
   parts.add(round(width,top-bottom,depth,0.14),color,0,mid,0);
   for (const y of [bottom+0.19,top-0.19]) {
     parts.add(new T.BoxGeometry(width,0.14,depth+0.02),cream,0,y,0);
+  }
+  if (!up && !down) return parts.finish();
+  const symbolY = up ? top-0.82 : bottom+0.82;
+  for (const side of [-1,1]) {
+    const tilt = up ? -0.57 : 0.57;
+    parts.add(new T.BoxGeometry(0.83,0.2,0.05).rotateZ(tilt*side),
+      cream,side*0.3,symbolY,depth/2+0.02);
   }
   return parts.finish();
 }

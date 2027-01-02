@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 
 const browser = await chromium.launch({channel:"chrome",args:["--enable-gpu"]});
-const dir="docs/quality/unmarked";
+const dir="tmp/game-hazards";
 const port=Number(process.env.GAME_PORT ?? 3142);
 await mkdir(dir,{recursive:true});
 try {
@@ -62,7 +62,7 @@ try {
     await page.waitForFunction(()=>window.__turboShell.engine.sim.dead);
     await page.getByText(/Log · Jump/).first().waitFor({timeout:2000});
     await shot("impact");
-    console.log(name,latency,"ms dispatch to next engine frame, unmarked hazards and impact OK");
+    console.log(name,latency,"ms dispatch to next engine frame, no HUD prompts before impact, crash feedback OK");
     await page.close();
   }
 } finally { await browser.close(); }

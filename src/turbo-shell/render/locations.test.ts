@@ -1,4 +1,9 @@
-import { airGate } from "./airplane";
+import { readFileSync } from "node:fs";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { buildLibrary, disposeLibrary } from "./assets";
+import { alignObstacle } from "./obstacles";
+import { airGate, airGateFrame } from "./airplane";
 import { launchPad } from "./skate";
 import { sculpture, Waypoints } from "./waypoints";
 import { MeshStandardMaterial } from "three";
@@ -38,34 +43,63 @@ it("matches the snow bank obstacle to the jump hitbox",()=>{
   g.dispose();
 });
 
-it("shades snowdrifts from ice to snow without directional markings", () => {
+it("uses blue arrows and no red tint on snowdrifts", () => {
   const g = snowDrift();
   const { color, position } = g.attributes;
+  let visibleArrow = false;
   for (let i = 0; i < color.count; i++) {
-    expect(color.getX(i)).toBeLessThanOrEqual(color.getY(i));
-    expect(color.getY(i)).toBeLessThanOrEqual(color.getZ(i));
-    expect(color.getY(i)).toBeGreaterThan(.19);
-    if (position.getY(i) > .8) expect(color.getX(i)).toBeCloseTo(1);
+    const r = color.getX(i), green = color.getY(i), b = color.getZ(i);
+    expect(r).toBeLessThanOrEqual(green);
+    expect(green).toBeLessThanOrEqual(b);
+    if (position.getZ(i) > 0 && b > 0.65 && green < 0.15) visibleArrow = true;
   }
+  expect(visibleArrow).toBe(true);
   g.dispose();
 });
 
-it("keeps the ramp surface clear and gate faces free of symbols",()=>{
+it("grounds both posts on the shipped gate and keeps its slide opening clear",async()=>{
+  const bytes=Uint8Array.from(readFileSync("public/turbo-shell/jungle.glb"));
+  const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer,"");
+  const library=buildLibrary(model.scene);
+  const parts=library.ob_branch;
+  alignObstacle("branch",parts);
+  const wood=parts.find(p=>p.material==="solid")!.geometry.attributes.position;
+  const sides=new Set<number>();
+  for (let i=0; i<wood.count; i++) {
+    if (wood.getY(i)<=0) sides.add(Math.sign(wood.getX(i)));
+    if (wood.getY(i)<CONFIG.player.slideHeight) expect(Math.abs(wood.getX(i))).toBeGreaterThan(CONFIG.player.halfWidth);
+  }
+  expect(sides).toEqual(new Set([-1,1]));
+  const leaves=parts.find(p=>p.material==="leaf")!.geometry.boundingBox!;
+  expect(leaves.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
+  expect(leaves.max.y).toBeCloseTo(OBSTACLES.branch.top);
+  expect(parts.some(p=>p.material==="glow")).toBe(true);
+  disposeLibrary(library);
+});
+
+it("restores the ramp and flight arrows and supports the upper panels outside the lanes",()=>{
   const pad=launchPad();
-  expect(pad.rotation.x).toBeGreaterThan(0);
-  for (const edge of pad.children.slice(1)) {
-    expect(Math.abs(edge.position.x)).toBeGreaterThan(.8);
-    expect(edge.rotation.y).toBe(0);
+  expect(pad.children.filter(mesh=>mesh.rotation.y!==0)).toHaveLength(6);
+  const frame=airGateFrame();
+  frame.computeBoundingBox();
+  const pos=frame.attributes.position;
+  for(let i=0; i<pos.count; i++) {
+    if (pos.getY(i)>-2.6 && pos.getY(i)<4) expect(Math.abs(pos.getX(i))).toBeGreaterThan(1.5*CONFIG.track.laneWidth);
   }
   for (const type of ["log","branch","barrier","rock"] as const) {
     const gate=airGate(type);
     gate.computeBoundingBox();
     const bounds=gate.boundingBox!;
-    expect(bounds.max.z).toBeCloseTo(OBSTACLES[type].halfDepth+.01);
+    const arrow=type==="log" || type==="branch";
+    expect(bounds.max.z).toBeCloseTo(OBSTACLES[type].halfDepth+(arrow ? .045 : .01));
     if (type==="log") expect(bounds.max.y).toBeCloseTo(OBSTACLES.log.top);
-    if (type==="branch") expect(bounds.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
+    if (type==="branch") {
+      expect(bounds.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
+      expect(frame.boundingBox!.max.y).toBeGreaterThan(bounds.max.y);
+    }
     gate.dispose();
   }
+  frame.dispose();
 });
 
 it("keeps the waves continuous across pooled segments and moving under the board",()=>{

@@ -2,7 +2,7 @@ import { alignObstacle } from "./obstacles";
 import { Waypoints } from "./waypoints";
 import { EnemyPool } from "./enemies";
 import { FinishGate } from "./finish";
-import { airGate } from "./airplane";
+import { airGate, airGateFrame } from "./airplane";
 import { CoinPool } from "./coins";
 import { inFlight, LEVELS } from "../core/levels";
 import { landmarks, snowDrift, type Location } from "./locations";
@@ -164,6 +164,7 @@ export class WorldView {
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
   private readonly obstacles: Record<StaticObstacle, DynamicProps>;
+  private readonly gateFrames: DynamicProps;
   private readonly gates: Record<StaticObstacle, DynamicProps>;
   readonly enemies: EnemyPool;
   private readonly finish: FinishGate;
@@ -185,6 +186,8 @@ export class WorldView {
       return dyn(name,30,false);
     };
     this.gates = {log:gate("log"), branch:gate("branch"), rock:gate("rock"), barrier:gate("barrier")};
+    library.air_frame = [{geometry:airGateFrame(),material:"solid"}];
+    this.gateFrames = dyn("air_frame",30,false);
     library.snow_drift = [{geometry:snowDrift(),material:"solid"}];
     this.drift = dyn("snow_drift",30);
     this.coins = new CoinPool(this.root);
@@ -235,6 +238,8 @@ export class WorldView {
 
     for (const pool of Object.values(this.obstacles)) pool.begin();
     for (const pool of Object.values(this.gates)) pool.begin();
+    this.gateFrames.begin();
+    let framedRow = -Infinity;
     this.drift.begin();
     this.bridges.begin();
     rotation.identity();
@@ -242,7 +247,12 @@ export class WorldView {
       if (o.broken || o.type === "enemy" || flying !== inFlight(o.d)) continue;
       if (flying) {
         // Remove gates immediately after clearance so they cannot mask the camera.
-        if (o.d >= distance - 1.15) this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
+        if (o.d < distance - 1.15) continue;
+        this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
+        if (o.type === "branch" && o.d !== framedRow) {
+          this.gateFrames.add(matrix.makeTranslation(0,0,distance-o.d));
+          framedRow = o.d;
+        }
         continue;
       }
       // Retire only after the swept hitbox has cleared the player.
@@ -258,6 +268,7 @@ export class WorldView {
     }
     for (const pool of Object.values(this.obstacles)) pool.end();
     for (const pool of Object.values(this.gates)) pool.end();
+    this.gateFrames.end();
     this.drift.end();
     this.bridges.end();
 
