@@ -1,5 +1,6 @@
 import { airplane } from "./airplane";
 import { swell } from "./waves";
+import { SkyWizard } from "./skyWizard";
 import { RocketRider } from "./rocket";
 import { ClassicRider } from "./classic";
 import { snowboard, surfboard } from "./boards";
@@ -15,6 +16,7 @@ import { createAccessories } from "./accessories";
 export type Mood = "wardrobe" | "menu" | "run" | "dead";
 
 const STANCES = {
+  cape: {height:0, turn:0},
   plane: {height:0.24, turn:0},
   run: {height:0, turn:0},
   skate: {height:0.29, turn:0.36},
@@ -118,6 +120,7 @@ export class TurtleRig {
   private readonly plane = airplane();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
+  private wizard?: SkyWizard;
   private rocket?: RocketRider;
   private readonly classic?: ClassicRider;
   private readonly rider = new T.Group();
@@ -231,9 +234,15 @@ export class TurtleRig {
     }
     const ride = LEVELS[stage].ride;
     const running = ride === "run";
-    const flying = ride === "plane";
-    this.plane.root.visible = flying;
-    if (flying && !reducedMotion) {
+    const magic = ride === "cape";
+    const flying = ride === "plane" || magic;
+    if (magic && !this.wizard) {
+      this.wizard = new SkyWizard(this.mesh.castShadow);
+      this.pivot.add(this.wizard.root);
+    }
+    if (this.wizard) this.wizard.root.visible = magic;
+    this.plane.root.visible = ride === "plane";
+    if (this.plane.root.visible && !reducedMotion) {
       const rpm = menu ? 6 : 33 + 16*sim.turboBlend;
       this.plane.propeller.rotation.z = (this.plane.propeller.rotation.z + dt*rpm) % (Math.PI*2);
     }
@@ -271,6 +280,11 @@ export class TurtleRig {
     const stride = Math.sin(sim.d*2.5)*gait;
     const stance = STANCES[ride];
     const {shell,streaks} = this.turbo;
+    if (magic && this.wizard) {
+      body.visible = shell.visible = false;
+      this.wizard.pose(time,menu,sim.turboBlend,drift,reducedMotion);
+      return;
+    }
     shell.visible = folded > 0;
     shell.scale.setScalar(folded);
     shell.position.y = stance.height + 0.28;

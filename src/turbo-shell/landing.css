@@ -187,7 +187,7 @@
   .tsg-course li:not(:last-child)::after { display:none; }
 }
 @media (max-width:560px) {
-  .tsg-course ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:1.1rem; }
+  .tsg-course ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:1.1rem; }
   .tsg-course li span { max-width:none; }
 }
 

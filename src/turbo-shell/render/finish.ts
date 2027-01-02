@@ -1,7 +1,7 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CONFIG } from "../core/config";
-import { FINISH_APPROACH, LEVELS } from "../core/levels";
+import { FINISH_APPROACH, isFlightRide, LEVELS } from "../core/levels";
 import { enhance, type MaterialSet } from "./materials";
 import { Parts } from "./parts";
 import { swell } from "./waves";
@@ -80,7 +80,7 @@ export class FinishGate {
     const p = this.stripe.attributes.position;
     for (let i=0; i<p.count; i++) {
       const wave = ride === "surf" ? swell(p.getX(i),end-p.getZ(i),time) : 0;
-      p.setY(i,ride === "plane" ? -2.95 : 0.045 + wave);
+      p.setY(i,isFlightRide(ride) ? -2.95 : 0.045 + wave);
     }
     p.needsUpdate = true;
   }

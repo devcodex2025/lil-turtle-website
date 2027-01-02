@@ -57,7 +57,7 @@ export function Hud({ engine }: { engine: Engine }) {
       const index = levelAt(sim.d), stage = LEVELS[index];
       const remaining = Math.ceil(stage.end - sim.d);
       const finishing = remaining > 0 && remaining <= FINISH_APPROACH;
-      const practice = engine.practice?.ride === "plane" ? "Flight practice" : engine.practice?.location === "noel" ? "Noel Village practice" : "Lagoon practice";
+      const practice = engine.practice?.ride === "cape" ? "Skyline practice" : engine.practice?.ride === "plane" ? "Flight practice" : engine.practice?.location === "noel" ? "Noel Village practice" : "Lagoon practice";
       const label = engine.practice ? practice : sim.d >= FINISH ? "Endless" : `L${index+1} · ${stage.name}`;
       write(level.current, finishing ? `Finish · ${remaining} m` : label);
       level.current?.toggleAttribute("data-finishing", finishing);

@@ -83,6 +83,50 @@ export function landmarks(location: Exclude<Location,"jungle" | "lagoon">, varia
         box(white,cx+1.8,h+2.5,cz,0.98,0.2,1);
       }
     }
+    if (location === "skyline") {
+      // Layers of glass towers, stepped rooftops and rooftop beacons.
+      const glass=["#3778ad","#22527e","#6caad8","#478ab7"];
+      for(let i=0;i<6;i++) {
+        const z=-i*6.6-3, height=rng.range(-5,8);
+        const px=x(rng.range(8.6,12)), wall=glass[(i+variant)%4];
+        box(wall,px,height-15,z,5,30,5.9);
+        for(let k=0;k<8;k++) {
+          const y=height-.7-1.62*k;
+          const strip=k%4===0 ? "#fed888" : "#a0dafa";
+          box(strip,px,y,z+2.96,4.65,.46,.05);
+          box(strip,px-x(2.51),y,z,.05,.46,5.45);
+        }
+        for(const edge of [-1,1]) box(navy,px+x(edge*2.45),height-7,z+2.96,.18,14,.16);
+        box("#c5e9ff",px,height,z,5.27,.33,6.15);
+        box(navy,px,height+.51,z,3.8,.9,4.4);
+        if(i%2) {
+          box(wall,px,height+1.3,z,2.7,1.1,3);
+          box(white,px,height+3,z,.12,3,.12);
+          put(new T.IcosahedronGeometry(.25,1),"#ff3744",px,height+4.5,z);
+        } else {
+          put(new T.CylinderGeometry(1.65,1.65,.15,20),"#38b6aa",px,height+1,z);
+          for(const d of [-.63,.63]) box(white,px+d,height+1.09,z,.24,.05,1.62);
+          box(white,px,height+1.09,z,1.3,.05,.25);
+        }
+        const far=x(rng.range(17,34)), roof=rng.range(0,17);
+        box(glass[rng.int(4)],far,roof-17,z,7,34,7);
+        for(const edge of [-2,0,2]) box("#a8d6f6",far+edge,roof-9,z+3.53,.51,18,.07);
+        // Lower district visible through the air lane.
+        const low=rng.range(-17,-9);
+        box(wall,x(3.15),low-7,z,5.9,14,5.8);
+        box("#649eca",x(3.15),low,z,5.95,.33,5.9);
+        box(navy,x(3.2),low+.68,z,2,1.24,2);
+      }
+      for(let k=0;k<3;k++) {
+        const h=rng.range(6,14), px=x(rng.range(12,22)), z=-k*13;
+        for(let j=-1;j<=1;j++) put(new T.IcosahedronGeometry(1,1).scale(3.9,j===0?2.1:1.3,3),
+          "#e9faff",px+3*j,h,z);
+      }
+      for(let i=0;i<8;i++){
+        box("#66eeff",x(3.82),-.38,-i*5,.09,.08,2.7);
+        put(new T.OctahedronGeometry(.18),gold,x(3.82),-.38,-i*5);
+      }
+    }
     if (location === "sky") {
       // Soft banks well below the flight path, plus a few clouds at eye level.
       for (let i=0;i<7;i++) {

@@ -1,6 +1,6 @@
 import { impact } from "./guidance";
 import { CoinCollection } from "./Coins";
-import { CHECKPOINT_BONUS, FINISH, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
+import { CHECKPOINT_BONUS, FINISH, isFlightRide, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
 import type { Engine } from "../engine";
 import { Button, Dialog, Icon } from "./primitives";
 
@@ -30,7 +30,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
         </div>
         <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
-        {next?.ride === "plane" && <p>↑ Climb · ↓ Dive · ← → Steer<br />Swipe in the same directions on mobile.</p>}
+        {next && isFlightRide(next.ride) && <p>↑ Climb · ↓ Dive · ← → Steer<br />Swipe in the same directions on mobile.</p>}
         {next?.location === "lagoon" && <p>Stay in the middle to launch off the first ramp.</p>}
         <Button data-autofocus data-testid="next-level" tone="go" onClick={()=>engine.resume()}>
           {endless ? "Go endless" : "Start level "+(cleared+1)}
@@ -47,7 +47,7 @@ export function PracticeResult({ engine }: { engine: Engine }) {
   const { d, coinCounts } = engine.sim;
   const course = engine.practice;
   if (!course) return null;
-  const flight = course.ride === "plane";
+  const flight = isFlightRide(course.ride);
   return (
     <Dialog title={d >= course.end ? course.name + " complete!" : "Practice over"}>
       <div className="tsg-clear">

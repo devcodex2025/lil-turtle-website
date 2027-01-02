@@ -46,9 +46,20 @@ export function airplane() {
 }
 
 const gateTop = 4.3;
+const gateBase = -2.6;
+
+export function rooftopSupport() {
+  const parts = new Parts();
+  parts.add(new T.BoxGeometry(1.55,18,.93),"#28567d",0,gateBase-9,0);
+  parts.add(new T.BoxGeometry(1.77,.22,1.06),ink,0,gateBase-.095,0);
+  for (let i=0;i<8;i++) {
+    parts.add(new T.BoxGeometry(1.34,.28,.04),"#85d4f4",0,gateBase-.68-i*1.6,.47);
+  }
+  return parts.finish();
+}
 
 // A shared arch spans the entire row so the plane can steer under any panel.
-export function airGateFrame() {
+export function airGateFrame(city=false) {
   const parts = new Parts();
   const span = CONFIG.track.laneWidth * 1.5 + .4;
   const foot = -2.8;
@@ -56,6 +67,11 @@ export function airGateFrame() {
   for (const x of [-span,span]) {
     parts.add(new T.BoxGeometry(.23,gateTop-foot,.38),ink,x,(gateTop+foot)/2,0);
     for (const y of [foot+.18,gateTop]) parts.add(round(.42,.38,.52,.06),gold,x,y,0);
+    if (city) {
+      parts.add(new T.BoxGeometry(.82,16,1.28),"#28567d",x,foot-8,0);
+      parts.add(new T.BoxGeometry(.14,15,.05),"#71e4ff",x,foot-7.55,.65);
+      continue;
+    }
     parts.add(new T.CylinderGeometry(.95,.9,.24,9),"#70d056",x,foot,0);
     parts.add(new T.ConeGeometry(.9,1.6,9).rotateZ(Math.PI),"#886376",x,foot-.9,0);
   }
@@ -66,7 +82,7 @@ export function airGate(kind: StaticObstacle) {
   const parts = new Parts();
   const spec = OBSTACLES[kind];
   const up = kind === "log", down = kind === "branch";
-  const bottom = down ? spec.bottom : -2.6;
+  const bottom = down ? spec.bottom : gateBase;
   const top = up ? spec.top : gateTop;
   const mid = (bottom + top) / 2;
   const width = spec.halfWidth * 2, depth = spec.halfDepth * 2;

@@ -75,6 +75,18 @@ export function sculpture(place: Location, second: boolean) {
         add(new T.OctahedronGeometry(1),"#78ffe4",5.1,0,.45);
       }
       break;
+    case "skyline":
+      box(ink,-6,1.6,16,1.8);
+      box(cream,2,1.88,.24,2.04);
+      if (!second) {
+        for(let j=0;j<4;j++) box(j%2 ? red : cream,2.4+j*.76,.27,.78,.27);
+        add(new T.IcosahedronGeometry(.32,1),red,5.5);
+      } else {
+        box(ink,3.5,.32,3,.32);
+        add(new T.SphereGeometry(1.22,16,7,0,2*Math.PI,0,1.27).rotateZ(.68),cream,4);
+        add(new T.SphereGeometry(.26),gold,5.43,-1.1);
+      }
+      break;
     case "sky":
       if (!second) {
         add(new T.TorusGeometry(1.38,.17,6,24),gold,3.6);

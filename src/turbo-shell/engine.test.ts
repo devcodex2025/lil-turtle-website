@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { Autopilot } from "./core/autopilot";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT, NOEL, LAGOON, stageNumber } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, SKYLINE, NOEL, LAGOON, stageNumber } from "./core/levels";
 import { sanitize } from "./state/storage";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
@@ -38,7 +38,7 @@ it("stops at each 2 km finish without Turbo, including after transition easing",
   }
 });
 
-it("stops once at all eight checkpoints and resumes with the same replay",()=>{
+it("stops once at all nine checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
@@ -70,16 +70,16 @@ it("leaves approaches and exits clear even around bridges and ramps",()=>{
 });
 
 
-it("keeps flight practice separate from personal records and the next race",()=>{
+it.each([FLIGHT, SKYLINE])("keeps $name practice separate from personal records and the next race",(course)=>{
   const engine = new Engine({seed:42,autopilot:true});
   const {records, runs} = useGame.getState();
-  engine.start(FLIGHT);
-  expect(engine.distance).toBe(FLIGHT.start);
+  engine.start(course);
+  expect(engine.distance).toBe(course.start);
   for (let i=0;i<maxFrames && useGame.getState().phase==="running";i++) engine.frame(frameSeconds);
-  expect(Math.floor(engine.distance)).toBe(FLIGHT.end);
+  expect(Math.floor(engine.distance)).toBe(course.end);
   expect(useGame.getState().phase).toBe("cleared");
   engine.autopilot = null;
-  engine.start(FLIGHT);
+  engine.start(course);
   for (let i=0;i<100;i++) engine.frame(frameSeconds);
   expect(useGame.getState().phase).toBe("over");
   expect(useGame.getState().lastRun).toBeNull();

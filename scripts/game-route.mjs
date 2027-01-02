@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 
-// Hand-selected from obstacle silhouettes for seed 42 / v13. No Autopilot or
+// From obstacle silhouettes for seed 42 / v14. No Autopilot or
 // generated route decisions. l/c/r = lanes, uppercase = jump, 1/2/3 = slide.
 const choices = [
   "rR3RcCcrRrlllllclcclc1RrRrcclllLlLLLlcCrllclclRrlcllL2cccCcrrccCcClccrccllcccrlLlLlClrcrrRlcC2lclrrccrr",
@@ -12,14 +12,15 @@ const choices = [
   "cclccl1LlllLLllccClllcrcrlCCc2rcRCccrr2cll1L2CcCCllcrrr33Rcl1lLL1l1Lrrllrrc2C2Cl1lCll",
   "C2C12lCcC2c2C32RrRrCrcRccr3CcCR2Cc32CC1cCr2cC2l1l1clL1c21lCcCR2rrcLcLc2R2Rc2llL1c2rRr22l",
   "cLl2clLcllrcclLcLrRcCCCrRRlrclLLlRRccCrRcc2cCC2ccRcr2clccrlcLllClllRcCrcCcClL",
-  "Cr2cCl1ccll2llcCcCr3lcCC2llRRrrRcrrrr3cCCccrcClrrccrRRlLllccclcCllL2c2rRRc2cccL"
+  "Cr2cCl1ccll2llcCcCr3lcCC2llRRrrRcrrrr3cCCccrcClrrccrRRlLllccclcCllL2c2rRRc2cccL",
+  "C2Lc32c2llc12c3CLcC2r32C1LcrCc2r2rr3crCRCc2rC2lRClCc2C2rrCRc3clC2LCLCcR2llcc2lC2c2c3c3"
 ];
 
 const browser = await chromium.launch({channel:"chrome",args:["--enable-gpu"]});
 try {
   for (const touch of [false,true]) {
     const page=await browser.newPage({hasTouch:touch,isMobile:touch,viewport:touch?{width:390,height:844}:{width:1440,height:900}});
-    await page.goto("http://127.0.0.1:3142/play?debug=1&seed=42");
+    await page.goto("http://127.0.0.1:"+(process.env.GAME_PORT || 3142)+"/play?debug=1&seed=42");
     await page.waitForSelector('[data-testid=play]:enabled');
     await page.evaluate(()=>{
       const {engine}=window.__turboShell;
@@ -84,14 +85,14 @@ try {
       for(let i=0;i<300 && !store.getState().lastRun;i++) window.step(.1);
       return store.getState().lastRun;
     });
-    assert(run?.replay && run.distance>=16000);
+    assert(run?.replay && run.distance>=18000);
     const goals=page.getByTestId("goals");
     await goals.waitFor();
     assert.match(await goals.innerText(),/This run/i);
     await page.reload();
     await goals.waitFor();
     const progress=await goals.locator("progress").evaluateAll(nodes=>nodes.map(n=>n.value));
-    assert.deepEqual(progress,[run.coins,8]);
+    assert.deepEqual(progress,[Math.min(run.coins,2500),9]);
     console.table(logs);
     console.log(touch?"touch":"keyboard",run.distance,run.score,run.replay.inputs.length);
     await writeFile("tmp/route-"+(touch?"touch":"keyboard")+".json",JSON.stringify(run));

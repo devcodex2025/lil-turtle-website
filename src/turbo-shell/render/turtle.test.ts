@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { characterById, CHARACTERS } from "./characters";
 import { expect, it } from "vitest";
 import * as T from "three";
-import { FINISH, LEVELS, FLIGHT, LAGOON } from "../core/levels";
+import { FINISH, LEVELS, FLIGHT, LAGOON, SKYLINE } from "../core/levels";
 import { Simulation } from "../core/simulation";
 import { TurtleRig } from "./turtle";
 
@@ -67,7 +67,7 @@ it("fits a snowboard and two bindings on both snowy courses", () => {
   for (const d of boundaries) {
     sim.d = d;
     frame();
-    expect(snow.visible).toBe((d>=slope.start && d<slope.end) || d>=LAGOON.end);
+    expect(snow.visible).toBe((d>=slope.start && d<slope.end) || (d>=LAGOON.end && d<SKYLINE.start));
     if (snow.visible) expect(rig.root.getObjectByName("skate")!.visible).toBe(false);
   }
   rig.dispose();
@@ -199,6 +199,31 @@ it("follows wave crests on the surf stage only",()=>{
   rig.dispose();
 });
 
+
+it("flies as Sky Wizard on Skyline only and keeps the selected rider for other courses",()=>{
+  const {rig,sim,frame,mesh}=setup();
+  rig.wear(characterById("rocket").loadout);
+  sim.d=SKYLINE.start;
+  frame();
+  const hero=rig.root.getObjectByName("sky-wizard")!;
+  const cape=hero.getObjectByName("wizard-cape") as T.Mesh;
+  const positions=()=>Array.from(cape.geometry.attributes.position.array);
+  expect(hero.visible).toBe(true);
+  expect(mesh.parent!.visible).toBe(false);
+  expect(rig.root.getObjectByName("airplane")!.visible).toBe(false);
+  const initial=positions();
+  rig.update("run",sim,1/60,1);
+  expect(positions()).not.toEqual(initial);
+  rig.update("run",sim,1/60,2,8,true);
+  expect(positions()).toEqual(initial);
+  sim.d=FLIGHT.start;
+  frame();
+  expect(hero.visible).toBe(false);
+  expect(rig.root.getObjectByName("airplane")!.visible).toBe(true);
+  expect(mesh.parent!.visible).toBe(true);
+  expect(rig.root.getObjectByName("rocket-rider")!.visible).toBe(true);
+  rig.dispose();
+});
 
 it("banks the airplane and spins the propeller only in Sky Islands",()=>{
   const { rig, sim, frame } = setup();

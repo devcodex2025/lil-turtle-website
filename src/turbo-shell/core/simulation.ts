@@ -1,6 +1,6 @@
 import { enemyDistance, enemyX } from "./enemies";
 import { COINS } from "./coins";
-import { CHECKPOINT_BONUS, FLIGHT_START, inFlight, LEVELS, levelAt } from "./levels";
+import { CHECKPOINT_BONUS, inFlight, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
 import {
@@ -189,7 +189,8 @@ export class Simulation {
   private stepFlight(): void {
     this.grounded = false;
     this.slide = 0;
-    if (this.prevD < FLIGHT_START) {
+    if (!inFlight(this.prevD)) {
+      this.flightTime = this.flightFrom = this.flightTarget = 0;
       this.y = this.vy = this.jumpBuffer = this.slideBuffer = 0;
     }
     if (this.jumpBuffer || this.slideBuffer) {

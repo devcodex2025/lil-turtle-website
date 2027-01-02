@@ -43,7 +43,7 @@ async function audit(browser, mobile) {
     await page.waitForTimeout(stage === "menu" ? 900 : 450);
     await page.screenshot({path:dir+"/"+profile+"-"+n+"-"+stage+".jpg",quality:82,scale:"css"});
   };
-  if (!art) for (let n=1;n<=8;n++) {
+  if (!art) for (let n=1;n<=9;n++) {
     await click(id("preview-"+n));
     await shot(n,"menu");
   }
@@ -74,11 +74,11 @@ async function audit(browser, mobile) {
   });
   await click(id("play"));
   const advance = d => page.evaluate(target => window.advance(target), d);
-  for (let n=1;n<=8;n++) {
+  for (let n=1;n<=9;n++) {
     const start = (n-1)*2000;
     if (n>1) await click(id("next-level"));
     const opening = await advance(start+12);
-    assert.equal(opening.flying,n===6);
+    assert.equal(opening.flying,n===6 || n===9);
     await shot(n,"start");
     await advance(start+1000);
     await shot(n,"middle");
@@ -116,7 +116,7 @@ async function audit(browser, mobile) {
   report.hazards = await page.evaluate(()=>window.hazards);
   for (const kind of ["rock","barrier","log","branch","enemy","gap","river"]) assert(report.hazards[kind]>0);
   await click(page.getByRole("button",{name:"Main menu"}));
-  if (!art) for (const n of [6,7,8]) {
+  if (!art) for (const n of [6,7,8,9]) {
     await click(id("preview-"+n));
     await click(page.getByRole("button",{name:/^Practice/i}));
     assert.equal(await page.evaluate(()=>window.__turboShell.engine.practice?.start),(n-1)*2000);

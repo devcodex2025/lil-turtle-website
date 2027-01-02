@@ -179,6 +179,10 @@ export class Effects {
     const side = r() > 0.5 ? 1 : -1;
     const speed = hard ? 1.8 : 1;
     switch (ride) {
+      case "cape":
+        this.spawn("spark",COLORS.spark,x+side*.42,y+.76,z+.58,side*.16,.12,0,
+          hard ? .19 : .09,.31,{alpha:hard ? .92 : .58});
+        break;
       case "plane":
         for (const wing of [-1,1]) {
           this.spawn("puff",COLORS.dust,x+1.26*wing,y+0.3,z+0.08,wing*0.12,0.02,0,

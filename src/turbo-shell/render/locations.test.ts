@@ -3,7 +3,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 import { buildLibrary, disposeLibrary } from "./assets";
 import { alignObstacle } from "./obstacles";
-import { airGate, airGateFrame } from "./airplane";
+import { airGate, airGateFrame, rooftopSupport } from "./airplane";
 import { launchPad } from "./skate";
 import { sculpture, Waypoints } from "./waypoints";
 import { MeshStandardMaterial } from "three";
@@ -15,7 +15,7 @@ import { OBSTACLES } from "../core/types";
 import { landmarks, snowDrift } from "./locations";
 
 it("keeps level scenery clear of the entire playable corridor", () => {
-  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(8);
+  expect(new Set(LEVELS.map(l=>l.location)).size).toBe(LEVELS.length);
   for (const {location} of LEVELS) {
     if (location==="jungle" || location==="lagoon") continue;
     for (const i of [0,1]) {
@@ -24,7 +24,7 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       expect(p.count).toBeGreaterThan(100);
       let nearest = Infinity;
       for (let j=0;j<p.count;j++) {
-        if (p.getY(j)<4.3 && (location!=="sky" || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
+        if (p.getY(j)<4.3 && ((location!=="sky" && location!=="skyline") || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
       }
       expect(nearest).toBeGreaterThan(3.5);
       g.dispose();
@@ -77,6 +77,15 @@ it("grounds both posts on the shipped gate and keeps its slide opening clear",as
   disposeLibrary(library);
 });
 
+it("anchors Skyline obstacles to towers below the flight path",()=>{
+  const support=rooftopSupport(), arch=airGateFrame(true), panel=airGate("log");
+  for (const part of [support,arch,panel]) part.computeBoundingBox();
+  expect(support.boundingBox!.max.y).toBeCloseTo(panel.boundingBox!.min.y,1);
+  expect(support.boundingBox!.min.y).toBeLessThan(-18);
+  expect(arch.boundingBox!.min.y).toBeLessThan(-18);
+  for (const part of [support,arch,panel]) part.dispose();
+});
+
 it("keeps ramp arrows and supports unmarked flight panels outside the lanes",()=>{
   const pad=launchPad();
   expect(pad.children.filter(mesh=>mesh.rotation.y!==0)).toHaveLength(6);
@@ -109,7 +118,7 @@ it("keeps the waves continuous across pooled segments and moving under the board
   }
 });
 
-it("keeps all 16 sculptures outside the race and previews the next course at the line",()=>{
+it("keeps all sculptures outside the race and previews the next course at the line",()=>{
   const material = new MeshStandardMaterial();
   const markers = new Waypoints(material);
   for (const [i,{location,start,end}] of LEVELS.entries()) {
@@ -122,7 +131,7 @@ it("keeps all 16 sculptures outside the race and previews the next course at the
       expect(markers.root.children[i*2+Number(second)].visible).toBe(true);
     }
     markers.update(i,end-25);
-    expect(markers.root.children.filter(m=>m.visible)).toHaveLength(i===7?0:1);
+    expect(markers.root.children.filter(m=>m.visible)).toHaveLength(i===LEVELS.length-1?0:1);
   }
   markers.dispose();
   material.dispose();

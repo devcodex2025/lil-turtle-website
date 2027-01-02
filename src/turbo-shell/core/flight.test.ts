@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { FLIGHT_START, FLIGHT } from "./levels";
+import { FLIGHT_START, FLIGHT, SKYLINE } from "./levels";
 import { Simulation } from "./simulation";
 import type { Action, ObstacleType } from "./types";
 
@@ -34,13 +34,13 @@ it("requires the marked direction and lateral steering at full height towers", (
   expect(approach("rock","right").dead).toBe(false);
 });
 
-it("starts with a climb and dive and has no airborne gaps or ramps", () => {
+it.each([FLIGHT, SKYLINE])("$name starts with a climb and dive and has no airborne gaps or ramps", (course) => {
   for (let seed=1;seed<=100;seed++) {
     const { track } = new Simulation(seed);
-    track.update(FLIGHT.end,FLIGHT_START);
+    track.update(course.end,course.start);
     expect(track.route.slice(0,2).map(step=>step.action), "seed " + seed).toEqual(["jump","slide"]);
-    expect(track.segments.every(s=>!s.hole || s.hole.to < FLIGHT_START || s.hole.from >= FLIGHT.end)).toBe(true);
-    expect(track.ramps.every(end=>end >= FLIGHT.end)).toBe(true);
+    expect(track.segments.every(s=>!s.hole || s.hole.to < course.start || s.hole.from >= course.end)).toBe(true);
+    expect(track.ramps.every(end=>end >= course.end)).toBe(true);
     expect(track.pickups.some(p=>p.y < 0)).toBe(true);
   }
 });

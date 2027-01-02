@@ -4,7 +4,9 @@ Open /play with WebGL 2 enabled. Run `npm test -- src/turbo-shell` for the simul
 
 The picker features six Mini and Crown riders plus Rocket, Bowler and Wizard. Rocket uses a custom 3D model and a portrait from the supplied video. The red rocket skate is available on Coral City and Classic Lagoon. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
 
-Each course is 2,000 metres long. The race pauses at each of the eight finishes before continuing into Endless at 16,000 metres. Personal records from previous courses keep their original stage numbers.
+Each course is 2,000 metres long. The race pauses at each of the nine finishes before continuing into Endless flight at 18,000 metres. Personal records from previous courses keep their original stage numbers.
+
+Open /play?preview=9 and select Practice Skyline to fly as Sky Wizard without a plane. The wizard appears automatically on course 9 and in Endless flight. The selected rider and wardrobe stay saved. Version 14 replays include the new course.
 
 Open /play?preview=8 and choose Practice Noel Village to snowboard through the Christmas village in a festive outfit. Your usual wardrobe returns when you leave the course.
 
@@ -24,7 +26,7 @@ POST requests are limited per server process. Use a trusted proxy that sets x-re
 
 ## Riding lessons and personal goals
 
-Choosing a course changes the preview. Full runs always start at Palm Bay. Replay riding lessons in the menu to practise changing lanes, jumping, sliding, Turbo, climbing and diving. The three practice buttons appear on levels 6, 7 and 8. Collect energy to fill the shell. Jump over logs and snowdrifts, slide under branches and change lanes around rocks and barriers. Arrows mark ramps and snowdrifts. In flight, climb above orange gates and dive under blue ones.
+Choosing a course changes the preview. Full runs always start at Palm Bay. Replay riding lessons in the menu to practise changing lanes, jumping, sliding, Turbo, climbing and diving. Practice is available on levels 6 through 9. Collect energy to fill the shell. Jump over logs and snowdrifts, slide under branches and change lanes around rocks and barriers. Arrows mark ramps and snowdrifts. In flight, climb above orange gates and dive under blue ones.
 
 At the end of a full run, the game counts coins toward a 2,500-coin goal and saves the highest number of courses cleared in one run. These goals award no points. They start at zero on existing saves and remain on this device if you erase personal scores. Practice, demos and abandoned runs do not add progress.
 

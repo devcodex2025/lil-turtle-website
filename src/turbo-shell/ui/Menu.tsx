@@ -15,7 +15,8 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const editing = useGame(s=>s.editingOutfit);
   const preview = useGame(s=>s.preview);
   const course = LEVELS[preview];
-  const flight = course.ride === "plane";
+  const wizard = course.ride === "cape";
+  const flight = course.ride === "plane" || wizard;
   const best = useGame(s => s.records[0]?.score ?? 0);
   const setPanel = useGame(s => s.setPanel);
   const lessons = useGame(s=>s.panel === "lessons");
@@ -42,16 +43,16 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       {!editing && <div className="tsg-intro">
         <Logo />
-        <p>{course.location === "noel"
+        <p>{wizard ? "Fly over the city as Sky Wizard. Your regular rider returns on the other courses." : course.location === "noel"
           ? "Celebrate Christmas and New Year on the snowy slopes of Noel Village. Every rider gets a Santa outfit here!"
           : `Pick a rider and clear all ${LEVELS.length} levels to unlock Endless.`}</p>
       </div>}
-      {!editing && <button type="button" className="tsg-customize" onClick={()=>useGame.setState({editingOutfit:true})}>
+      {!editing && !wizard && <button type="button" className="tsg-customize" onClick={()=>useGame.setState({editingOutfit:true})}>
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M14 6l4 4M3 21l5-1L21 7a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16Z"/>
         </svg>Customize
       </button>}
-      <div className="tsg-preview">
+      {!wizard && <div className="tsg-preview">
         <div className="tsg-picker">
           <Button aria-label="Previous rider" onClick={() => cycle(-1)}><Icon name="back" /></Button>
           <Button onClick={() => setPanel("riders")} aria-label={`Choose rider, ${selected.name}`}>
@@ -60,7 +61,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           </Button>
           <Button aria-label="Next rider" onClick={() => cycle(1)}><span className="rotate-180"><Icon name="back" /></span></Button>
         </div>
-      </div>
+      </div>}
       {showRiders && <Dialog wide title="Choose your rider" onClose={() => setPanel(null)}>
           <div className="tsg-roster">
             {CHARACTERS.map(c => (
@@ -79,14 +80,14 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         {(flight || course.location === "lagoon" || course.location === "noel") && (
           <>
             <Button className="mt-3 w-full" aria-describedby="practice-rule" disabled={!ready} onClick={() => engine.start(course)}>
-              {flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
+              {wizard ? "Practice Skyline" : flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
             </Button>
             <p className="tsg-mode" id="practice-rule">{flight && "↑ Climb · ↓ Dive · "}Practice doesn’t count toward records.</p>
           </>
         )}
         <p className="tsg-keys" aria-label="Controls">
-          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> jump <kbd>↓</kbd> slide <kbd>Shift</kbd> Turbo</span>
-          <span className="tsg-if-touch">Swipe to move, jump or slide. Tap the shell for Turbo.</span>
+          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> {flight ? "climb" : "jump"} <kbd>↓</kbd> {flight ? "dive" : "slide"} <kbd>Shift</kbd> Turbo</span>
+          <span className="tsg-if-touch">{flight ? "Swipe to steer, climb or dive." : "Swipe to move, jump or slide."} Tap the shell for Turbo.</span>
         </p>
         <button className="tsg-lessons" type="button" onClick={()=>setPanel("lessons")}>Replay riding lessons</button>
       </div>}
@@ -95,7 +96,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         <ol>{LEVELS.map((l,i) => (
           <li key={l.name} style={{"--stage":l.sky} as React.CSSProperties}>
             <button type="button" aria-pressed={preview === i} data-testid={`preview-${i+1}`}
-              onClick={()=>useGame.setState({preview:i})}>
+              onClick={()=>useGame.setState({preview:i,editingOutfit:false})}>
               <b>{i+1}</b><span>{l.name}<small>{RIDE_LABEL[l.ride]}</small></span>
             </button>
           </li>

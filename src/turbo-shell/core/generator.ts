@@ -1,6 +1,6 @@
 import { CUES, sequence, type Beat } from "./sequences";
 import { COINS } from "./coins";
-import { FINISH_APPROACH, FLIGHT_START, inFlight, LAGOON, LEVELS, levelAt } from "./levels";
+import { FINISH_APPROACH, inFlight, LAGOON, LEVELS, levelAt } from "./levels";
 import { CONFIG, difficultyAt, speedAt } from "./config";
 import { Rng } from "./rng";
 import {
@@ -97,9 +97,9 @@ export class TrackGenerator {
     } else if (inFlight(target)) {
       // Start with a climb and a dive, then mix in lane changes. No ground gaps.
       this.lastWasHole = false;
-      const lesson = target < FLIGHT_START + 63;
+      const lesson = target < stage.start + 63;
       const lane = lesson ? this.routeLane : this.stepRoute(difficulty);
-      const action = target < FLIGHT_START + 40 ? "log" : target < FLIGHT_START + 63 ? "branch"
+      const action = target < stage.start + 40 ? "log" : target < stage.start + 63 ? "branch"
         : rng.pick(["log", "branch", null, null] as const);
       const cells: Cell[] = LANES.map(l => lesson || l === lane ? action : rng.chance(0.75) ? "rock" : "barrier");
       this.placeRow(target, cells, lane);

@@ -154,3 +154,21 @@
 - Кадри з перевірки — [дев’ять персонажів](quality/rocket/desktop-roster.jpg), [скейт у Coral City](quality/rocket/desktop-skate.jpg), [забіг](quality/rocket/mobile-run.jpg), [Noel Village](quality/rocket/mobile-finish.jpg).
 
 **Виконано (VERIFIED)** — окремий 3D-персонаж Rocket за відео користувача. Портрет із першого кадру. У меню можна замінити червону кепку, змінити колір шкіри й додати аксесуари. Транспорт визначає траса. Коміт `ca06543bc26a0fc11f956878eb161d93e53c73d8`.
+
+## Skyline та Sky Wizard
+
+Початковий прогін — BLOCKED. `npm test -- src/turbo-shell/core/flight.test.ts src/turbo-shell/core/levels.test.ts src/turbo-shell/engine.test.ts src/turbo-shell/state/goals.test.tsx src/turbo-shell/core/sequences.test.ts` — код 1, 16/17. Новий запис автопілота з Turbo містить 3217 монет, а ціль обмежена 2500. Тест очікував необмежену кількість.
+
+Перший `npm run build` — BLOCKED, код 1. У скульптурі Skyline використано невизначений колір navy. Замінено локальним кольором ink.
+
+Обидва блокування усунено. Для перевірки цілей використано [запис проходження v14](quality/route-v14.json) з клавіатури. За 2180 монет у першому забігу тест також перевіряє обмеження в 2500 після другого.
+
+**Протестовано** — усі наведені нижче команди завершилися з кодом 0.
+
+- Повторний `npm test -- src/turbo-shell/core/flight.test.ts src/turbo-shell/core/levels.test.ts src/turbo-shell/engine.test.ts src/turbo-shell/state/goals.test.tsx src/turbo-shell/core/sequences.test.ts` — 17/17 після виправлення очікувань. Фінальний `npm test` — 89/89 у 24 файлах, включно з перевіркою запису v14, двох повітряних трас на 100 значеннях seed, опор Skyline, руху плаща й повернення обраного персонажа.
+- `npm run lint`, `git diff --check` — без помилок. `npm run build` — 11/11 сторінок. Збірка попереджає про застарілі дані baseline-browser-mapping. `node --check` для кожного зі скриптів `scripts/game-{audit,budget,report,route,soak}.mjs` — синтаксис коректний.
+- `$env:GAME_PORT='3000'; node scripts/game-route.mjs` — seed 42, без автопілота. На клавіатурі й з емуляцією дотиків пройдено 9 трас і перехід у Endless. Однакові 18 021 м, 152 279 очок і 706 дій. `node -e "const assert=require('node:assert/strict'),t=require('./docs/quality/route-v14.json'); for(const input of ['keyboard','touch'])assert.deepEqual(require('./tmp/route-'+input+'.json').replay,t)"` — обидва записи ідентичні збереженому.
+- `node tmp/skyline-qa.mjs` — локальний сценарій Chrome, seed 42, ПК 1280×800 і мобільна емуляція 390×844 зі зменшеним рухом. Прямий вхід через `/play?preview=9`, Practice Skyline з автопілотом до 2000/2000 м, повернення до Sky Islands. Помилок сторінки й консолі немає. Фізичний телефон не використовували.
+- Кадри перевірки — [Sky Wizard](quality/skyline/desktop-menu.jpg), [політ](quality/skyline/desktop-mid.jpg), [ворота](quality/skyline/mobile-dive.jpg), [фініш](quality/skyline/mobile-finish.jpg).
+
+**Виконано (VERIFIED)** — за [роликом Lil Turtle](https://x.com/lilturtlenft/status/1988712014274044010/video/1) створено 3D-образ із фіолетовим капелюхом, золотою зіркою та анімованим плащем. На дев’ятій трасі Skyline гравець летить без літака над містом. Ворота без стрілок спираються на вежі. Після 18 км політ продовжується в Endless. Sky Islands зберігає літак, вибір персонажа й одягу на інших трасах зберігається. Через новий маршрут версію симуляції піднято до 14. Локальні рекорди залишаються, записи v13 не можна повторно подати до таблиці.

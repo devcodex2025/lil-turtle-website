@@ -41,7 +41,7 @@ export function redCap() {
   return mesh;
 }
 
-function face() {
+export function turtleFace() {
   const p=new Parts();
   p.add(oval(.416,.383,.382),skin,0,.262,0);
   p.add(oval(.347,.17,.254),light,0,.163,.202);
@@ -53,7 +53,7 @@ function face() {
   return p;
 }
 
-function eyes() {
+export function turtleEyes() {
   const p=new Parts();
   for(const s of [-1,1]) {
     p.add(oval(.115,.144,.062).rotateY(s*.48),ink,s*.226,0,.293);
@@ -151,8 +151,8 @@ export class RocketRider {
     this.root.add(this.hips);
     this.hips.add(this.head);
     mount(this.hips,body());
-    mount(this.head,face());
-    this.eyes=mount(this.head,eyes());
+    mount(this.head,turtleFace());
+    this.eyes=mount(this.head,turtleEyes());
     this.eyes.position.y=.325;
     const hair=new Parts();
     for(let j=0;j<5;j++) hair.add(new T.ConeGeometry(.1,.205,8).rotateX(-.3),"#a04983",0,.691-.019*(j-2)**2,.264-j*.127);

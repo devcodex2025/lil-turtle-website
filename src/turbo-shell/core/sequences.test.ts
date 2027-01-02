@@ -4,7 +4,7 @@ import {FINISH,LEVELS} from "./levels";
 import {CUES,sequence,SEQUENCES} from "./sequences";
 
 it("reaches every distinct motif with a clear entry and exit on each course",()=>{
-  expect(new Set(Object.values(SEQUENCES).map(m=>m.join())).size).toBe(8);
+  expect(new Set(Object.values(SEQUENCES).map(m=>m.join())).size).toBe(LEVELS.length);
   for(let seed=1;seed<=25;seed++) {
     const track=new TrackGenerator(seed);
     track.update(FINISH,0);
