@@ -181,11 +181,12 @@ export class Waypoints {
     // The first sculpture of the next course is already visible past the line.
     for (let i=stage;i<=Math.min(stage+1,LEVELS.length-1);i++) {
       const local = distance-LEVELS[i].start;
-      const k = Math.max(0,Math.ceil((local-50)/250));
+      const sideView = LEVELS[stage].location==="peaks";
+      const k = Math.max(0,Math.ceil((local-(sideView ? 60 : 50))/250));
       if (k>=8) continue;
       const mesh = this.markers[i][Number(k>=4)];
       mesh.position.z=local-(k*250+40);
-      mesh.scale.x=k%2===0?1:-1;
+      mesh.scale.x=sideView || k%2!==0 ? -1 : 1;
       mesh.visible=mesh.position.z>=-110;
     }
   }

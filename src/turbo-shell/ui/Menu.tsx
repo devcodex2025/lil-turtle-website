@@ -47,7 +47,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       {!editing && <div className="tsg-intro">
         <Logo />
-        <p>{climbing ? "Jump from the gold edges and follow the coins across the mountain ruins." : diving ? "Pilot your mini sub through Azure Reef. Rise over coral and dive below rock arches." : racing ? "Pick a car for Dash. Steer around walls and jump over tires on the Apex Park circuit." : wizard ? "Fly over the city as Sky Wizard. Your regular rider returns on the other courses." : course.location === "noel"
+        <p>{climbing ? "Run to the right. Jump from the gold edges and follow the coins over the ravines." : diving ? "Pilot your mini sub through Azure Reef. Rise over coral and dive below rock arches." : racing ? "Pick a car for Dash. Steer around walls and jump over tires on the Apex Park circuit." : wizard ? "Fly over the city as Sky Wizard. Your regular rider returns on the other courses." : course.location === "noel"
           ? "Celebrate Christmas and New Year on the snowy slopes of Noel Village. Every rider gets a Santa outfit here!"
           : `Pick a rider and clear all ${LEVELS.length} levels to unlock Endless.`}</p>
       </div>}
@@ -91,8 +91,8 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           </>
         )}
         <p className="tsg-keys" aria-label="Controls">
-          <span className="tsg-if-mouse"><kbd>←</kbd><kbd>→</kbd> move <kbd>↑</kbd> {diving ? "rise" : flight ? "climb" : "jump"} <kbd>↓</kbd> {racing ? "land" : flight ? "dive" : "slide"} <kbd>Shift</kbd> Turbo</span>
-          <span className="tsg-if-touch">{diving ? "Swipe to steer, rise or dive." : racing ? "Swipe to steer, jump or land." : flight ? "Swipe to steer, climb or dive." : "Swipe to move, jump or slide."} Tap the shell for Turbo.</span>
+          <span className="tsg-if-mouse">{climbing ? "Auto-run · " : <><kbd>←</kbd><kbd>→</kbd> move </>}<kbd>↑</kbd> {diving ? "rise" : flight ? "climb" : "jump"} <kbd>↓</kbd> {racing ? "land" : flight ? "dive" : "slide"} <kbd>Shift</kbd> Turbo</span>
+          <span className="tsg-if-touch">{climbing ? "Auto-run. Swipe up to jump." : diving ? "Swipe to steer, rise or dive." : racing ? "Swipe to steer, jump or land." : flight ? "Swipe to steer, climb or dive." : "Swipe to move, jump or slide."} Tap the shell for Turbo.</span>
         </p>
         <button className="tsg-lessons" type="button" onClick={()=>setPanel("lessons")}>Replay riding lessons</button>
       </div>}
@@ -102,7 +102,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
           <li key={l.name} style={{"--stage":l.sky} as React.CSSProperties}>
             <button type="button" aria-pressed={preview === i} data-testid={`preview-${i+1}`}
               onClick={()=>useGame.setState({preview:i,editingOutfit:false})}>
-              <b>{i+1}</b><span>{l.name}<small>{RIDE_LABEL[l.ride]}</small></span>
+              <b>{i+1}</b><span>{l.name}<small>{l.location==="peaks" ? "Side run" : RIDE_LABEL[l.ride]}</small></span>
             </button>
           </li>
         ))}</ol>

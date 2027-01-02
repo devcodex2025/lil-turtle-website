@@ -123,12 +123,14 @@ class Stage {
 
     // Keep the completed course and its finish gate until the player continues.
     const stage = phase === "menu" ? useGame.getState().preview : levelAt(phase === "cleared" ? sim.prevD : sim.d);
+    const sideView = phase !== "menu" && LEVELS[stage].location === "peaks";
+    if (sideView) shared.uBend.value.set(0,0);
     shared.uStage.value = stage;
     const colors = this.tones[stage];
     const weight = phase === "cleared" ? 1 : 1 - Math.exp(-step*2);
     const underwater=LEVELS[stage].location==="reef";
     this.fog.color.copy(underwater ? colors.sky : PALETTE.fog);
-    this.fog.density=underwater ? .023 : .0105;
+    this.fog.density=underwater ? .023 : sideView ? .022 : .0105;
     this.sun.color.lerp(colors.sun,weight);
     this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
     this.sky.material.uniforms.haze.value.lerp(colors.sky,weight);
@@ -138,7 +140,7 @@ class Stage {
     const mood = phase === "menu" ? (editingOutfit ? "wardrobe" : "menu") : sim.dead ? "dead" : "run";
     if (phase !== "paused") this.turtle.update(mood, sim, step, engine.time, stage, settings.reducedMotion, useGame.getState().car);
     this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio, settings.reducedMotion);
-    this.camera.update(camera, engine, phase, step, settings.reducedMotion);
+    this.camera.update(camera, engine, phase, step, settings.reducedMotion, sideView);
     this.sky.position.copy(camera.position);
     shared.uSunView.value.copy(SUN).transformDirection(camera.matrixWorldInverse);
   }

@@ -1,4 +1,4 @@
-import { LEVELS } from "../core/levels";
+import { LEVELS, PEAKS } from "../core/levels";
 import { useGame } from "../state/store";
 import * as THREE from "three";
 import type { Engine } from "../engine";
@@ -14,6 +14,7 @@ export class CameraRig {
   private fov = 50;
   private shake = 0;
   private snapped = false;
+  private sideView = false;
 
   handle(e: GameEvent): void {
     if (e.type === "break") this.shake = Math.max(this.shake, 0.55);
@@ -21,12 +22,25 @@ export class CameraRig {
     else if (e.type === "turboStart") this.shake = Math.max(this.shake, 0.35);
   }
 
-  update(camera: THREE.PerspectiveCamera, engine: Engine, phase: Phase, dt: number, reducedMotion: boolean): void {
+  update(camera: THREE.PerspectiveCamera, engine: Engine, phase: Phase, dt: number, reducedMotion: boolean, sideView: boolean): void {
     const { sim } = engine;
     const portrait = camera.aspect < 0.85;
     let fov: number, stiffness: number;
 
-    if (phase === "menu") {
+    if (sideView) {
+      // The runner stays at z=0. Looking from +X maps forward (-Z) to screen right.
+      // Frame the landing ahead of the rider, with a fixed horizon throughout each leap.
+      const width = THREE.MathUtils.clamp(17 * camera.aspect, 18, 34);
+      const height = width / camera.aspect;
+      const radius = Math.max(16, height * .42);
+      const entry = reducedMotion ? 1 : THREE.MathUtils.smoothstep(engine.distance - PEAKS.start, 0, 18);
+      const lead = width * (.37 - .11 * entry);
+      const focus = Math.min(4, height * .14);
+      this.wantPosition.set(radius, focus + radius * .13, -lead);
+      this.wantTarget.set(0, focus, -lead);
+      fov = THREE.MathUtils.radToDeg(2 * Math.atan(height / (2 * radius)));
+      stiffness = 9;
+    } else if (phase === "menu") {
       const ride = LEVELS[useGame.getState().preview].ride;
       const flying = ride === "plane" || ride === "sub";
       const sway = reducedMotion ? 0 : Math.sin(engine.time * 0.35) * 0.15;
@@ -45,7 +59,9 @@ export class CameraRig {
       fov = (portrait ? 64 : 56) + (reducedMotion ? 0 : pace * 7 + boost * 11);
       stiffness = dead ? 3 : 9;
     }
-    if (!this.snapped) {
+    // Cut on course changes so the camera never travels through the mountains.
+    if (!this.snapped || sideView || this.sideView) {
+      this.sideView = sideView;
       camera.position.copy(this.wantPosition);
       this.target.copy(this.wantTarget);
       this.fov = fov;

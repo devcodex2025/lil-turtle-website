@@ -18,7 +18,7 @@ export function peakPath(gap:boolean) {
   for(const start of gap ? [0,length-half] : [0]) {
     const z=-start-half/2;
     p.add(box(7.98,2.4,half),basalt,0,-1.38,z);
-    p.add(box(7.48,12,half),dark,0,-8.56,z);
+    p.add(box(7.48,32,half),dark,0,-18.56,z);
     p.add(box(8.27,.24,half),jade,0,-.26,z);
     p.add(box(8.17,.17,half),"#985549",0,-.116,z);
     for(let i=0;i<slabs;i++) {
@@ -26,6 +26,25 @@ export function peakPath(gap:boolean) {
       for(const lane of [-1,0,1]) {
         const color=["#deaa75","#e5b57b","#dca16c","#efc389"][(i*3+lane+1)%4];
         p.add(box(2.372,.15,depth-.031),color,lane*CONFIG.track.laneWidth,-.075,at);
+      }
+      // Exposed courses of masonry and trailing vines on the cliff face.
+      p.add(box(.33,1.94,depth-.05),i%3 ? "#4b5e70" : "#536a78",3.91,-1.42,at);
+      p.add(box(.31,.19,depth-.04),jade,3.98,-2.41,at);
+      const height = 4 + (i*7)%5;
+      p.add(new T.CylinderGeometry(1.01,.72,height,6).scale(1.6,1,depth*.49),
+        i%2 ? "#344959" : "#354353",3,-2.53-height/2,at);
+      if (i%4===1) {
+        p.add(crag(1.31,.37,.89),jade,4.4,-5.2,at);
+        p.add(crag(1.12,.31,.83),"#318a65",4.57,-5,at);
+      }
+      if(i%3===0) {
+        p.add(box(.24,.61,.61).rotateX(.785),sun,4.05,-1.21,at);
+        p.add(box(.24,.37,.37).rotateX(.785),jade,4.09,-1.21,at);
+      } else {
+        for (let j=0;j<3;j++) {
+          const drop=.52+((i+j*7)%5)*.41;
+          p.add(crag(.34,drop,.21),j%2 ? "#2b9154" : "#377e4e",4.09,-.41-drop,at+j*.38-.4);
+        }
       }
       for(const side of [-1,1]) {
         p.add(box(.476,.18,depth-.026),i%2 ? jade : "#398578",side*3.847,-.084,at);
@@ -64,9 +83,9 @@ function idol(p:Parts,x:number,y:number,z:number) {
   p.add(new T.OctahedronGeometry(.557),"#22ffcb",x,y+1.55,z+1.11);
 }
 
-export function peaksScenery(variant:number) {
+export function peaksScenery(variant:number, sideView=false) {
   const p=new Parts(), rng=new Rng(409+variant);
-  for(const side of [-1,1]) {
+  for(const side of sideView ? [-1] : [-1,1]) {
     // Distant spires and mist below the path leave the outline of each jump clear.
     for(let i=0;i<6;i++) {
       const x=side*rng.range(21,41), z=-i*7, y=rng.range(2,18);
@@ -94,7 +113,12 @@ export function peaksScenery(variant:number) {
           p.add(box(size,1.194,size),step%2 ? "#b37045" : "#bf895d",x,y+.59+step*1.19,z);
           p.add(box(size+.29,.267,size+.29),jade,x,y+1.104+step*1.19,z);
         }
-        idol(p,x-side*.92,y+5,z+2.89);
+        if (sideView) {
+          const face = new Parts();
+          idol(face,0,0,0);
+          const mask = face.finish().rotateY(Math.PI/2).translate(x+2.89,y+5,z);
+          p.addPainted(mask);
+        } else idol(p,x-side*.92,y+5,z+2.89);
         p.add(box(4.7,.82,4.7),sand,x,y+7.57,z);
         p.add(new T.OctahedronGeometry(1.02).scale(.72,1.55,.72),"#37ffd3",x,y+9.454,z);
       } else {

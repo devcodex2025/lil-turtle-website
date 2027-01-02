@@ -9,13 +9,13 @@ import { swell } from "./waves";
 // The last simulation step can land a fraction of a metre beyond the line.
 const maxStep = CONFIG.speed.max * CONFIG.turbo.speedMultiplier * CONFIG.step;
 
-function frame() {
+function frame(sideView=false) {
   const parts = new Parts();
   const navy = "#10213b", gold = "#ffac1f";
   // Extend below the road so even a diving plane passes between the pylons.
   for (const side of [-1,1]) {
     // A narrowing run of chequered pennants leads to the arch.
-    for (const z of [12,28,48,72]) {
+    for (const z of sideView ? [] : [12,28,48,72]) {
       const pole = side * (4.12 + z*.009);
       parts.add(new T.CylinderGeometry(.055,.08,4,6),gold,pole,1.5,z);
       for (let row=0;row<3;row++) for (let col=0;col<4;col++) {
@@ -54,6 +54,7 @@ function checkers() {
 export class FinishGate {
   readonly root = new T.Group();
   private readonly arch = frame();
+  private readonly sideArch = frame(true);
   private readonly stripe = checkers();
   private stripeStage = -1;
   private readonly banner = new T.PlaneGeometry(9.3,1.55);
@@ -77,6 +78,14 @@ export class FinishGate {
     this.root.position.z = -remaining;
     if (stage === this.stripeStage && ride !== "surf") return;
     this.stripeStage = stage;
+    // Keep the pillars and banner behind the runner for the side-on finish.
+    const sideView = LEVELS[stage].location === "peaks";
+    const [arch,sign,line] = this.root.children as T.Mesh[];
+    arch.geometry = sideView ? this.sideArch : this.arch;
+    arch.rotation.y = sign.rotation.y = sideView ? Math.PI/2 : 0;
+    arch.position.x = sideView ? -1.5 : 0;
+    sign.position.set(sideView ? -1.255 : 0,4.88,sideView ? 0 : .245);
+    line.scale.x = sideView ? .42 : 1;
     const p = this.stripe.attributes.position;
     for (let i=0; i<p.count; i++) {
       const wave = ride === "surf" ? swell(p.getX(i),end-p.getZ(i),time) : 0;
@@ -87,6 +96,7 @@ export class FinishGate {
 
   dispose() {
     this.arch.dispose();
+    this.sideArch.dispose();
     this.stripe.dispose();
     this.banner.dispose();
     this.texture.dispose();

@@ -11,6 +11,9 @@ it("opens Cloud Peaks with two manual jumps and marks ravines with coin arcs",()
     expect(holes.length).toBeGreaterThan(10);
     expect(holes.slice(0,2).map(h=>(h.from+h.to)/2-PEAKS.start)).toEqual([60,100]);
     expect(track.ramps).toHaveLength(0);
+    expect(track.route.every(r=>r.lane===0 && r.action!=="slide")).toBe(true);
+    expect(track.obstacles.every(o=>o.lane===0 && (o.type==="log" || o.type==="enemy"))).toBe(true);
+    expect(track.pickups.every(p=>p.lane===0)).toBe(true);
     const guards=track.obstacles.filter(o=>o.type==="enemy" && o.d<PEAKS.end);
     expect(guards.length,"seed "+seed).toBeGreaterThanOrEqual(8);
     for(let i=1;i<track.route.length;i++){
@@ -25,7 +28,7 @@ it("opens Cloud Peaks with two manual jumps and marks ravines with coin arcs",()
   }
 });
 
-it("needs a timed jump and lets every lane land safely",()=>{
+it("centres all approach lanes and requires a timed jump",()=>{
   for(const lane of [-1,0,1] as const) for(const jump of [false,true]) {
     const sim=new Simulation(42);
     sim.d=sim.prevD=PEAKS.start+48;
@@ -36,6 +39,10 @@ it("needs a timed jump and lets every lane land safely",()=>{
       if(jump && sim.d>=PEAKS.start+53 && sim.d<PEAKS.start+54 && sim.grounded) sim.input("jump");
       sim.step();
     }
+    sim.input("left");
+    sim.input("right");
+    expect(sim.lane).toBe(0);
+    expect(sim.x).toBeCloseTo(0);
     if(jump) {
       expect(sim.dead).toBe(false);
       expect(sim.grounded).toBe(true);

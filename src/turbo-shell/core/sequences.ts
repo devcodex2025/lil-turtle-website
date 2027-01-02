@@ -9,7 +9,7 @@ export const SEQUENCES = {
   alpine: ["jump","turn","jump","rival"],
   ocean: ["turn","rival","turn","jump"],
   temple: ["slide","jump","slide","rival"],
-  peaks: ["jump","turn","rival","jump"],
+  peaks: ["jump","rest","rival","jump"],
   reef: ["slide","jump","turn","slide"],
   circuit: ["turn","jump","turn","rival"],
   skyline: ["slide","turn","jump","slide"],
@@ -24,6 +24,6 @@ export const CUES = [160,960,1740] as const;
 export function sequence(location:Location, section:number): Beat[] {
   const motif = SEQUENCES[location];
   const beats:Beat[] = motif.slice(0,section===0?2:4);
-  if (section===2) beats.push("turn",motif[0]);
+  if (section===2) beats.push(location==="peaks" ? "rest" : "turn",motif[0]);
   return ["rest",...beats,"rest"];
 }

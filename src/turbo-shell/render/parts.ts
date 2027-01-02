@@ -16,6 +16,10 @@ export class Parts {
     this.pieces.push(g);
   }
 
+  addPainted(geometry: T.BufferGeometry) {
+    this.pieces.push(geometry);
+  }
+
   finish() {
     return mergeGeometries(this.pieces);
   }

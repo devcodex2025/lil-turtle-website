@@ -32,7 +32,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
         <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
         {next && isFlightRide(next.ride) && <p>↑ {next.ride === "sub" ? "Rise" : "Climb"} · ↓ Dive · ← → Steer<br />Swipe in the same directions on mobile.</p>}
-        {next?.location === "peaks" && <p>Jump at the gold edges to cross the ravines.</p>}
+        {next?.location === "peaks" && <p>Run right automatically. Jump at the gold edges to cross the ravines.</p>}
         {next?.ride === "car" && <><Garage /><p>Steer around walls and jump over tires.</p></>}
         {next?.location === "lagoon" && <p>Stay in the middle to launch off the first ramp.</p>}
         <Button data-autofocus data-testid="next-level" tone="go" onClick={()=>engine.resume()}>

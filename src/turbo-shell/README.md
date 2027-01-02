@@ -6,7 +6,7 @@ The picker features six Mini and Crown riders plus Rocket, Bowler and Wizard. Ro
 
 Each course is 2,000 metres long. The race pauses at each of the twelve finishes before continuing into Endless at 24,000 metres. Personal records from previous courses keep their original stage numbers.
 
-Open /play?preview=12 and select Practice Cloud Peaks. Jump at the gold edges of the mountain trail to cross 8.4 m ravines. There are no automatic launch pads here. Endless continues in the mountains. New full runs use replay version 17.
+Open /play?preview=12 and select Practice Cloud Peaks. The camera tracks the runner from the side as the trail scrolls left. The rider runs right automatically along one path. Press Up or swipe up at the gold edges to clear 8.4 m ravines, and jump over logs and guardians. There are no automatic launch pads here. Endless continues in the mountains. New full runs use replay version 18.
 
 Open /play?preview=11 and select Practice Azure Reef. Steer the submarine between reef pillars, rise over coral and dive under arches.
 

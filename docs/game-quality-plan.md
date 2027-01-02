@@ -216,3 +216,21 @@
 - Кадри — [підхід до провалля](quality/peaks/desktop-start.jpg), [стрибок](quality/peaks/desktop-rise.jpg), [другий стрибок](quality/peaks/mobile-dive.jpg), [фініш](quality/peaks/mobile-finish.jpg).
 
 **Виконано (VERIFIED)** — дванадцятий рівень Cloud Peaks з ручними стрибками через ущелини, золотими краями платформ, водоспадами та гірськими храмами. Тренування доступне через `/play?preview=12`. Після 24 км забіг продовжується в горах. Локальні рекорди залишаються. Для таблиці потрібні нові повтори версії 17. Коміт `2bbfeb639c3adf225bd6635dc14e4dbdd3dee931`.
+
+## Cloud Peaks — рух зліва направо
+
+Камера дивиться збоку й супроводжує черепашку праворуч у тренуванні, на 12-му рівні та в Endless. На одній стежці всі монети й перешкоди доступні без зміни смуги. Горизонт не підстрибує разом із гравцем. Для коротшого огляду час симуляції в горах іде з коефіцієнтом 0,65. Крок фізики та ширина ущелини 8,4 м збережені.
+
+**Протестовано** — усі команди нижче завершилися з кодом 0.
+
+- `npm test -- src/turbo-shell/core/peaks.test.ts src/turbo-shell/core/enemies.test.ts src/turbo-shell/core/sequences.test.ts src/turbo-shell/engine.test.ts` — 20/20, зокрема генерація на 50 seed, стрибки та падіння.
+- `npm test` — 108/108 у 27 файлах. Перевірено проєкцію напрямку руху, видимість місця приземлення, стійкий горизонт і повернення звичайної камери на 1280×800, 390×844 і 844×390.
+- `npm run lint`, `node --check scripts/game-route.mjs`, `git diff --check` — без помилок. `npm run build` — 11/11 сторінок. Є попередження про baseline-browser-mapping та CJS API Vite.
+- `node tmp/side-qa.mjs 12` — локальна перевірка в Chrome з автопілотом до 2000/2000 м на ПК та в мобільній емуляції з обмеженим рухом. Помилок сторінки й консолі немає. Фізичний телефон не використовували. Кадри — [старт](quality/peaks/side-desktop-entry.jpg), [стрибок](quality/peaks/side-desktop-rise.jpg), [вертикальний екран](quality/peaks/side-mobile-dive.jpg), [фініш](quality/peaks/side-desktop-banner.jpg).
+- `$env:GAME_PORT='3000'; node scripts/game-route.mjs` — без автопілота на клавіатурі й сенсорному екрані в емуляції пройдено всі 12 рівнів та перехід в Endless. 45 стрибків у горах, 24 064 м загалом, 233 243 очки, 3180 монет і 936 дій. Обидва повтори збіглися зі [зразком v18](quality/route-v18.json). Команда перевірки нижче.
+
+```powershell
+node -e "const assert=require('node:assert/strict');for(const mode of ['keyboard','touch']){const a=require('./tmp/route-'+mode+'.json');assert.deepEqual(a.replay,require('./docs/quality/route-v18.json'));console.log(mode,a.distance,a.score,a.coins,a.replay.inputs.length)}"
+```
+
+**Виконано (VERIFIED)** — бічний вид і рух праворуч на Cloud Peaks. Для нових результатів потрібен повтор версії 18. Локальні рекорди збережено.

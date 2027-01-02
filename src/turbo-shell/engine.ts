@@ -1,4 +1,4 @@
-import { FINISH, type FLIGHT, type LAGOON, type NOEL, type SKYLINE, type CIRCUIT, type REEF, type PEAKS, levelAt } from "./core/levels";
+import { FINISH, type FLIGHT, type LAGOON, type NOEL, type SKYLINE, type CIRCUIT, type REEF, PEAKS, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
 import { summarize, toReplay } from "./core/replay";
@@ -109,7 +109,9 @@ export class Engine {
 
   private stepSimulation(dt: number): void {
     this.ease = Math.min(1, this.ease + dt / 0.9);
-    this.accumulator += dt * (0.15 + 0.85 * this.ease * this.ease);
+    // Side view has a shorter sight line. Keep the same jump physics and replay ticks.
+    const rate = this.sim.d >= PEAKS.start ? 0.65 : 1;
+    this.accumulator += dt * rate * (0.15 + 0.85 * this.ease * this.ease);
     while (this.accumulator >= CONFIG.step) {
       this.accumulator -= CONFIG.step;
       this.autopilot?.update(this.sim);

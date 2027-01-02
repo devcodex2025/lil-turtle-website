@@ -1,6 +1,6 @@
 import { enemyDistance, enemyX } from "./enemies";
 import { COINS } from "./coins";
-import { CHECKPOINT_BONUS, inFlight, LEVELS, levelAt } from "./levels";
+import { CHECKPOINT_BONUS, PEAKS, inFlight, LEVELS, levelAt } from "./levels";
 import { CONFIG, GRAVITY, JUMP_VELOCITY, speedAt } from "./config";
 import { TrackGenerator } from "./generator";
 import {
@@ -106,6 +106,7 @@ export class Simulation {
 
   input(action: Action): void {
     if (this.dead || this.falling) return;
+    if (this.d >= PEAKS.start && (action === "left" || action === "right")) return;
     this.inputs.push([this.tick, action]);
     switch (action) {
       case "left":
@@ -148,6 +149,7 @@ export class Simulation {
     this.stepTurbo();
     this.speed = speedAt(this.d) * (1 + (TB.speedMultiplier - 1) * this.turboBlend);
     this.d += this.speed * DT;
+    if (this.d >= PEAKS.start) this.lane = 0;
     this.x += (this.lane * CONFIG.track.laneWidth - this.x) * (1 - Math.exp(-P.laneResponse * DT));
     if (this.flying) this.stepFlight();
     else {

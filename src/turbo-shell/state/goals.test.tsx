@@ -3,7 +3,7 @@ import {cleanup,render,screen} from "@testing-library/react";
 import { Engine } from "../engine";
 import { FLIGHT, LEVELS } from "../core/levels";
 import { verifyReplay, type Replay } from "../core/replay";
-import route from "../../../docs/quality/route-v17.json";
+import route from "../../../docs/quality/route-v18.json";
 import { COIN_GOAL, defaultSave, load, sanitize } from "./storage";
 import { useGame } from "./store";
 import { Goals } from "../ui/Goals";
@@ -27,7 +27,7 @@ it("persists goals separately without changing replay, rank or score",()=>{
   expect(run.rank).toBe(1);
   expect(run.replay).toEqual(replay);
   render(<Goals run={run}/>);
-  expect(screen.getByText(/This run/)).toHaveTextContent("3049 coins · 12 levels cleared");
+  expect(screen.getByText(/This run/)).toHaveTextContent("3180 coins · 12 levels cleared");
   expect(screen.getByText("12 / 12 · Done")).toBeVisible();
   cleanup();
   finish(summary,"obstacle",replay);

@@ -51,7 +51,6 @@ export class TrackGenerator {
   private beats: Beat[] = [];
   private lastWasHole = false;
   private ruinsLeft = 0;
-  private lastGuardian = -Infinity;
 
   constructor(seed: number) {
     this.rng = new Rng(seed);
@@ -85,7 +84,20 @@ export class TrackGenerator {
     const section = CUES.findIndex(offset=>previous < stage.start+offset && target>=stage.start+offset);
     if (section>=0) this.beats = sequence(stage.location,section);
     const beat = this.beats.shift();
-    if (beat) {
+    if (stage.location === "peaks") {
+      this.routeLane = 0;
+      if (beat) this.peakRow(target,beat);
+      else if (target < stage.start+102 || (!this.lastWasHole && this.rowsSinceHazard===0)) {
+        this.addHole(target,difficulty);
+      } else if (this.lastWasHole) {
+        // Leave the landing clear even at maximum Turbo speed.
+        this.peakRow(target,"rest");
+        this.rowsSinceHazard = 1;
+      } else {
+        const approach = target >= stage.end-FINISH_APPROACH && target < stage.end+85;
+        this.peakRow(target,approach ? "jump" : "rival");
+      }
+    } else if (beat) {
       this.addBeat(target,beat);
     } else if (previous < LAGOON.start && target >= LAGOON.start) {
       // Replay the original centre launch. Even at full Turbo the rider
@@ -95,13 +107,6 @@ export class TrackGenerator {
       this.lastWasHole = false;
       this.rowsSinceHazard = 0;
       this.placeRow(target, ["rock", null, "rock"], 0);
-    } else if (stage.location === "peaks") {
-      // Two opening leaps, then vary the distance between ravines with lane changes.
-      if (target < stage.start+102 || !this.lastWasHole && (this.rowsSinceHazard >= 2 || rng.chance(.64))) {
-        this.addHole(target,difficulty);
-      } else {
-        this.addObstacleRow(target,difficulty);
-      }
     } else if (stage.ride === "car") {
       // A continuous circuit. Slalom between walls and hop over tyre stacks.
       this.lastWasHole = false;
@@ -129,6 +134,13 @@ export class TrackGenerator {
     this.rowCount++;
     this.addPickups(previous, this.route[this.route.length - 1]);
     this.fillSegments(this.lastRow);
+  }
+
+  private peakRow(d: number, beat: Beat) {
+    const cell = beat === "jump" ? "log" : beat === "rival" ? "enemy" : null;
+    this.placeRow(d,[null,cell,null],0,true);
+    this.lastWasHole = false;
+    this.rowsSinceHazard = 0;
   }
 
   private addBeat(d:number,beat:Beat) {
@@ -207,18 +219,13 @@ export class TrackGenerator {
     // One challenger per encounter. Alternate jump encounters and lane dodges.
     // Avoid tutorials, launch pads, landings after gaps and the finish corridor.
     const level = LEVELS[levelAt(d)];
-    // On the mountain trail most rows follow a ravine. Keep the landing lane
-    // clear and space guardians by metres, including scripted encounters.
-    const peaks=level.location==="peaks";
-    const encounter=peaks ? d-this.lastGuardian>=120 : this.rowCount%5===3 && !this.lastWasHole;
-    if (!scripted && encounter && d > level.start + 85 &&
+    if (!scripted && this.rowCount%5===3 && !this.lastWasHole && d > level.start + 85 &&
         (d < level.end - FINISH_APPROACH || d > level.end + 85)) {
-      const onRoute = !peaks && this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
+      const onRoute = this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
       const other = lane !== this.routeLane ? this.routeLane : lane === 0 ? 1 : 0;
       const target = onRoute ? lane : other;
       cells[target+1] = "enemy";
     }
-    if(peaks && cells.includes("enemy")) this.lastGuardian=d;
     cells.forEach((type, i) => {
       if (!type) return;
       this.obstacles.push({
@@ -259,7 +266,8 @@ export class TrackGenerator {
     const stage = LEVELS[levelAt(centre)];
     if (CUES.some(offset=>target<stage.start+offset && centre+T.riverLength/2>=stage.start+offset)
         || (target<LAGOON.start && centre>=LAGOON.start)) {
-      this.addObstacleRow(target,difficulty);
+      if (stage.location === "peaks") this.peakRow(target,"rest");
+      else this.addObstacleRow(target,difficulty);
       return;
     }
     // Snapping a ground hazard to a segment centre can push it past takeoff.

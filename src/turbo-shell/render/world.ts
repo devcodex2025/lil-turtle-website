@@ -1,4 +1,4 @@
-import { peakPath } from "./peaks";
+import { peakPath, peaksScenery } from "./peaks";
 import { bubbles, reefArch, reefObstacle } from "./reef";
 import { alignObstacle } from "./obstacles";
 import { Waypoints } from "./waypoints";
@@ -84,9 +84,9 @@ class SegmentView {
     this.terrain.visible = !hideGround;
     this.landmark.visible = !!geometry;
     if (geometry) this.landmark.geometry = geometry;
-    this.scenery.visible = !geometry;
+    this.scenery.visible = !geometry && !hideGround;
     this.water.visible = !hideGround && (!geometry || this.segment?.kind === "river");
-    for (const sheet of this.sheets) sheet.visible = !geometry;
+    for (const sheet of this.sheets) sheet.visible = !geometry && !hideGround;
   }
 
   /** Beyond the preset's LOD distance: simpler meshes, no grass, no shadow casting. */
@@ -160,6 +160,7 @@ function snowfall() {
 export class WorldView {
   private readonly path: DynamicProps;
   private readonly ravine: DynamicProps;
+  private readonly ridge: DynamicProps[];
   private readonly cascades: DynamicProps;
   private readonly waypoints: Waypoints;
   private readonly bubbles = bubbles();
@@ -196,6 +197,11 @@ export class WorldView {
     library.peak_falls=[{geometry:waterfallSheet(0,0,3.4,5.06,-18,0),material:"waterfall"}];
     this.path=dyn("peak_path",8,false);
     this.ravine=dyn("peak_gap",8,false);
+    this.ridge=[0,1].map(i=>{
+      const name = "peak_ridge_"+i;
+      library[name]=[{geometry:peaksScenery(i,true),material:"solid"}];
+      return dyn(name,3,false);
+    });
     this.cascades=dyn("peak_falls",16,false);
     const racing = (type:"log"|"rock"|"barrier") => {
       const name = "circuit_" + type;
@@ -269,17 +275,31 @@ export class WorldView {
     }
     const flying = isFlightRide(LEVELS[stage].ride);
     const peaks=location==="peaks";
-    this.streamSegments(sim,distance,this.scenery.get(location),flying || peaks);
+    const sideView=peaks && distance>0;
+    this.streamSegments(sim,distance,sideView ? undefined : this.scenery.get(location),flying || peaks);
+    for (const pool of this.ridge) pool.begin();
     this.path.begin();
     this.ravine.begin();
     this.cascades.begin();
+    if(sideView) {
+      // Parallax exposes more distant scenery behind the camera than the collision window.
+      const length = CONFIG.track.segmentLength;
+      const index = Math.floor(distance/length);
+      for(let i=index-2;i<=index+3;i++) {
+        const z=distance-i*length;
+        this.ridge[i&1].add(matrix.makeTranslation(0,0,z));
+        this.cascades.add(matrix.makeRotationY(Math.PI/2).setPosition(-7.9,0,z-12));
+      }
+    }
+    for (const pool of this.ridge) pool.end();
     if(peaks) {
       for(const view of this.active.values()) {
         const z=view.group.position.z;
         const gap=view.segment?.kind==="gap" || (distance===0 && view.segment?.index===0);
         const surface=gap ? this.ravine : this.path;
-        surface.add(matrix.makeTranslation(0,0,z));
-        for(const sign of [-1,1]) {
+        matrix.makeScale(sideView ? .43 : 1,1,1).setPosition(0,0,z);
+        surface.add(matrix);
+        if (!sideView) for(const sign of [-1,1]) {
           matrix.makeRotationY(-sign*Math.PI/2).setPosition(sign*7.9,0,z-12);
           this.cascades.add(matrix);
         }
@@ -322,7 +342,7 @@ export class WorldView {
         continue;
       }
       // Retire only after the swept hitbox has cleared the player.
-      const behind = Math.max(0, distance - o.d - 1.15);
+      const behind = peaks ? 0 : Math.max(0, distance - o.d - 1.15);
       const drift = LEVELS[stage].ride === "snowboard" && o.type === "log";
       matrix.makeTranslation(o.lane * LANE, (drift ? -0.05 : 0) - behind * 0.95, distance - o.d);
       const pool = location === "circuit" && o.type !== "branch" ? this.circuit[o.type]
@@ -352,7 +372,7 @@ export class WorldView {
       const spin = time * (coin ? 3.2 : 2.2) + p.d * 0.35;
       // Linger face-on, then flip through the thin edge quickly.
       const yaw = coin ? spin - 0.41 * Math.sin(2 * spin) : spin;
-      rotation.setFromEuler(euler.set(coin ? -0.2 : 0, yaw, 0));
+      rotation.setFromEuler(euler.set(coin ? -0.2 : 0, peaks ? yaw+Math.PI/2 : yaw, 0));
       const pulse = coin ? 1 : 1.05 + 0.1 * Math.sin(time * 6);
       position.set(p.lane * LANE, p.y + 0.07 * Math.sin(time * 3 + p.d), distance - p.d);
       matrix.compose(position, rotation, scale.setScalar(pulse));
