@@ -1,7 +1,6 @@
 import * as T from "three";
 import type { PropPart } from "./assets";
 import { OBSTACLES, type StaticObstacle } from "../core/types";
-import { Parts } from "./parts";
 
 // The gate model includes posts below the opening. Its local y=0 is the road.
 export function alignObstacle(type:StaticObstacle, parts:PropPart[]) {
@@ -31,16 +30,4 @@ export function alignObstacle(type:StaticObstacle, parts:PropPart[]) {
       geometry.computeBoundingBox();
     }
   }
-  if (type !== "log" && type !== "branch") return;
-  const badge = new Parts();
-  const up = type==="log";
-  const y = spec.bottom + (up ? .43 : .52);
-  const z = spec.halfDepth;
-  badge.add(new T.BoxGeometry(.94,.7,.035),up?"#e95400":"#004bd6",0,y,z);
-  for (const side of [-1,1]) {
-    const angle = (up ? -.58 : .58)*side;
-    badge.add(new T.BoxGeometry(.46,.13,.025).rotateZ(angle),
-      "#ffffff",side*.16,y,z+.025);
-  }
-  parts.push({geometry:badge.finish(),material:"glow"});
 }

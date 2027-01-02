@@ -73,11 +73,11 @@ it("grounds both posts on the shipped gate and keeps its slide opening clear",as
   const leaves=parts.find(p=>p.material==="leaf")!.geometry.boundingBox!;
   expect(leaves.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
   expect(leaves.max.y).toBeCloseTo(OBSTACLES.branch.top);
-  expect(parts.some(p=>p.material==="glow")).toBe(true);
+  expect(parts.some(p=>p.material==="glow")).toBe(false);
   disposeLibrary(library);
 });
 
-it("restores the ramp and flight arrows and supports the upper panels outside the lanes",()=>{
+it("keeps ramp arrows and supports unmarked flight panels outside the lanes",()=>{
   const pad=launchPad();
   expect(pad.children.filter(mesh=>mesh.rotation.y!==0)).toHaveLength(6);
   const frame=airGateFrame();
@@ -90,8 +90,7 @@ it("restores the ramp and flight arrows and supports the upper panels outside th
     const gate=airGate(type);
     gate.computeBoundingBox();
     const bounds=gate.boundingBox!;
-    const arrow=type==="log" || type==="branch";
-    expect(bounds.max.z).toBeCloseTo(OBSTACLES[type].halfDepth+(arrow ? .045 : .01));
+    expect(bounds.max.z).toBeCloseTo(OBSTACLES[type].halfDepth+.01);
     if (type==="log") expect(bounds.max.y).toBeCloseTo(OBSTACLES.log.top);
     if (type==="branch") {
       expect(bounds.min.y).toBeCloseTo(OBSTACLES.branch.bottom);

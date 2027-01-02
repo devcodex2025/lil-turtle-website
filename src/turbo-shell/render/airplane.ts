@@ -75,12 +75,5 @@ export function airGate(kind: StaticObstacle) {
   for (const y of [bottom+0.19,top-0.19]) {
     parts.add(new T.BoxGeometry(width,0.14,depth+0.02),cream,0,y,0);
   }
-  if (!up && !down) return parts.finish();
-  const symbolY = up ? top-0.82 : bottom+0.82;
-  for (const side of [-1,1]) {
-    const tilt = up ? -0.57 : 0.57;
-    parts.add(new T.BoxGeometry(0.83,0.2,0.05).rotateZ(tilt*side),
-      cream,side*0.3,symbolY,depth/2+0.02);
-  }
   return parts.finish();
 }

@@ -24,7 +24,7 @@ POST requests are limited per server process. Use a trusted proxy that sets x-re
 
 ## Riding lessons and personal goals
 
-Choosing a course changes the preview. Full runs always start at Palm Bay. Replay riding lessons in the menu to practise changing lanes, jumping, sliding, Turbo, climbing and diving. The three practice buttons appear on levels 6, 7 and 8. Collect energy to fill the shell. Jump over logs and snowdrifts, slide under branches and change lanes around rocks and barriers. Up arrows mark jumps and climbs. Down arrows mark gates to slide or dive under.
+Choosing a course changes the preview. Full runs always start at Palm Bay. Replay riding lessons in the menu to practise changing lanes, jumping, sliding, Turbo, climbing and diving. The three practice buttons appear on levels 6, 7 and 8. Collect energy to fill the shell. Jump over logs and snowdrifts, slide under branches and change lanes around rocks and barriers. Arrows mark ramps and snowdrifts. In flight, climb above orange gates and dive under blue ones.
 
 At the end of a full run, the game counts coins toward a 2,500-coin goal and saves the highest number of courses cleared in one run. These goals award no points. They start at zero on existing saves and remain on this device if you erase personal scores. Practice, demos and abandoned runs do not add progress.
 

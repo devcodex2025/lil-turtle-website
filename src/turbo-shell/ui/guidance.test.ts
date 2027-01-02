@@ -39,7 +39,7 @@ it("aligns each ground silhouette with the swept collision bounds",()=>{
     expect(bounds.max.y).toBeCloseTo(spec.top);
     expect(bounds.max.x).toBeCloseTo(spec.halfWidth);
     expect(bounds.max.z).toBeCloseTo(spec.halfDepth);
-    expect(parts.filter(p=>p.material==="glow")).toHaveLength(type==="log"?1:0);
+    expect(parts).toHaveLength(1);
     expect(parts[0].material).toBe("solid");
   }
 });
