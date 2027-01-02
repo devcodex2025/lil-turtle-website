@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Engine } from "../engine";
+import { impact } from "./guidance";
 import { CoinCollection } from "./Coins";
 import { SubmitRun } from "./Leaderboard";
 import { FINISH, LEVELS, levelAt } from "../core/levels";
@@ -65,6 +66,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
   return (
     <Dialog title={lines[run.score % lines.length]} wide>
       <div data-testid="game-over" className="tsg-over grid gap-4">
+        <p className="font-bold">{impact(engine.sim)}</p>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
           <div>
             <div className="text-sm font-bold text-[#6b4a22]">Score · {run.distance >= FINISH ? "Endless" : LEVELS[levelAt(run.distance)].name}</div>

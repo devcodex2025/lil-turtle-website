@@ -1,3 +1,4 @@
+import { impact } from "./guidance";
 import { CoinCollection } from "./Coins";
 import { CHECKPOINT_BONUS, FINISH, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
 import type { Engine } from "../engine";
@@ -53,6 +54,7 @@ export function PracticeResult({ engine }: { engine: Engine }) {
         {d >= course.end && <FinishBanner />}
         <p className="tsg-display text-2xl">{Math.floor(d-course.start)} / {course.end-course.start} m</p>
         <CoinCollection counts={coinCounts} />
+        {engine.sim.dead && <p role="status">{impact(engine.sim)}</p>}
         <p>Practice runs don’t count towards records.</p>
         <Button tone="go" data-autofocus onClick={() => engine.start(course)}>{flight ? "Fly again" : "Ride again"}</Button>
         <Button onClick={() => engine.toMenu()}>Main menu</Button>

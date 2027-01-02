@@ -10,6 +10,7 @@ import {
   type GameEvent,
   type GameEventType,
   type Lane,
+  type ObstacleType,
   type Segment,
 } from "./types";
 
@@ -60,6 +61,8 @@ export class Simulation {
   flow = 0;
   bestMultiplier = 1;
   dead = false;
+  /** Presentation only, excluded from replay and scoring. */
+  hit?: ObstacleType;
   cause: DeathCause | null = null;
 
   private flightTime = 0;
@@ -367,6 +370,7 @@ export class Simulation {
         this.emitAt("stun", x, spec.top, d, "enemy");
         continue;
       }
+      this.hit = o.type;
       this.die("obstacle", o.type);
       return;
     }

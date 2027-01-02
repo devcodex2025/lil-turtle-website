@@ -1,3 +1,4 @@
+import { alignObstacle } from "./obstacles";
 import { Waypoints } from "./waypoints";
 import { EnemyPool } from "./enemies";
 import { FinishGate } from "./finish";
@@ -176,6 +177,7 @@ export class WorldView {
 
   constructor(private readonly library: PropLibrary, private readonly materials: MaterialSet, private readonly quality: Quality) {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
+    for (const type of ["log","rock","barrier","branch"] as const) alignObstacle(type,library["ob_"+type]);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
     const gate = (type: StaticObstacle) => {
       const name = "air_" + type;
@@ -243,13 +245,11 @@ export class WorldView {
         if (o.d >= distance - 1.15) this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
         continue;
       }
-      // A little yaw per id stops repeated props looking stamped.
-      const yaw = o.type === "rock" ? o.id * 2.1 : (((o.id * 37) % 11) - 5) * 0.012;
-      rotation.setFromEuler(euler.set(0, yaw, 0));
-      // Once passed, an obstacle would sit between the camera and the turtle: sink it out of the way.
-      const behind = Math.max(0, distance - o.d - 0.8);
-      matrix.compose(position.set(o.lane * LANE, -0.05 - behind * 0.95, distance - o.d), rotation, scale.setScalar(1));
-      const pool = LEVELS[stage].ride === "snowboard" && o.type === "log" ? this.drift : this.obstacles[o.type];
+      // Retire only after the swept hitbox has cleared the player.
+      const behind = Math.max(0, distance - o.d - 1.15);
+      const drift = LEVELS[stage].ride === "snowboard" && o.type === "log";
+      matrix.makeTranslation(o.lane * LANE, (drift ? -0.05 : 0) - behind * 0.95, distance - o.d);
+      const pool = drift ? this.drift : this.obstacles[o.type];
       pool.add(matrix);
     }
     for (const s of sim.track.segments) {

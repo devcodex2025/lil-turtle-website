@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FINISH, FINISH_APPROACH, FLIGHT_START, LEVELS, levelAt } from "../core/levels";
+import { guidance } from "./guidance";
+import { FINISH, FINISH_APPROACH, LEVELS, levelAt } from "../core/levels";
 import { ENEMIES } from "../core/enemies";
 import { COINS } from "../core/coins";
 import { CONFIG } from "../core/config";
@@ -34,6 +35,7 @@ export function Hud({ engine }: { engine: Engine }) {
   const turbo = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const coinAmounts = useRef<(HTMLSpanElement | null)[]>([]);
+  const [feedback, setFeedback] = useState("");
   const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   const [hint, setHint] = useState<string | null>(null);
   const novice = useGame((s) => s.runs < 2);
@@ -92,8 +94,18 @@ export function Hud({ engine }: { engine: Engine }) {
   useEffect(() => {
     let id = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsubscribe = engine.subscribe((events) => {
+    let clearFeedback: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = engine.subscribe((events,sim) => {
       for (const e of events) {
+        const actions:Partial<Record<GameEvent["type"],string>> = {
+          jump:sim.flying?"Climb":"Jump", slide:sim.flying?"Dive":"Slide", land:"Landed",
+          nearMiss:"Dodged", turboStart:"Turbo!", stun:"Stomp", death:"Impact",
+        };
+        if (actions[e.type]) {
+          setFeedback(actions[e.type]!);
+          clearTimeout(clearFeedback);
+          clearFeedback = setTimeout(()=>setFeedback(""),450);
+        }
         const text = TOASTS[e.type]?.(e);
         if (!text) continue;
         setToast({ id: ++id, text });
@@ -103,35 +115,16 @@ export function Hud({ engine }: { engine: Engine }) {
     });
     return () => {
       unsubscribe();
+      clearTimeout(clearFeedback);
       clearTimeout(timer);
     };
   }, [engine]);
 
-  // Show the opening controls for ground and air just before the manoeuvre.
   useEffect(() => {
     const touch = window.matchMedia("(pointer: coarse)").matches;
     const timer = setInterval(() => {
-      const { sim } = engine;
-      const step = sim.track.route.find((r) => r.to > sim.d);
-      if (step && sim.turbo <= 0 && step.d > sim.d && step.d - sim.d < sim.speed * 1.25 &&
-          sim.track.obstacles.some(o => o.d === step.d && o.lane === sim.lane && o.type === "enemy" && !o.broken)) {
-        const name = ENEMIES[LEVELS[levelAt(step.d)].location];
-        return setHint(name + (sim.flying ? " · Climb or dive!" : " · Jump or dodge!"));
-      }
-      if (sim.flying && sim.d < FLIGHT_START + 135 && step) {
-        if (step.d > FLIGHT_START + 63 && step.lane !== sim.lane) return setHint(step.lane < sim.lane ? "← Steer left" : "→ Steer right");
-        if (step.d - sim.d > sim.speed * 0.64) return setHint(null);
-        if (step.action === "jump") return setHint(sim.y > 0.3 ? null : touch ? "Swipe up to climb" : "↑ Climb");
-        if (step.action === "slide") return setHint(sim.y < -0.3 ? null : touch ? "Swipe down to dive" : "↓ Dive");
-      }
-      if (!novice || engine.practice) return setHint(null);
-      if (sim.charge >= CONFIG.turbo.max && !sim.turbo) return setHint(touch ? "Tap the shell for Turbo" : "Shift for Turbo");
-      if (!step || sim.d > 94 || step.d - sim.d > (step.action === "free" ? 34 : sim.speed * .48)) return setHint(null);
-      if (step.action === "jump") setHint(touch ? "Swipe up to jump" : "↑ or Space to jump");
-      else if (step.action === "slide") setHint(touch ? "Swipe down to slide" : "↓ to slide");
-      else if (step.lane !== sim.lane) setHint(touch ? (step.lane < sim.lane ? "Swipe left" : "Swipe right") : step.lane < sim.lane ? "← to change lane" : "→ to change lane");
-      else setHint(null);
-    }, 80);
+      setHint(guidance(engine.sim,novice && !engine.practice,touch));
+    }, 50);
     return () => clearInterval(timer);
   }, [engine, novice]);
 
@@ -165,6 +158,7 @@ export function Hud({ engine }: { engine: Engine }) {
           ))}
         </ul>
       </div>
+      {feedback && <div className="tsg-feedback">{feedback}</div>}
       {toast && <div key={toast.id} className="tsg-toast">{toast.text}</div>}
       {hint && <div className="tsg-hint" role="status" data-testid="hint">{hint}</div>}
       <button
