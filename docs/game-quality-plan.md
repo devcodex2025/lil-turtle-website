@@ -233,4 +233,4 @@
 node -e "const assert=require('node:assert/strict');for(const mode of ['keyboard','touch']){const a=require('./tmp/route-'+mode+'.json');assert.deepEqual(a.replay,require('./docs/quality/route-v18.json'));console.log(mode,a.distance,a.score,a.coins,a.replay.inputs.length)}"
 ```
 
-**Виконано (VERIFIED)** — бічний вид і рух праворуч на Cloud Peaks. Для нових результатів потрібен повтор версії 18. Локальні рекорди збережено.
+**Виконано (VERIFIED)** — бічний вид і рух праворуч на Cloud Peaks. Для нових результатів потрібен повтор версії 18. Локальні рекорди збережено. Коміт `c667364348b8bdd76a36899b1478cc079070d748`.
