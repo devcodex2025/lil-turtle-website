@@ -197,3 +197,22 @@
 - Кадри — [мінісубмарина](quality/reef/mobile-menu.jpg), [підйом](quality/reef/mobile-rise.jpg), [занурення](quality/reef/mobile-dive.jpg), [риф](quality/reef/desktop-mid.jpg).
 
 **Виконано (VERIFIED)** — обраний персонаж пілотує жовту субмарину між коралами, рибами й медузами. На одинадцятій трасі гравець може піднятися над коралами, зануритися під кам’яні арки та обійти скелі збоку. Тренування доступне через `/play?preview=11`. Зміна маршруту потребує версії симуляції 16. Коміт `59d489bbcaa259aa5fc04342b83f6d846072ca99`.
+
+## Cloud Peaks · стрибки в горах
+
+Початковий прогін — BLOCKED. `npm test -- src/turbo-shell/render/locations.test.ts src/turbo-shell/render/turtle.test.ts src/turbo-shell/render/finish.test.ts src/turbo-shell/render/enemies.test.ts src/turbo-shell/ui/LevelComplete.test.tsx` — код 1, 32/33. Перевірка ширини провалля врахувала шви між плитами (8,431 м). Вона пропустила суцільний золотий край, бо його вершини лежать поза смугами, хоча поверхня проходить через усі три.
+
+Повторна перевірка геометрії — 33/33, код 0. Тест враховує всю верхню грань, що перетинає смуги. Перший `npm test` — BLOCKED, код 1, 104/105. На Cloud Peaks для seed 42 був один вартовий за необхідних щонайменше восьми. Звичайний інтервал у п’ять рядів пропускав майже всі місця після провалля.
+
+Обидва блокування усунено. На гірській трасі інтервал між додатковими вартовими залежить від пройденої відстані. Після стрибка вартовий залишає прохід у смузі маршруту.
+
+**Протестовано** — усі наведені нижче команди завершилися з кодом 0.
+
+- `npm test -- src/turbo-shell/core/peaks.test.ts src/turbo-shell/core/levels.test.ts src/turbo-shell/core/sequences.test.ts src/turbo-shell/core/skate.test.ts src/turbo-shell/engine.test.ts` — 19/19. Стрибки на всіх трьох смугах, падіння без стрибка, дуги монет, відсутність автоматичних трамплінів.
+- Повторний `npm test -- src/turbo-shell/render/locations.test.ts src/turbo-shell/render/turtle.test.ts src/turbo-shell/render/finish.test.ts src/turbo-shell/render/enemies.test.ts src/turbo-shell/ui/LevelComplete.test.tsx` — 33/33. Фактична ширина розриву між краями платформ відповідає фізиці, 8,4 м. `npm test -- src/turbo-shell/core/enemies.test.ts src/turbo-shell/core/peaks.test.ts src/turbo-shell/core/sequences.test.ts src/turbo-shell/core/skate.test.ts src/turbo-shell/engine.test.ts` — 23/23 після виправлення розташування вартових. На 50 значеннях seed перевірено щонайменше 8 вартових і безпечне приземлення.
+- `npm test` — 105/105 у 26 файлах. `npm run lint`, `git diff --check` і `node --check` для game-audit, game-budget, game-report, game-route та game-soak — без помилок. `npm run build` — 11/11 сторінок. Попередження про давність даних baseline-browser-mapping і CJS API Vite.
+- `$env:GAME_PORT='3000'; node scripts/game-route.mjs` — усі 12 трас і перехід в Endless без автопілота, seed 42. На клавіатурі та в сенсорній емуляції 24 064 м, 226 201 очко, 3049 монет і 962 дії. `node -e "const assert=require('node:assert/strict'); for(const mode of ['keyboard','touch'])assert.deepEqual(require('./tmp/route-'+mode+'.json').replay,require('./docs/quality/route-v17.json'))"` — збіг обох [записів v17](quality/route-v17.json).
+- `node tmp/level-qa.mjs 12` та `node tmp/level-qa.mjs 11` — Chrome, ПК 1280×800 і мобільна емуляція 390×844. Обидва тренування пройдено з автопілотом до 2000/2000 м без помилок сторінки й консолі. На перших двох проваллях висота персонажа становила 1,92 та 1,89 м. Фізичний телефон не використовували.
+- Кадри — [підхід до провалля](quality/peaks/desktop-start.jpg), [стрибок](quality/peaks/desktop-rise.jpg), [другий стрибок](quality/peaks/mobile-dive.jpg), [фініш](quality/peaks/mobile-finish.jpg).
+
+**Виконано (VERIFIED)** — дванадцятий рівень Cloud Peaks з ручними стрибками через ущелини, золотими краями платформ, водоспадами та гірськими храмами. Тренування доступне через `/play?preview=12`. Після 24 км забіг продовжується в горах. Локальні рекорди залишаються. Для таблиці потрібні нові повтори версії 17.

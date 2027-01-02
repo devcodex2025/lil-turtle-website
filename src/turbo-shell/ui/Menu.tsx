@@ -16,6 +16,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
   const editing = useGame(s=>s.editingOutfit);
   const preview = useGame(s=>s.preview);
   const course = LEVELS[preview];
+  const climbing = course.location === "peaks";
   const racing = course.ride === "car";
   const wizard = course.ride === "cape";
   const diving = course.ride === "sub";
@@ -46,7 +47,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
       </header>
       {!editing && <div className="tsg-intro">
         <Logo />
-        <p>{diving ? "Pilot your mini sub through Azure Reef. Rise over coral and dive below rock arches." : racing ? "Pick a car for Dash. Steer around walls and jump over tires on the Apex Park circuit." : wizard ? "Fly over the city as Sky Wizard. Your regular rider returns on the other courses." : course.location === "noel"
+        <p>{climbing ? "Jump from the gold edges and follow the coins across the mountain ruins." : diving ? "Pilot your mini sub through Azure Reef. Rise over coral and dive below rock arches." : racing ? "Pick a car for Dash. Steer around walls and jump over tires on the Apex Park circuit." : wizard ? "Fly over the city as Sky Wizard. Your regular rider returns on the other courses." : course.location === "noel"
           ? "Celebrate Christmas and New Year on the snowy slopes of Noel Village. Every rider gets a Santa outfit here!"
           : `Pick a rider and clear all ${LEVELS.length} levels to unlock Endless.`}</p>
       </div>}
@@ -81,10 +82,10 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
         <Button tone="go" data-testid="play" disabled={!ready} onClick={() => engine.start()} className="tsg-btn-big w-full">
           {ready ? <><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M1 3 Q1 0 4 2 L20 11 Q23 13 20 15 L4 24 Q1 26 1 23Z" fill="currentColor"/></svg>Full run · Palm Bay</> : "Loading course…"}
         </Button>
-        {(racing || flight || course.location === "lagoon" || course.location === "noel") && (
+        {(climbing || racing || flight || course.location === "lagoon" || course.location === "noel") && (
           <>
             <Button className="mt-3 w-full" aria-describedby="practice-rule" disabled={!ready} onClick={() => engine.start(course)}>
-              {diving ? "Practice Azure Reef" : racing ? "Practice Apex Park" : wizard ? "Practice Skyline" : flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
+              {climbing ? "Practice Cloud Peaks" : diving ? "Practice Azure Reef" : racing ? "Practice Apex Park" : wizard ? "Practice Skyline" : flight ? "Practice flight" : course.location === "noel" ? "Practice Noel Village" : "Practice lagoon"}
             </Button>
             <p className="tsg-mode" id="practice-rule">{racing && "← → Steer · ↑ Jump · "}{diving ? "↑ Rise · ↓ Dive · " : flight && "↑ Climb · ↓ Dive · "}Practice doesn’t count toward records.</p>
           </>

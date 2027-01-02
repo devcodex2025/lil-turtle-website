@@ -51,6 +51,7 @@ export class TrackGenerator {
   private beats: Beat[] = [];
   private lastWasHole = false;
   private ruinsLeft = 0;
+  private lastGuardian = -Infinity;
 
   constructor(seed: number) {
     this.rng = new Rng(seed);
@@ -94,6 +95,13 @@ export class TrackGenerator {
       this.lastWasHole = false;
       this.rowsSinceHazard = 0;
       this.placeRow(target, ["rock", null, "rock"], 0);
+    } else if (stage.location === "peaks") {
+      // Two opening leaps, then vary the distance between ravines with lane changes.
+      if (target < stage.start+102 || !this.lastWasHole && (this.rowsSinceHazard >= 2 || rng.chance(.64))) {
+        this.addHole(target,difficulty);
+      } else {
+        this.addObstacleRow(target,difficulty);
+      }
     } else if (stage.ride === "car") {
       // A continuous circuit. Slalom between walls and hop over tyre stacks.
       this.lastWasHole = false;
@@ -199,13 +207,18 @@ export class TrackGenerator {
     // One challenger per encounter. Alternate jump encounters and lane dodges.
     // Avoid tutorials, launch pads, landings after gaps and the finish corridor.
     const level = LEVELS[levelAt(d)];
-    if (!scripted && this.rowCount % 5 === 3 && !this.lastWasHole && d > level.start + 85 &&
+    // On the mountain trail most rows follow a ravine. Keep the landing lane
+    // clear and space guardians by metres, including scripted encounters.
+    const peaks=level.location==="peaks";
+    const encounter=peaks ? d-this.lastGuardian>=120 : this.rowCount%5===3 && !this.lastWasHole;
+    if (!scripted && encounter && d > level.start + 85 &&
         (d < level.end - FINISH_APPROACH || d > level.end + 85)) {
-      const onRoute = this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
+      const onRoute = !peaks && this.rowCount % 10 === 3 && cells[lane+1] !== "branch";
       const other = lane !== this.routeLane ? this.routeLane : lane === 0 ? 1 : 0;
       const target = onRoute ? lane : other;
       cells[target+1] = "enemy";
     }
+    if(peaks && cells.includes("enemy")) this.lastGuardian=d;
     cells.forEach((type, i) => {
       if (!type) return;
       this.obstacles.push({
@@ -255,8 +268,9 @@ export class TrackGenerator {
       return;
     }
     while (this.nextSegment < index) this.pushSegment(this.pickKind());
-    const river = rng.chance(0.55);
-    const length = river ? T.riverLength : T.gapLength;
+    const mountain = stage.location === "peaks";
+    const river = !mountain && rng.chance(0.55);
+    const length = river ? T.riverLength : mountain ? T.mountainGap : T.gapLength;
     const from = centre - length / 2;
     const to = centre + length / 2;
 
@@ -268,7 +282,7 @@ export class TrackGenerator {
       bridges = difficulty < 0.3 || rng.chance(0.3) ? [lane, rng.pick(second)] : [lane];
       bridges.sort((a, b) => a - b);
     }
-    if (!river) this.ramps.push(from - 0.3);
+    if (!river && !mountain) this.ramps.push(from - 0.3);
     this.pushSegment(river ? "river" : "gap", { from, to, bridges });
     this.route.push({ d: centre, from, to, lane, action: river ? "free" : "jump" });
     this.routeLane = lane;
@@ -312,7 +326,8 @@ export class TrackGenerator {
     if (energy) this.rowsSinceEnergy = 0;
 
     const room = step.from - previous;
-    const coins = rng.chance(0.8);
+    const ravine = step.to-step.from > 2 && LEVELS[levelAt(step.d)].location==="peaks";
+    const coins = ravine || rng.chance(0.8);
     const pitch = Math.max(1.5, speedAt(previous) * 0.1);
 
     if (coins && step.enemy) {

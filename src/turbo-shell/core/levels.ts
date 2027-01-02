@@ -15,8 +15,10 @@ export const LEVELS = [
   { name: "Skyline", location: "skyline", ride: "cape", ...course(9), pace: 3.7, pressure: 0.35, sky: "#58bcf6", sun: "#fff0d2" },
   { name: "Apex Park", location: "circuit", ride: "car", ...course(10), pace: 4.1, pressure: 0.38, sky: "#56bfff", sun: "#fff3d8" },
   { name: "Azure Reef", location: "reef", ride: "sub", ...course(11), pace: 4.3, pressure: 0.4, sky: "#0865ad", sun: "#91edff" },
+  { name: "Cloud Peaks", location: "peaks", ride: "run", ...course(12), pace: 4.55, pressure: 0.43, sky: "#82dfdf", sun: "#ffe8b0" },
 ] as const;
 
+export const PEAKS = LEVELS[11];
 export const REEF = LEVELS[10];
 export const CIRCUIT = LEVELS[9];
 export const SKYLINE = LEVELS[8];

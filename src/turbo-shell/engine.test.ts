@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { Autopilot } from "./core/autopilot";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT, SKYLINE, REEF, CIRCUIT, NOEL, LAGOON, stageNumber } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, SKYLINE, REEF, CIRCUIT, PEAKS, NOEL, LAGOON, stageNumber } from "./core/levels";
 import { sanitize } from "./state/storage";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
@@ -70,7 +70,7 @@ it("leaves approaches and exits clear even around bridges and ramps",()=>{
 });
 
 
-it.each([FLIGHT, SKYLINE, REEF, CIRCUIT])("keeps $name practice separate from personal records and the next race",(course)=>{
+it.each([FLIGHT, SKYLINE, REEF, CIRCUIT, PEAKS])("keeps $name practice separate from personal records and the next race",(course)=>{
   const engine = new Engine({seed:42,autopilot:true});
   const {records, runs} = useGame.getState();
   engine.start(course);

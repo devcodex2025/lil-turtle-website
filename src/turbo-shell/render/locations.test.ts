@@ -1,3 +1,4 @@
+import { peakPath } from "./peaks";
 import { reefObstacle, reefArch } from "./reef";
 import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
@@ -25,7 +26,7 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       expect(p.count).toBeGreaterThan(100);
       let nearest = Infinity;
       for (let j=0;j<p.count;j++) {
-        if (p.getY(j)<4.3 && ((location!=="sky" && location!=="skyline" && location!=="reef") || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
+        if (p.getY(j)<4.3 && (location!=="peaks" || p.getY(j)>-8) && ((location!=="sky" && location!=="skyline" && location!=="reef") || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
       }
       expect(nearest).toBeGreaterThan(3.5);
       g.dispose();
@@ -41,6 +42,21 @@ it.each(["log","rock","barrier"] as const)("fits the circuit %s replacement to i
   expect(max.y).toBeCloseTo(spec.top);
   expect(max.x).toBeCloseTo(spec.halfWidth);
   expect(max.z).toBeCloseTo(spec.halfDepth);
+  g.dispose();
+});
+
+it("leaves the full mountain ravine open between the two platform lips",()=>{
+  const g=peakPath(true), p=g.attributes.position;
+  const mid=CONFIG.track.segmentLength/2;
+  let edge=Infinity;
+  for(let i=0;i<p.count;i+=3) {
+    const z=[p.getZ(i)+mid,p.getZ(i+1)+mid,p.getZ(i+2)+mid];
+    if(Math.min(...z)<0 && Math.max(...z)>0) throw Error("Triangle spans the gap");
+    const x=[p.getX(i),p.getX(i+1),p.getX(i+2)];
+    const top=Math.min(p.getY(i),p.getY(i+1),p.getY(i+2))>=0;
+    if(top && Math.min(...x)<3.6 && Math.max(...x)>-3.6) edge=Math.min(edge,...z.map(Math.abs));
+  }
+  expect(edge*2).toBeCloseTo(CONFIG.track.mountainGap);
   g.dispose();
 });
 

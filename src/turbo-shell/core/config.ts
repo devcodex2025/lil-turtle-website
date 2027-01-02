@@ -4,7 +4,7 @@ import { LEVELS, levelAt } from "./levels";
  * Changing anything in this file changes simulation results, so bump
  * SIM_VERSION: replays recorded under another version must be rejected.
  */
-export const SIM_VERSION = 16;
+export const SIM_VERSION = 17;
 
 export const CONFIG = {
   /** Fixed simulation step. Rendering interpolates between steps. */
@@ -25,6 +25,7 @@ export const CONFIG = {
     rampLength: 3,
     rampHeight: 0.32,
     gapLength: 4.4,
+    mountainGap: 8.4,
     riverLength: 9,
     /** Lateral half-width of a plank bridge that still holds the turtle. */
     bridgeHalfWidth: 1.25,

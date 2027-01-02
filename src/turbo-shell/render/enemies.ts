@@ -15,7 +15,7 @@ const box = (x:number,y:number,z:number) => new RoundedBoxGeometry(x,y,z,1,0.045
 const spike = (r:number,h:number) => new T.ConeGeometry(r,h,8);
 const colors: Record<Location,string> = {
   jungle:"#f83b27", city:"#ff9316", alpine:"#b4edff", ocean:"#ffba11",
-  temple:"#00b69a", sky:"#743be2", skyline:"#ed365e", circuit:"#ff7721", reef:"#e64584", lagoon:"#db2459", noel:"#effaff",
+  temple:"#00b69a", sky:"#743be2", skyline:"#ed365e", circuit:"#ff7721", reef:"#e64584", peaks:"#af6444", lagoon:"#db2459", noel:"#effaff",
 };
 
 // All rivals face the oncoming rider. Group each moving limb separately
@@ -25,7 +25,7 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
   root.name = "enemy-" + ENEMIES[location];
   const body = new Parts(), paint = colors[location];
   const crab = location === "jungle" || location === "lagoon";
-  const armored = location === "city" || location === "circuit" || location === "temple";
+  const armored = location === "city" || location === "circuit" || location === "peaks" || location === "temple";
   const bat = location === "sky" || location === "skyline", fish = location === "ocean" || location === "reef";
   const pirate = location === "lagoon";
   function mesh(parts: Parts) {

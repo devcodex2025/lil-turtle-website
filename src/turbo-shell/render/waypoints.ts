@@ -75,6 +75,20 @@ export function sculpture(place: Location, second: boolean) {
         add(new T.OctahedronGeometry(1),"#78ffe4",5.1,0,.45);
       }
       break;
+    case "peaks":
+      box(ink,-5.65,2.42,13,2.55);
+      box("#319053",.9,2.76,.4,2.83);
+      for(let i=0;i<3;i++) box(i%2 ? "#1a7774" : "#ae7242",1.47+i*.7,2.09-i*.24,.72,2.05-i*.24);
+      if(second) {
+        disc(gold,4.3,1.36);
+        disc(ink,4.3,1.09,.14);
+        disc("#46e4a7",4.3,.79,.28);
+        gem(gold,4.3);
+      } else {
+        box(gold,3.32,1.95,.27,1.95);
+        gem("#6affce",4.59);
+      }
+      break;
     case "reef":
       box("#194779",-2.9,1.58,5,1.65);
       if (second) {

@@ -3,7 +3,7 @@ import type { useGLTF } from "@react-three/drei";
 
 type Loader = Parameters<NonNullable<Parameters<typeof useGLTF>[3]>>[0];
 
-export type MaterialKey = "solid" | "leaf" | "glow" | "gold";
+export type MaterialKey = "solid" | "leaf" | "glow" | "gold" | "waterfall";
 
 export interface PropPart {
   geometry: THREE.BufferGeometry;

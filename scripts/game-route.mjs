@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 
-// From obstacle silhouettes for seed 42 / v16. No Autopilot or
+// From obstacle silhouettes for seed 42 / v17. No Autopilot or
 // generated route decisions. l/c/r = lanes, uppercase = jump, 1/2/3 = slide.
 const choices = [
   "rR3RcCcrRrlllllclcclc1RrRrcclllLlLLLlcCrllclclRrlcllL2cccCcrrccCcClccrccllcccrlLlLlClrcrrRlcC2lclrrccrr",
@@ -15,7 +15,8 @@ const choices = [
   "Cr2cCl1ccll2llcCcCr3lcCC2llRRrrRcrrrr3cCCccrcClrrccrRRlLllccclcCllL2c2rRRc2cccL",
   "C2Lc32c2llc12c3CLcC2r32C1LcrCc2r2rr3crCRCc2rC2lRClCc2C2rrCRc3clC2LCLCcR2llcc2lC2c2c3c3",
   "cCCclCcrCrrcLcccClcclcLcrCrcrcllCclCRclcccrCcCcllclCCrccclCrclCrclCCRRrrCrcllCcCrccclc",
-  "C2lccrCc2CcC1cC32Rr3crCl2LC1CCRccrc1ClLCcc2Cl2l2lcCC2l2r3CR23crc1cRcRccLlc1l2Cc2l1lCrC"
+  "C2lccrCc2CcC1cC32Rr3crCl2LC1CCRccrc1ClLCcc2Cl2l2lcCC2l2r3CR23crc1cRcRccLlc1l2Cc2l1lCrC",
+  "CCrCcCllClcClClCclClCcClCCrcCcCrRClCrClCcCcClCcCrCrlCcCClClClC"
 ];
 
 const browser = await chromium.launch({channel:"chrome",args:["--enable-gpu"]});
@@ -87,14 +88,14 @@ try {
       for(let i=0;i<300 && !store.getState().lastRun;i++) window.step(.1);
       return store.getState().lastRun;
     });
-    assert(run?.replay && run.distance>=22000);
+    assert(run?.replay && run.distance>=24000);
     const goals=page.getByTestId("goals");
     await goals.waitFor();
     assert.match(await goals.innerText(),/This run/i);
     await page.reload();
     await goals.waitFor();
     const progress=await goals.locator("progress").evaluateAll(nodes=>nodes.map(n=>n.value));
-    assert.deepEqual(progress,[Math.min(run.coins,2500),11]);
+    assert.deepEqual(progress,[Math.min(run.coins,2500),12]);
     console.table(logs);
     console.log(touch?"touch":"keyboard",run.distance,run.score,run.replay.inputs.length);
     await writeFile("tmp/route-"+(touch?"touch":"keyboard")+".json",JSON.stringify(run));

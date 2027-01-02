@@ -1,3 +1,4 @@
+import { peaksScenery } from "./peaks";
 import { reefScenery } from "./reef";
 import { Parts } from "./parts";
 import * as T from "three";
@@ -10,6 +11,7 @@ export type Location = typeof LEVELS[number]["location"];
 
 // Batch each stretch into a single draw. Decorations stay outside the three lanes.
 export function landmarks(location: Exclude<Location,"jungle" | "lagoon">, variant: number) {
+  if (location === "peaks") return peaksScenery(variant);
   if (location === "reef") return reefScenery(variant);
   const parts: T.BufferGeometry[] = [];
   const rng = new Rng(823+variant*67);

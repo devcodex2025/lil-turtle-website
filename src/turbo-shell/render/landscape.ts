@@ -147,7 +147,7 @@ function inflate(g: THREE.BufferGeometry): THREE.BufferGeometry {
 }
 
 /** A curved, vertical sheet of falling water. */
-function waterfallSheet(x: number, z: number, width: number, top: number, bottom: number, yaw: number): THREE.BufferGeometry {
+export function waterfallSheet(x: number, z: number, width: number, top: number, bottom: number, yaw: number): THREE.BufferGeometry {
   const g = new THREE.PlaneGeometry(width, 1, 8, 14);
   const p = g.getAttribute("position");
   for (let i = 0; i < p.count; i++) {

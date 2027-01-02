@@ -11,11 +11,11 @@ for (const profile of ["desktop","mobile"]) {
   assert.equal(before.gpu,data.gpu);
   assert.equal(before.seed,data.seed);
   assert.deepEqual(before.viewport,data.viewport);
-  assert.equal(data.levels.length,11);
+  assert.equal(data.levels.length,12);
   for (const level of data.levels) {
     const detail = profile+" L"+level.n+" "+JSON.stringify(level);
     assert(level.fps.p50>=60 && level.ms.p95<=18 && level.calls.p95<=225,detail);
-    assert(level.dpr>=(before.levels[level.n-1] ?? before.levels[level.n===10 ? 1 : 5]).dpr,detail);
+    assert(level.dpr>=(before.levels[level.n-1] ?? before.levels[level.n===12 ? 4 : level.n===10 ? 1 : 5]).dpr,detail);
   }
   const bounds = report => ({
     minFPS:Math.min(...report.levels.map(l=>l.fps.p50)),

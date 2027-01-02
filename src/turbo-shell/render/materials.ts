@@ -331,6 +331,10 @@ export function createSky(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateri
         c = mix(c, vec3(1.0, 0.99, 0.95), cloud * 0.85);
         float s = max(dot(d, normalize(sun)), 0.0);
         c += vec3(1.0, 0.86, 0.55) * (pow(s, 24.0) * 0.35 + pow(s, 700.0) * 2.0);
+        if (uStage == 11) {
+          vec3 mist=mix(vec3(.035,.28,.34),vec3(.73,.99,.91),smoothstep(-.61,.02,h+.12*n));
+          c=mix(mist,c,smoothstep(-.03,.15,h));
+        }
         if (uStage == 10) {
           float ripples = texture2D(uNoise,p*.27+uTime*.009).b;
           float rays = pow(abs(sin(22.*d.x-7.*h+2.*n)),9.);

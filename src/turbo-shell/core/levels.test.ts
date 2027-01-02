@@ -22,5 +22,5 @@ it("connects all stages without gaps",()=>{
     expect(level.end - level.start).toBe(2000);
     expect(levelAt(level.end - 0.01)).toBe(i);
   });
-  expect(FINISH).toBe(22000);
+  expect(FINISH).toBe(24000);
 });

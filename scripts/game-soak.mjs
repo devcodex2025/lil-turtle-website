@@ -19,14 +19,14 @@ try {
         const {engine,store}=window.__turboShell;
         const next=()=>new Promise(resolve=>requestAnimationFrame(resolve));
         engine.start();
-        for(let i=0;i<11;i++) {
+        for(let i=0;i<12;i++) {
           while(store.getState().phase==="running" && !engine.sim.dead) {
             for(let j=0;j<steps && store.getState().phase==="running";j++) engine.frame(.1);
             await next();
           }
           if (store.getState().phase!=="cleared") throw Error("Run failed at "+engine.sim.d);
           await next();
-          if (i<10) engine.resume();
+          if (i<11) engine.resume();
         }
         const ticks=engine.sim.tick;
         engine.toMenu();

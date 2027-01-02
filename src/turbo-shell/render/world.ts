@@ -1,3 +1,4 @@
+import { peakPath } from "./peaks";
 import { bubbles, reefArch, reefObstacle } from "./reef";
 import { alignObstacle } from "./obstacles";
 import { Waypoints } from "./waypoints";
@@ -13,7 +14,7 @@ import { CONFIG } from "../core/config";
 import type { Simulation } from "../core/simulation";
 import type { StaticObstacle, Segment, SegmentKind } from "../core/types";
 import type { PropLibrary } from "./assets";
-import { buildTemplate, FAR_SUFFIX, propParts, VARIANTS, type Template } from "./landscape";
+import { waterfallSheet, buildTemplate, FAR_SUFFIX, propParts, VARIANTS, type Template } from "./landscape";
 import type { MaterialSet } from "./materials";
 import type { Quality } from "./quality";
 
@@ -79,12 +80,12 @@ class SegmentView {
     }
   }
 
-  dress(geometry: THREE.BufferGeometry | undefined, flying: boolean) {
-    this.terrain.visible = !flying;
+  dress(geometry: THREE.BufferGeometry | undefined, hideGround: boolean) {
+    this.terrain.visible = !hideGround;
     this.landmark.visible = !!geometry;
     if (geometry) this.landmark.geometry = geometry;
     this.scenery.visible = !geometry;
-    this.water.visible = !flying && (!geometry || this.segment?.kind === "river");
+    this.water.visible = !hideGround && (!geometry || this.segment?.kind === "river");
     for (const sheet of this.sheets) sheet.visible = !geometry;
   }
 
@@ -157,6 +158,9 @@ function snowfall() {
 }
 
 export class WorldView {
+  private readonly path: DynamicProps;
+  private readonly ravine: DynamicProps;
+  private readonly cascades: DynamicProps;
   private readonly waypoints: Waypoints;
   private readonly bubbles = bubbles();
   private readonly reefGates: Record<StaticObstacle, DynamicProps>;
@@ -187,6 +191,12 @@ export class WorldView {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
     for (const type of ["log","rock","barrier","branch"] as const) alignObstacle(type,library["ob_"+type]);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
+    library.peak_path=[{geometry:peakPath(false),material:"solid"}];
+    library.peak_gap=[{geometry:peakPath(true),material:"solid"}];
+    library.peak_falls=[{geometry:waterfallSheet(0,0,3.4,5.06,-18,0),material:"waterfall"}];
+    this.path=dyn("peak_path",8,false);
+    this.ravine=dyn("peak_gap",8,false);
+    this.cascades=dyn("peak_falls",16,false);
     const racing = (type:"log"|"rock"|"barrier") => {
       const name = "circuit_" + type;
       library[name] = [{geometry:circuitObstacle(type),material:"solid"}];
@@ -258,10 +268,30 @@ export class WorldView {
       this.scenery.set(location, [landmarks(location,0),landmarks(location,1)]);
     }
     const flying = isFlightRide(LEVELS[stage].ride);
-    this.streamSegments(sim,distance,this.scenery.get(location),flying);
+    const peaks=location==="peaks";
+    this.streamSegments(sim,distance,this.scenery.get(location),flying || peaks);
+    this.path.begin();
+    this.ravine.begin();
+    this.cascades.begin();
+    if(peaks) {
+      for(const view of this.active.values()) {
+        const z=view.group.position.z;
+        const gap=view.segment?.kind==="gap" || (distance===0 && view.segment?.index===0);
+        const surface=gap ? this.ravine : this.path;
+        surface.add(matrix.makeTranslation(0,0,z));
+        for(const sign of [-1,1]) {
+          matrix.makeRotationY(-sign*Math.PI/2).setPosition(sign*7.9,0,z-12);
+          this.cascades.add(matrix);
+        }
+      }
+      if(this.prelude.group.visible) this.path.add(matrix.makeTranslation(0,0,this.prelude.group.position.z));
+    }
+    this.path.end();
+    this.ravine.end();
+    this.cascades.end();
     this.ramps.forEach((pad,i) => {
       const end = sim.track.ramps[i];
-      pad.visible = !flying && end !== undefined && end > distance - 8;
+      pad.visible = !flying && !peaks && end !== undefined && end > distance - 8;
       if (pad.visible) pad.position.set(0, CONFIG.track.rampHeight/2-0.06, distance-end+CONFIG.track.rampLength/2);
     });
 
@@ -333,7 +363,7 @@ export class WorldView {
     this.orbs.end();
   }
 
-  private streamSegments(sim: Simulation, distance: number, scenery: THREE.BufferGeometry[] | undefined, flying: boolean): void {
+  private streamSegments(sim: Simulation, distance: number, scenery: THREE.BufferGeometry[] | undefined, hideGround: boolean): void {
     const L = CONFIG.track.segmentLength;
     for (const [index, view] of this.active) {
       const gone = (index + 1) * L < distance - CONFIG.track.behind || index * L > distance + this.quality.segments * L;
@@ -350,12 +380,12 @@ export class WorldView {
         view.segment = segment;
         this.active.set(segment.index, view);
       }
-      view.dress(scenery?.[segment.index%2],flying);
+      view.dress(scenery?.[segment.index%2],hideGround);
       view.group.position.z = distance - segment.start;
       view.setFar(segment.start - distance > this.quality.lodDistance);
     }
     // The track starts at 0, but the menu camera looks back past it.
-    this.prelude.dress(scenery?.[1],flying);
+    this.prelude.dress(scenery?.[1],hideGround);
     this.prelude.group.visible = distance < L;
     this.prelude.group.position.z = distance + L;
   }

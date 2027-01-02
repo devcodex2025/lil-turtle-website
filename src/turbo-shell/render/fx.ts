@@ -216,7 +216,7 @@ export class Effects {
           side*(1+r()*2), (1.5+r()*1.8)*speed, 0.7, 0.09+r()*0.12, 0.52, {gravity:12, alpha:0.87});
         break;
       case "run":
-        this.spawn("puff", location === "temple" ? COLORS.dust : COLORS.sand, x+(r()-0.5)*0.6,
+        this.spawn("puff", location === "temple" || location === "peaks" ? COLORS.dust : COLORS.sand, x+(r()-0.5)*0.6,
           y+0.08,z+0.26, (r()-0.5)*3, 0.85*speed, 1, 0.26, 0.39, {grow:speed, alpha:0.28*speed});
         break;
     }
