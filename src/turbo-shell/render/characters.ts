@@ -1,11 +1,11 @@
 import roster from "./roster.json";
 
-export type CharacterId = "bowler" | "wizard" | `${"mini" | "crown"}-${number}`;
+export type CharacterId = "bowler" | "wizard" | "rocket" | `${"mini" | "crown"}-${number}`;
 export const SKINS = {
   Original: "#62c58f", Lagoon: "#3ac9ec", Lilac: "#bd8cff", Mango: "#ffb531", Coral: "#ff7281", Lime: "#acd955"
 };
 export const HATS = {
-  mohawk:"Mohawk", "bowler-hat":"Bowler", tophat:"Top hat", "magic-1":"Wizard", "horn-1":"Horns", crown:"Crown", santa:"Santa"
+  mohawk:"Mohawk", "bowler-hat":"Bowler", tophat:"Top hat", "magic-1":"Wizard", "horn-1":"Horns", crown:"Crown", santa:"Santa", cap:"Red cap"
 };
 export type Loadout = typeof roster[number] & { skin?: keyof typeof SKINS };
 export type Outfit = Pick<Loadout,"skin" | "hat" | "shades" | "moustache">;
@@ -26,10 +26,15 @@ const classics = (["bowler","wizard"] as const).map((id,i) => {
   const template = archive.find(c=>c.id === (i ? "mini-9" : "mini-21"))!;
   return {...template, id, name:i ? "Wizard" : "Bowler", loadout:{...template.loadout,id}};
 });
+const rocket = {
+  id: "rocket", name: "Rocket", portrait: "/turbo-shell/riders/rocket.webp",
+  loadout: {id:"rocket", hat:"cap", color:"#ff3146", shades:false, moustache:false},
+} as const;
 // Keep the full identity catalogue for saved games and leaderboard entries.
-export const CATALOGUE = [...archive,...classics];
+export const CATALOGUE = [...archive,...classics,rocket];
 const picks = new Set(["mini-1","mini-4","mini-8","mini-12","crown-13","crown-16"]);
-export const CHARACTERS = [...archive.filter(c=>picks.has(c.id)),...classics];
+const featured = archive.filter(c=>picks.has(c.id));
+export const CHARACTERS = [featured[0],rocket,...featured.slice(1),...classics];
 export function characterById(id: unknown) {
   return CATALOGUE.find(c => c.id === id) ?? CHARACTERS[0];
 }

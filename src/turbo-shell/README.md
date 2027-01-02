@@ -2,7 +2,7 @@
 
 Open /play with WebGL 2 enabled. Run `npm test -- src/turbo-shell` for the simulation, wardrobe and scoreboard tests.
 
-The picker features six Mini and Crown riders plus Bowler and Wizard. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
+The picker features six Mini and Crown riders plus Rocket, Bowler and Wizard. Rocket uses a custom 3D model and a portrait from the supplied video. The red rocket skate is available on Coral City and Classic Lagoon. Saved characters and scores still resolve all 40 original NFT looks. To refresh the checked-in runtime assets, place the original nft-collections folder at the repository root and run `node scripts/prepare-riders.mjs`. Normal builds use the checked-in files.
 
 Each course is 2,000 metres long. The race pauses at each of the eight finishes before continuing into Endless at 16,000 metres. Personal records from previous courses keep their original stage numbers.
 

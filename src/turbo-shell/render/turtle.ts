@@ -1,5 +1,6 @@
 import { airplane } from "./airplane";
 import { swell } from "./waves";
+import { RocketRider } from "./rocket";
 import { ClassicRider } from "./classic";
 import { snowboard, surfboard } from "./boards";
 import { LEVELS, levelAt } from "../core/levels";
@@ -117,6 +118,7 @@ export class TurtleRig {
   private readonly plane = airplane();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
+  private rocket?: RocketRider;
   private readonly classic?: ClassicRider;
   private readonly rider = new T.Group();
   private readonly outfit = createAccessories();
@@ -193,11 +195,20 @@ export class TurtleRig {
   wear(look: Loadout) {
     this.look = look;
     if (this.festive) look = {...look, hat:"santa"};
+    const rocket = look.id === "rocket";
+    if (rocket && !this.rocket) {
+      this.rocket = new RocketRider(this.skin,this.mesh.castShadow);
+      this.rider.add(this.rocket.root);
+    }
+    if (this.rocket) {
+      this.rocket.root.visible = rocket;
+      if (rocket) this.rocket.wear(look);
+    }
     if (this.classic) {
       this.classic.root.visible = isClassic(look.id);
-      this.mesh.visible = !this.classic.root.visible;
       this.classic.wear(look);
     }
+    this.mesh.visible = !rocket && !this.classic?.root.visible;
     const horns = look.hat === "horn-1";
     const morph = this.mesh.morphTargetInfluences!;
     morph[0] = look.hat === "mohawk" || horns ? 0 : 1;
@@ -271,7 +282,7 @@ export class TurtleRig {
     // Reuse the fitted headgear as the rider disappears under the rim.
     const outfit = this.outfit.root;
     const onShell = folded > 0.7;
-    const parent = onShell ? shell : this.head;
+    const parent = onShell ? shell : this.rocket?.root.visible ? this.rocket.head : this.head;
     if (outfit.parent !== parent) {
       parent.add(outfit);
       outfit.position.set(0,onShell ? -0.87 : -0.88,onShell ? -0.24 : -0.23);
@@ -283,8 +294,13 @@ export class TurtleRig {
     // planted, while knees travel forward and the neck counter-rotates.
     const bend = tuck + this.landing*0.38*(1-tuck);
     const lean = menu ? 0 : 0.055 + sim.turboBlend*0.13 - arc*0.52;
+    const yaw = menu ? Math.sin(time)*0.16 : stance.turn*0.91;
+    if (this.rocket?.root.visible) {
+      this.rocket.pose(time,stride,bend,lean,yaw,air && !flying,menu,ride==="skate");
+      return;
+    }
     if (this.classic?.root.visible) {
-      this.classic.pose(time,stride,bend,lean,menu ? Math.sin(time)*0.16 : stance.turn*0.91,air && !flying,menu);
+      this.classic.pose(time,stride,bend,lean,yaw,air && !flying,menu);
       return;
     }
     this.hips.position.set(0,0.44 - bend*0.105 + sway*0.009,0.06 - bend*0.34);

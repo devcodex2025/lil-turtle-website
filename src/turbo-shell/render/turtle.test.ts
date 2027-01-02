@@ -129,6 +129,34 @@ it("keeps the Turbo pose still with reduced motion and resets on menu", () => {
   rig.dispose();
 });
 
+it("rides as Rocket, tucks the cap into Turbo and switches back without duplicate models",()=>{
+  const {rig,mesh,sim,frame}=setup();
+  rig.wear(characterById("rocket").loadout);
+  sim.d=city.start+30;
+  frame();
+  const rider=rig.root.getObjectByName("rocket-rider")!;
+  const cap=rider.getObjectByName("red-cap")!;
+  expect(mesh.visible).toBe(false);
+  expect(rider.visible).toBe(true);
+  expect(cap.parent!.visible).toBe(true);
+  expect(rig.root.getObjectByName("skate")!.visible).toBe(true);
+  sim.turbo=1;
+  for(let i=0;i<12;i++) frame();
+  expect(rig.root.getObjectByName("turbo-shell")!.getObjectByName("red-cap")).toBe(cap);
+  sim.turbo=0;
+  for(let i=0;i<18;i++) frame();
+  expect(rider.getObjectByName("red-cap")).toBe(cap);
+  rig.wear(characterById("mini-1").loadout);
+  frame();
+  expect(rider.visible).toBe(false);
+  expect(mesh.visible).toBe(true);
+  expect(cap.parent!.visible).toBe(false);
+  rig.wear(characterById("rocket").loadout);
+  frame();
+  expect(rig.root.getObjectsByProperty("name","rocket-rider")).toEqual([rider]);
+  rig.dispose();
+});
+
 it("plays both legacy models on a board and switches back to a Mini",async()=>{
   const bytes = Uint8Array.from(readFileSync("public/turbo-shell/turtle.glb"));
   const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer,"");

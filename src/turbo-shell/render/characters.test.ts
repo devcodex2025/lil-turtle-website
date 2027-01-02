@@ -6,11 +6,17 @@ import { load, sanitize } from "../state/storage";
 import { createAccessories } from "./accessories";
 
 describe("Lil Turtle roster", () => {
-  it("offers eight riders including the originals and can still load archived outfits",()=>{
-    expect(new Set(CHARACTERS.map(c=>c.id)).size).toBe(8);
-    expect(CHARACTERS.map(c=>c.id)).toEqual(expect.arrayContaining(["bowler","wizard","mini-1","crown-16"]));
+  it("offers nine riders including the originals and can still load archived outfits",()=>{
+    expect(new Set(CHARACTERS.map(c=>c.id)).size).toBe(9);
+    expect(CHARACTERS.map(c=>c.id)).toEqual(expect.arrayContaining(["rocket","bowler","wizard","mini-1","crown-16"]));
     expect(CHARACTERS.some(c=>c.id==="mini-21")).toBe(false);
     expect(sanitize({character:"mini-21"}).character).toBe("mini-21");
+  });
+  it("loads Rocket's video portrait and keeps the cap when recoloring",()=>{
+    const rider=characterById("rocket");
+    expect(readFileSync("public"+rider.portrait).toString("ascii",8,12)).toBe("WEBP");
+    const wardrobe=sanitize({wardrobe:{rocket:{...rider.loadout,skin:"Mango"}}}).wardrobe;
+    expect(dressed("rocket",wardrobe)).toMatchObject({id:"rocket",hat:"cap",skin:"Mango"});
   });
   it("keeps all 40 portraits, distinct outfits and save keys available", () => {
     const pieces = createAccessories();
@@ -29,8 +35,8 @@ describe("Lil Turtle roster", () => {
       }
     }
   });
-  it("preserves both original slots in saved runs", () => {
-    for (const id of ["bowler","wizard"]) {
+  it("preserves Rocket and both original slots in saved runs", () => {
+    for (const id of ["rocket","bowler","wizard"]) {
       const data = sanitize({character:id,records:[{character:id,score:10,distance:5,coins:1}]});
       expect(data.character).toBe(id);
       expect(data.records[0].character).toBe(id);

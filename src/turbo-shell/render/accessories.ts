@@ -1,4 +1,5 @@
 import * as T from "three";
+import { redCap } from "./rocket";
 import type { Loadout } from "./characters";
 
 // Coordinates are in the original model's space. The entire outfit follows the neck bone.
@@ -27,6 +28,7 @@ export function createAccessories() {
     return piece(parent, new T.CylinderGeometry(radius, radius, height, 32), color, 0,y,0.24);
   }
 
+  group("cap").add(redCap());
   const bowler = group("bowler-hat");
   oval(bowler, ink, 0,1.404,0.24, 0.45,0.033,0.43);
   oval(bowler, ink, 0,1.46,0.24, 0.327,0.285,0.32);
