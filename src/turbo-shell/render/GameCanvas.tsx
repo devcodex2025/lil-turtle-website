@@ -132,7 +132,7 @@ class Stage {
     this.turtle.root.position.set(engine.x, engine.y, 0);
     this.turtle.root.visible = !(sim.dead && sim.cause !== "obstacle");
     const mood = phase === "menu" ? (editingOutfit ? "wardrobe" : "menu") : sim.dead ? "dead" : "run";
-    if (phase !== "paused") this.turtle.update(mood, sim, step, engine.time, stage, settings.reducedMotion);
+    if (phase !== "paused") this.turtle.update(mood, sim, step, engine.time, stage, settings.reducedMotion, useGame.getState().car);
     this.fx.update(sim, phase === "running", engine.x, engine.y, engine.travelled, step, pixelRatio, settings.reducedMotion);
     this.camera.update(camera, engine, phase, step, settings.reducedMotion);
     this.sky.position.copy(camera.position);

@@ -4,13 +4,13 @@ import { readFileSync, writeFileSync, statSync } from "node:fs";
 const label = process.argv[2];
 assert.match(label ?? "", /^[a-z0-9-]+$/);
 const dir = "docs/quality/" + label;
-const names = ["Palm Bay","Coral City","Frost Peak","Sunset Bay","Crown Ruins","Sky Islands","Classic Lagoon","Noel Village","Skyline"];
+const names = ["Palm Bay","Coral City","Frost Peak","Sunset Bay","Crown Ruins","Sky Islands","Classic Lagoon","Noel Village","Skyline","Apex Park"];
 const lines = ["# Turbo Shell · "+label,"","[Методика та обмеження](../README.md)",""];
 for (const profile of ["desktop","mobile"]) {
   const data = JSON.parse(readFileSync(dir+"/"+profile+".json"));
   const { viewport, browser, bytes, readyMs, levels, settings, hazards } = data;
-  assert(levels.length===8 || levels.length===names.length);
-  assert.deepEqual(data.practice,[6,7,8,9].filter(n=>n<=levels.length));
+  assert(levels.length>=8 && levels.length<=names.length);
+  assert.deepEqual(data.practice,[6,7,8,9,10].filter(n=>n<=levels.length));
   assert(bytes>0 && readyMs>0);
   lines.push("## "+profile+" · "+viewport.width+"×"+viewport.height+" · "+settings.quality,"",
     "Chrome "+browser+", seed "+data.seed+". До готовності старту "+readyMs+" мс, отримано "+bytes+" Б. [JSON]("+profile+".json)","",

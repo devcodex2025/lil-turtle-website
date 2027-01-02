@@ -75,6 +75,18 @@ export function sculpture(place: Location, second: boolean) {
         add(new T.OctahedronGeometry(1),"#78ffe4",5.1,0,.45);
       }
       break;
+    case "circuit":
+      mast();
+      if (second) {
+        add(new T.CylinderGeometry(1.08,.46,1.56,16),gold,3.88);
+        for (const x of [-.88,.88]) add(new T.TorusGeometry(.45,.115,7,16),gold,4,x);
+        box(gold,2.8,.64,.68,.64);
+        box(ink,2.36,1.61,.29,1);
+      } else {
+        box(ink,3.8,1.23,3.22,.49);
+        for (const [i,c] of [red,gold,"#10ff95"].entries()) disc(c,4.78-i,.416,.27);
+      }
+      break;
     case "skyline":
       box(ink,-6,1.6,16,1.8);
       box(cream,2,1.88,.24,2.04);

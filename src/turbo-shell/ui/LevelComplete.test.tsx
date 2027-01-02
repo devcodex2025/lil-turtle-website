@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { FLIGHT, LEVELS } from "../core/levels";
+import { FLIGHT, LEVELS, SKYLINE } from "../core/levels";
 import { Engine } from "../engine";
 import { useGame } from "../state/store";
 import { Hud } from "./Hud";
@@ -9,7 +9,8 @@ import { LevelComplete, PracticeResult } from "./LevelComplete";
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  useGame.setState({phase:"menu"});
+  useGame.setState({phase:"menu",car:"blaze"});
+  localStorage.clear();
 });
 
 it("counts down the last 100 metres, names the completed course and waits for Continue", () => {
@@ -34,6 +35,13 @@ it("counts down the last 100 metres, names the completed course and waits for Co
     const result = render(<LevelComplete engine={engine} />);
     expect(screen.getByText(name)).toBeVisible();
     expect(screen.getByText(/2,000 m · Finish bonus/)).toBeVisible();
+    if (end === SKYLINE.end) {
+      const tick = engine.sim.tick;
+      fireEvent.click(screen.getByTestId("car-volt"));
+      expect(screen.getByTestId("car-volt")).toHaveAttribute("aria-pressed","true");
+      expect(useGame.getState().car).toBe("volt");
+      expect(engine.sim.tick).toBe(tick);
+    } else expect(screen.queryByRole("group",{name:"Choose your car"})).toBeNull();
     const next = screen.getByTestId("next-level");
     expect(next).toHaveTextContent(i === LEVELS.length-1 ? "Go endless" : "Start level "+(i+2));
     fireEvent.click(next);

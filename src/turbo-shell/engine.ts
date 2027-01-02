@@ -1,4 +1,4 @@
-import { FINISH, type FLIGHT, type LAGOON, type NOEL, type SKYLINE, levelAt } from "./core/levels";
+import { FINISH, type FLIGHT, type LAGOON, type NOEL, type SKYLINE, type CIRCUIT, levelAt } from "./core/levels";
 import { Autopilot } from "./core/autopilot";
 import { CONFIG } from "./core/config";
 import { summarize, toReplay } from "./core/replay";
@@ -26,7 +26,7 @@ export class Engine {
   travelled = 0;
   /** Seconds of un-paused time. */
   time = 0;
-  practice: typeof FLIGHT | typeof LAGOON | typeof NOEL | typeof SKYLINE | null = null;
+  practice: typeof FLIGHT | typeof LAGOON | typeof NOEL | typeof SKYLINE | typeof CIRCUIT | null = null;
   autopilot: Autopilot | null = null;
 
   private accumulator = 0;

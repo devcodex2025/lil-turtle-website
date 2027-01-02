@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { characterById, CHARACTERS } from "./characters";
 import { expect, it } from "vitest";
 import * as T from "three";
-import { FINISH, LEVELS, FLIGHT, LAGOON, SKYLINE } from "../core/levels";
+import { FINISH, LEVELS, FLIGHT, LAGOON, CIRCUIT, SKYLINE } from "../core/levels";
 import { Simulation } from "../core/simulation";
 import { TurtleRig } from "./turtle";
 
@@ -199,6 +199,31 @@ it("follows wave crests on the surf stage only",()=>{
   rig.dispose();
 });
 
+
+it("shows one car with four spinning wheels on the circuit and restores the wizard on Skyline",()=>{
+  const {rig,sim,mesh}=setup();
+  sim.d=CIRCUIT.start;
+  for (const id of ["blaze","volt","baja","blaze"] as const) {
+    rig.update("run",sim,1/60,0,9,false,id);
+    const racer=rig.root.getObjectByName("dash")!;
+    expect(racer.visible).toBe(true);
+    expect(mesh.parent!.visible).toBe(false);
+    expect(racer.children.filter(m=>m.visible && m.name.startsWith("car-")).map(m=>m.name)).toEqual(["car-"+id]);
+    const wheels=racer.children.filter(m=>m.name==="wheel");
+    expect(wheels).toHaveLength(4);
+    const angle=wheels[0].rotation.x;
+    sim.d+=1;
+    rig.update("run",sim,1/60,1,9,false,id);
+    expect(wheels[0].rotation.x).not.toBe(angle);
+    rig.update("run",sim,1/60,1,9,true,id);
+    expect(wheels[0].rotation.x).toBe(0);
+  }
+  sim.d=SKYLINE.start;
+  rig.update("run",sim,1/60,1);
+  expect(rig.root.getObjectByName("dash")!.visible).toBe(false);
+  expect(rig.root.getObjectByName("sky-wizard")!.visible).toBe(true);
+  rig.dispose();
+});
 
 it("flies as Sky Wizard on Skyline only and keeps the selected rider for other courses",()=>{
   const {rig,sim,frame,mesh}=setup();

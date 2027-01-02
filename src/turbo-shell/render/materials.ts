@@ -175,7 +175,16 @@ function createTerrain(): THREE.MeshStandardMaterial {
           lagoon += vec3(0.58,0.85,1.)*smoothstep(0.82,0.98,crest + swell*0.15);
           float surface = smoothstep(-0.2,-0.01,vGround.y);
           float channel = (1.-smoothstep(3.82,4.28,ax+wob*0.14))*smoothstep(-0.12,-0.01,vGround.y);
-          if (uStage == 6) {
+          if (uStage == 9) {
+            vec3 asphalt = vec3(.176,.19,.223)*(.82+.32*fine.g);
+            float skid = abs(abs(mod(g.x+1.2,2.4)-1.2)-.66);
+            asphalt *= 1.-.21*(1.-smoothstep(.05,.16,skid))*smoothstep(.26,.61,mid.b);
+            float line = (1.-smoothstep(.034,.065,abs(ax-1.2)))*step(2.4,mod(g.y,5.));
+            asphalt = mix(asphalt,vec3(.96),max(line,smoothstep(3.47,3.52,ax)));
+            vec3 kerb = mix(vec3(.95,.014,.019),vec3(.97),step(1.,mod(g.y,2.)));
+            ground = mix(asphalt,kerb,smoothstep(3.6,3.64,ax));
+            ground = mix(ground,vec3(.17,.57,.043)*(.68+.52*mid.r),smoothstep(4.08,4.12,ax));
+          } else if (uStage == 6) {
             ground = mix(ground,lagoon,channel);
           } else if (uStage == 1) {
             vec3 street = vec3(0.145,0.17,0.235)*(0.82+0.35*fine.g);

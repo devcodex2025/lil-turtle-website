@@ -1,3 +1,4 @@
+import { CARS, carById, type CarId } from "../core/cars";
 import { isCurrentReplay, type Replay } from "../core/replay";
 import { LEVELS } from "../core/levels";
 import { characterById, isCharacterId, readWardrobe, type Wardrobe, type CharacterId } from "../render/characters";
@@ -34,6 +35,7 @@ export const COIN_GOAL = 2500;
 export const clearedCourses = (distance:number) => LEVELS.filter(level=>distance>=level.end).length;
 
 export interface SaveData {
+  car: CarId;
   goals: { coins:number; courses:number };
   version: 1;
   wardrobe: Wardrobe;
@@ -53,6 +55,7 @@ export function defaultSave(): SaveData {
   const reduced = typeof window !== "undefined" && (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
   return {
     version: 1,
+    car: CARS[0].id,
     character: "mini-1",
     wardrobe: {},
     settings: { quality: guessQuality(), resolution: 1, adaptive: true, music: 0.5, sfx: 0.8, reducedMotion: reduced, showStats: false },
@@ -95,6 +98,7 @@ export function sanitize(raw: unknown): SaveData {
     .slice(0, MAX_RECORDS);
   return {
     version: 1,
+    car: carById(o.car).id,
     character: characterById(o.character).id,
     wardrobe: readWardrobe(o.wardrobe),
     settings: {

@@ -13,8 +13,10 @@ export const LEVELS = [
   { name: "Classic Lagoon", location: "lagoon", ride: "skate", ...course(7), pace: 3.1, pressure: 0.30, sky: "#78d7ef", sun: "#fff1d2" },
   { name: "Noel Village", location: "noel", ride: "snowboard", ...course(8), pace: 3.4, pressure: 0.32, sky: "#8695ed", sun: "#ffe5b5" },
   { name: "Skyline", location: "skyline", ride: "cape", ...course(9), pace: 3.7, pressure: 0.35, sky: "#58bcf6", sun: "#fff0d2" },
+  { name: "Apex Park", location: "circuit", ride: "car", ...course(10), pace: 4.1, pressure: 0.38, sky: "#56bfff", sun: "#fff3d8" },
 ] as const;
 
+export const CIRCUIT = LEVELS[9];
 export const SKYLINE = LEVELS[8];
 export function isFlightRide(ride: typeof LEVELS[number]["ride"]) {
   return ride === "plane" || ride === "cape";
@@ -26,7 +28,7 @@ export const FLIGHT = LEVELS[5];
 export const LAGOON = LEVELS[6];
 export const FLIGHT_START = FLIGHT.start;
 export function inFlight(distance: number) {
-  return (distance >= FLIGHT.start && distance < FLIGHT.end) || distance >= SKYLINE.start;
+  return (distance >= FLIGHT.start && distance < FLIGHT.end) || (distance >= SKYLINE.start && distance < SKYLINE.end);
 }
 
 export function levelAt(distance: number) {
@@ -44,4 +46,4 @@ export function stageNumber(distance: number) {
 export const CHECKPOINT_BONUS = 250;
 
 
-export const RIDE_LABEL = { run:"Run", skate:"Rocket skate", snowboard:"Snowboard", surf:"Surfboard", plane:"Airplane", cape:"Sky Wizard" };
+export const RIDE_LABEL = { run:"Run", skate:"Rocket skate", snowboard:"Snowboard", surf:"Surfboard", plane:"Airplane", cape:"Sky Wizard", car:"Race car" };

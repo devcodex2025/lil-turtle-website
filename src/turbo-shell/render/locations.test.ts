@@ -12,7 +12,7 @@ import { CONFIG } from "../core/config";
 import { it, expect } from "vitest";
 import { LEVELS } from "../core/levels";
 import { OBSTACLES } from "../core/types";
-import { landmarks, snowDrift } from "./locations";
+import { circuitObstacle, landmarks, snowDrift } from "./locations";
 
 it("keeps level scenery clear of the entire playable corridor", () => {
   expect(new Set(LEVELS.map(l=>l.location)).size).toBe(LEVELS.length);
@@ -30,6 +30,17 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       g.dispose();
     }
   }
+});
+
+it.each(["log","rock","barrier"] as const)("fits the circuit %s replacement to its collision box",kind=>{
+  const g=circuitObstacle(kind), spec=OBSTACLES[kind];
+  g.computeBoundingBox();
+  const {min,max}=g.boundingBox!;
+  expect(min.y).toBeCloseTo(0);
+  expect(max.y).toBeCloseTo(spec.top);
+  expect(max.x).toBeCloseTo(spec.halfWidth);
+  expect(max.z).toBeCloseTo(spec.halfDepth);
+  g.dispose();
 });
 
 it("matches the snow bank obstacle to the jump hitbox",()=>{

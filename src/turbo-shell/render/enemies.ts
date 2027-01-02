@@ -15,7 +15,7 @@ const box = (x:number,y:number,z:number) => new RoundedBoxGeometry(x,y,z,1,0.045
 const spike = (r:number,h:number) => new T.ConeGeometry(r,h,8);
 const colors: Record<Location,string> = {
   jungle:"#f83b27", city:"#ff9316", alpine:"#b4edff", ocean:"#ffba11",
-  temple:"#00b69a", sky:"#743be2", skyline:"#ed365e", lagoon:"#db2459", noel:"#effaff",
+  temple:"#00b69a", sky:"#743be2", skyline:"#ed365e", circuit:"#ff7721", lagoon:"#db2459", noel:"#effaff",
 };
 
 // All rivals face the oncoming rider. Group each moving limb separately
@@ -25,7 +25,7 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
   root.name = "enemy-" + ENEMIES[location];
   const body = new Parts(), paint = colors[location];
   const crab = location === "jungle" || location === "lagoon";
-  const armored = location === "city" || location === "temple";
+  const armored = location === "city" || location === "circuit" || location === "temple";
   const bat = location === "sky" || location === "skyline", fish = location === "ocean";
   const pirate = location === "lagoon";
   function mesh(parts: Parts) {
@@ -38,7 +38,12 @@ function creature(location:Location, material:T.Material, shadows:boolean) {
   if (armored) {
     body.add(box(1,0.8,0.78),paint,0,0.56,0);
     body.add(box(0.95,0.38,0.15),ink,0,0.64,0.36);
-    if (location === "city") {
+    if (location === "circuit") {
+      for(const side of [-1,1]) {
+        body.add(new T.CylinderGeometry(.19,.19,.17,12).rotateZ(Math.PI/2),ink,side*.5,.19,0);
+        body.add(box(.1,.18,.8),cream,side*.32,.92,0);
+      }
+    } else if (location === "city") {
       body.add(new T.CylinderGeometry(0.03,0.03,0.21,8),ink,0,1,0);
       body.add(oval(0.09,0.09,0.09),"#ff245e",0,1.14,0);
     } else {

@@ -1,3 +1,5 @@
+import { Racer } from "./racer";
+import { CARS, type CarId } from "../core/cars";
 import { airplane } from "./airplane";
 import { swell } from "./waves";
 import { SkyWizard } from "./skyWizard";
@@ -16,6 +18,7 @@ import { createAccessories } from "./accessories";
 export type Mood = "wardrobe" | "menu" | "run" | "dead";
 
 const STANCES = {
+  car: {height:0, turn:0},
   cape: {height:0, turn:0},
   plane: {height:0.24, turn:0},
   run: {height:0, turn:0},
@@ -120,6 +123,7 @@ export class TurtleRig {
   private readonly plane = airplane();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
+  private racer?: Racer;
   private wizard?: SkyWizard;
   private rocket?: RocketRider;
   private readonly classic?: ClassicRider;
@@ -225,7 +229,7 @@ export class TurtleRig {
   land(strength: number) { this.landing = strength; }
   reset() { this.retract = this.hit = this.duck = this.landing = 0; }
 
-  update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d), reducedMotion = false) {
+  update(mood: Mood, sim: Simulation, dt: number, time: number, stage = levelAt(sim.d), reducedMotion = false, car:CarId = CARS[0].id) {
     const menu = mood === "menu" || mood === "wardrobe", dead = mood === "dead";
     const festive = mood !== "wardrobe" && LEVELS[stage].location === "noel";
     if (festive !== this.festive) {
@@ -234,6 +238,12 @@ export class TurtleRig {
     }
     const ride = LEVELS[stage].ride;
     const running = ride === "run";
+    const racing = ride === "car";
+    if (racing && !this.racer) {
+      this.racer = new Racer(this.mesh.castShadow);
+      this.pivot.add(this.racer.root);
+    }
+    if (this.racer) this.racer.root.visible = racing;
     const magic = ride === "cape";
     const flying = ride === "plane" || magic;
     if (magic && !this.wizard) {
@@ -266,8 +276,8 @@ export class TurtleRig {
     const arc = Math.sin(Math.PI*this.hit);
     const sway = Math.sin(time*2.2);
     const body = this.rider;
-    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (flying ? 0.63 : running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
-    this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(flying ? 0.65 : this.snow.visible ? 0.35 : 0.21),14,dt);
+    this.pivot.rotation.y = damp(this.pivot.rotation.y, menu ? (racing ? .56 : flying ? 0.63 : running ? 0.07 : 0.86) : dead ? 0 : Math.PI - drift*0.32, 11, dt);
+    this.pivot.rotation.z = damp(this.pivot.rotation.z, drift*(racing ? .055 : flying ? 0.65 : this.snow.visible ? 0.35 : 0.21),14,dt);
     const air = !sim.grounded && !sim.falling;
     const onRamp = sim.grounded && sim.y > 0;
     const afloat = surfing && sim.grounded && !onRamp && !sim.falling;
@@ -280,6 +290,11 @@ export class TurtleRig {
     const stride = Math.sin(sim.d*2.5)*gait;
     const stance = STANCES[ride];
     const {shell,streaks} = this.turbo;
+    if (racing && this.racer) {
+      body.visible = shell.visible = false;
+      this.racer.pose(car,sim.d,time,menu,drift,reducedMotion);
+      return;
+    }
     if (magic && this.wizard) {
       body.visible = shell.visible = false;
       this.wizard.pose(time,menu,sim.turboBlend,drift,reducedMotion);
@@ -333,6 +348,7 @@ export class TurtleRig {
     }
   }
   dispose() {
+    this.racer?.dispose();
     this.mesh.skeleton.dispose();
     this.root.traverse(o => {
       if (o instanceof T.Mesh) {

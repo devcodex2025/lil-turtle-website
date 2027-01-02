@@ -1,3 +1,4 @@
+import type { CarId } from "../core/cars";
 import { stageNumber } from "../core/levels";
 import { create } from "zustand";
 import { isCurrentReplay, type Replay, type RunSummary } from "../core/replay";
@@ -29,6 +30,7 @@ interface GameState extends SaveData {
   setPhase(phase: Phase): void;
   setPanel(panel: Panel): void;
   setReady(): void;
+  setCar(car: CarId): void;
   setCharacter(character: CharacterId): void;
   styleRider(patch: Partial<Outfit> | null): void;
   setSettings(patch: Partial<Settings>): void;
@@ -39,8 +41,8 @@ interface GameState extends SaveData {
 
 export const useGame = create<GameState>((set, get) => {
   const persist = () => {
-    const { character, wardrobe, settings, goals, records, shareableBest, runs } = get();
-    set({ storageOk: save({ version: 1, character, wardrobe, settings, goals, records, shareableBest, runs }) });
+    const { car, character, wardrobe, settings, goals, records, shareableBest, runs } = get();
+    set({ storageOk: save({ version: 1, car, character, wardrobe, settings, goals, records, shareableBest, runs }) });
   };
   return {
     ...load(),
@@ -54,6 +56,7 @@ export const useGame = create<GameState>((set, get) => {
     setPhase: (phase) => set({ phase }),
     setPanel: (panel) => set({ panel }),
     setReady: () => set({ ready: true }),
+    setCar: car => { set({car}); persist(); },
     setCharacter: (character) => {
       set({ character });
       persist();

@@ -41,11 +41,11 @@ export function redCap() {
   return mesh;
 }
 
-export function turtleFace() {
+export function turtleFace(tone=skin,cheeks=light) {
   const p=new Parts();
-  p.add(oval(.416,.383,.382),skin,0,.262,0);
-  p.add(oval(.347,.17,.254),light,0,.163,.202);
-  p.add(oval(.276,.118,.203),skin,0,.208,.27);
+  p.add(oval(.416,.383,.382),tone,0,.262,0);
+  p.add(oval(.347,.17,.254),cheeks,0,.163,.202);
+  p.add(oval(.276,.118,.203),tone,0,.208,.27);
   for(const s of [-1,1]) {
     p.add(oval(.013,.026,.01).rotateZ(-s*.36),ink,s*.076,.233,.463);
   }

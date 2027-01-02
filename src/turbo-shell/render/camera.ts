@@ -30,8 +30,8 @@ export class CameraRig {
       const ride = LEVELS[useGame.getState().preview].ride;
       const flying = ride === "plane";
       const sway = reducedMotion ? 0 : Math.sin(engine.time * 0.35) * 0.15;
-      this.wantPosition.set(-0.38 + sway, flying ? 2.16 : 1.47, flying ? 5.05 : ride==="cape" ? 3.6 : 4.45);
-      this.wantTarget.set(-0.025, flying ? 0.68 : 0.78, 0);
+      this.wantPosition.set(-0.38 + sway, ride==="car" ? 1.91 : flying ? 2.16 : 1.47, flying ? 5.05 : ride==="cape" ? 3.6 : ride==="car" ? 4.89 : 4.45);
+      this.wantTarget.set(-0.025, ride==="car" ? .69 : flying ? 0.68 : 0.78, 0);
       fov = Math.max(41, 34 / camera.aspect);
       stiffness = 6;
     } else {

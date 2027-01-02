@@ -94,6 +94,14 @@ export class TrackGenerator {
       this.lastWasHole = false;
       this.rowsSinceHazard = 0;
       this.placeRow(target, ["rock", null, "rock"], 0);
+    } else if (stage.ride === "car") {
+      // A continuous circuit. Slalom between walls and hop over tyre stacks.
+      this.lastWasHole = false;
+      const lane = this.stepRoute(difficulty);
+      const jump = target < stage.start + 40 ? false : target < stage.start + 63 || rng.chance(.29);
+      const cells: Cell[] = LANES.map(l => l === lane ? (jump ? "log" : null)
+        : rng.chance(.63) ? "rock" : "barrier");
+      this.placeRow(target, cells, lane);
     } else if (inFlight(target)) {
       // Start with a climb and a dive, then mix in lane changes. No ground gaps.
       this.lastWasHole = false;

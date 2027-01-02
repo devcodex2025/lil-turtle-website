@@ -1,3 +1,4 @@
+import { Garage } from "./Garage";
 import { impact } from "./guidance";
 import { CoinCollection } from "./Coins";
 import { CHECKPOINT_BONUS, FINISH, isFlightRide, LEVELS, RIDE_LABEL, levelAt } from "../core/levels";
@@ -31,6 +32,7 @@ export function LevelComplete({ engine }: { engine: Engine }) {
         <CoinCollection counts={engine.sim.coinCounts} />
         <p className="font-bold">{endless ? "Endless mode unlocked" : `Up next · ${next.name} · ${RIDE_LABEL[next.ride]}`}</p>
         {next && isFlightRide(next.ride) && <p>↑ Climb · ↓ Dive · ← → Steer<br />Swipe in the same directions on mobile.</p>}
+        {next?.ride === "car" && <><Garage /><p>Steer around walls and jump over tires.</p></>}
         {next?.location === "lagoon" && <p>Stay in the middle to launch off the first ramp.</p>}
         <Button data-autofocus data-testid="next-level" tone="go" onClick={()=>engine.resume()}>
           {endless ? "Go endless" : "Start level "+(cleared+1)}
@@ -56,7 +58,8 @@ export function PracticeResult({ engine }: { engine: Engine }) {
         <CoinCollection counts={coinCounts} />
         {engine.sim.dead && <p role="status">{impact(engine.sim)}</p>}
         <p>Practice runs don’t count towards records.</p>
-        <Button tone="go" data-autofocus onClick={() => engine.start(course)}>{flight ? "Fly again" : "Ride again"}</Button>
+        {course.ride === "car" && <Garage />}
+        <Button tone="go" data-autofocus onClick={() => engine.start(course)}>{course.ride === "car" ? "Race again" : flight ? "Fly again" : "Ride again"}</Button>
         <Button onClick={() => engine.toMenu()}>Main menu</Button>
       </div>
     </Dialog>

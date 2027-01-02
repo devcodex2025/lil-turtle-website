@@ -5,7 +5,7 @@ import { FinishGate } from "./finish";
 import { airGate, airGateFrame, rooftopSupport } from "./airplane";
 import { CoinPool } from "./coins";
 import { inFlight, isFlightRide, LEVELS } from "../core/levels";
-import { landmarks, snowDrift, type Location } from "./locations";
+import { circuitObstacle, landmarks, snowDrift, type Location } from "./locations";
 import { launchPad } from "./skate";
 import * as THREE from "three";
 import { CONFIG } from "../core/config";
@@ -163,6 +163,7 @@ export class WorldView {
   private readonly templates = new Map<string, Template>();
   private readonly free = new Map<string, SegmentView[]>();
   private readonly active = new Map<number, SegmentView>();
+  private readonly circuit: Record<"log"|"rock"|"barrier",DynamicProps>;
   private readonly obstacles: Record<StaticObstacle, DynamicProps>;
   private readonly rooftops: DynamicProps;
   private readonly cityFrames: DynamicProps;
@@ -182,6 +183,12 @@ export class WorldView {
     const dyn = (name: string, capacity: number, shadows = quality.shadows) => new DynamicProps(this.root, library, name, materials, capacity, shadows);
     for (const type of ["log","rock","barrier","branch"] as const) alignObstacle(type,library["ob_"+type]);
     this.obstacles = { log: dyn("ob_log", 30), rock: dyn("ob_rock", 30), branch: dyn("ob_branch", 30), barrier: dyn("ob_barrier", 30) };
+    const racing = (type:"log"|"rock"|"barrier") => {
+      const name = "circuit_" + type;
+      library[name] = [{geometry:circuitObstacle(type),material:"solid"}];
+      return dyn(name,30);
+    };
+    this.circuit = {log:racing("log"),rock:racing("rock"),barrier:racing("barrier")};
     const gate = (type: StaticObstacle) => {
       const name = "air_" + type;
       library[name] = [{geometry: airGate(type), material:"solid"}];
@@ -244,6 +251,7 @@ export class WorldView {
 
     for (const pool of Object.values(this.obstacles)) pool.begin();
     for (const pool of Object.values(this.gates)) pool.begin();
+    for (const pool of Object.values(this.circuit)) pool.begin();
     this.rooftops.begin();
     this.cityFrames.begin();
     this.gateFrames.begin();
@@ -269,7 +277,8 @@ export class WorldView {
       const behind = Math.max(0, distance - o.d - 1.15);
       const drift = LEVELS[stage].ride === "snowboard" && o.type === "log";
       matrix.makeTranslation(o.lane * LANE, (drift ? -0.05 : 0) - behind * 0.95, distance - o.d);
-      const pool = drift ? this.drift : this.obstacles[o.type];
+      const pool = location === "circuit" && o.type !== "branch" ? this.circuit[o.type]
+        : drift ? this.drift : this.obstacles[o.type];
       pool.add(matrix);
     }
     for (const s of sim.track.segments) {
@@ -278,6 +287,7 @@ export class WorldView {
     }
     for (const pool of Object.values(this.obstacles)) pool.end();
     for (const pool of Object.values(this.gates)) pool.end();
+    for (const pool of Object.values(this.circuit)) pool.end();
     this.rooftops.end();
     this.cityFrames.end();
     this.gateFrames.end();

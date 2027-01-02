@@ -1,3 +1,4 @@
+import { Parts } from "./parts";
 import * as T from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Rng } from "../core/rng";
@@ -41,6 +42,40 @@ export function landmarks(location: Exclude<Location,"jungle" | "lagoon">, varia
   }
   for (const side of [-1,1]) {
     const x = (n:number)=>n*side;
+    if (location === "circuit") {
+      const red="#ee2534";
+      for(let i=0;i<10;i++) {
+        const z=-2-i*4;
+        box(i%2 ? red : white,x(4.91),.275,z,.38,.55,4);
+        box(navy,x(4.91),.61,z,.31,.12,4);
+        const hill=new T.IcosahedronGeometry(1,1).scale(7,rng.range(3,7),6);
+        put(hill,i%2 ? "#5ab94a" : "#419751",x(19),.3,z);
+      }
+      for(let i=0;i<4;i++) {
+        const z=-5-i*10;
+        const h=rng.range(1.5,2.7);
+        box("#70442a",x(7),h/2,z,.42,h,.42);
+        for(let j=-1;j<=1;j++) put(new T.IcosahedronGeometry(1,1).scale(1.33,1.6,1.31),
+          j ? "#49b638" : "#78d927",x(7),h+(j ? .29 : 1.13),z+1.13*j);
+        if(i%2===0) {
+          box(navy,x(5.27),1.89,z,.085,3.78,.085);
+          for(let a=0;a<4;a++) for(let b=0;b<3;b++) {
+            box((a+b)%2 ? white : navy,x(5.27+.28*a+.14),3.59-.26*b,z,.28,.26,.065);
+          }
+        }
+      }
+      if((side===1)===!!variant) {
+        // Grandstand with a striped canopy, seats and spectators.
+        for(const dz of [-8,8]) box(navy,x(11),3,-20+dz,.28,6,.28);
+        for(let j=0;j<4;j++) {
+          box(j%2 ? red : white,x(9.8+j),1.25+.39*j,-20,1.1,2.5+.78*j,17);
+          for(let k=0;k<21;k++) put(new T.IcosahedronGeometry(.248,0),rng.pick(lights),
+            x(9.8+j),2.78+.78*j,-12-k*.8);
+        }
+        box(navy,x(11),6.39,-20,6,.26,18);
+        for(let i=0;i<9;i++) box(i%2 ? red : white,x(11),6.61,-12-i*2,6.1,.24,2);
+      }
+    }
     if (location === "noel") {
       const star = new T.Shape();
       for (let i=0;i<10;i++) {
@@ -265,4 +300,27 @@ export function snowDrift() {
   g.setAttribute("color",colors);
   g.computeVertexNormals();
   return g;
+}
+
+
+// Circuit equivalents reuse the swept bounds and breakability of their core obstacles.
+export function circuitObstacle(kind:"log"|"rock"|"barrier") {
+  const p=new Parts(), spec=OBSTACLES[kind];
+  const white="#fff7df", ink="#1c2440", red="#e82437";
+  if(kind==="log") {
+    const h=spec.top/3;
+    for(const x of [-.7,0,.7]) for(let i=0;i<3;i++) {
+      p.add(new T.CylinderGeometry(.35,.35,h,16).scale(1,1,spec.halfDepth/.35),
+        i===1 ? white : red,x,(i+.5)*h,0);
+      p.add(new T.CylinderGeometry(.167,.167,.022,16),ink,x,(i+1)*h-.011,0);
+    }
+  } else {
+    const w=spec.halfWidth*2, d=spec.halfDepth*2, h=spec.top;
+    const paint=kind==="rock" ? red : "#ffaf13";
+    p.add(new T.BoxGeometry(w,h,d-.06),paint,0,h/2,0);
+    for(const y of [.14,h-.14]) p.add(new T.BoxGeometry(w,.22,d),ink,0,y,0);
+    for(const y of [.51,h-.51]) p.add(new T.BoxGeometry(w,.19,d),white,0,y,0);
+    for(const side of [-1,1]) p.add(new T.BoxGeometry(.112,h-.52,d-.02),ink,side*(w/2-.13),h/2,0);
+  }
+  return p.finish();
 }
