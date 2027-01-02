@@ -141,7 +141,18 @@ export function SettingsPanel() {
           <legend className="mb-2 font-bold">Graphics</legend>
           <div className="tsg-segments" role="radiogroup" aria-label="Graphics preset">
             {PRESETS.map((q) => (
-              <button key={q} type="button" role="radio" aria-checked={q === settings.quality} data-testid={`quality-${q}`} onClick={() => setSettings({ quality: q })} className="capitalize">{q}</button>
+              <button key={q} type="button" role="radio" aria-checked={q === settings.quality}
+                tabIndex={q === settings.quality ? 0 : -1}
+                onKeyDown={event=>{
+                  const direction = ["ArrowRight","ArrowDown"].includes(event.key) ? 1 :
+                    ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 0;
+                  if (!direction) return;
+                  event.preventDefault();
+                  const index = (PRESETS.indexOf(q)+direction+PRESETS.length)%PRESETS.length;
+                  setSettings({quality:PRESETS[index]});
+                  event.currentTarget.parentElement?.querySelectorAll("button")[index].focus();
+                }}
+                data-testid={`quality-${q}`} onClick={() => setSettings({ quality: q })} className="capitalize">{q}</button>
             ))}
           </div>
         </fieldset>

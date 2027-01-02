@@ -142,7 +142,7 @@ export default function Game({ homeHref, allowDownload = true }: GameProps) {
   }
   return (
     <div className={`tsg-root ${settings.reducedMotion ? "tsg-still" : ""}`} data-phase={phase} data-testid="game">
-      <div ref={surface} className="tsg-surface" aria-label="Turbo Shell game screen" data-testid="surface">
+      <div ref={surface} className="tsg-surface" role="img" aria-label="Turbo Shell game screen" data-testid="surface">
         <LoadGuard>
           <Suspense fallback={null}>
             <GameCanvas engine={engine} onProbe={onProbe} />

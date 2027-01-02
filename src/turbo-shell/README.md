@@ -21,3 +21,11 @@ POST /api/turbo-shell/scores accepts a nickname (player), character, replay and 
 A single persistent Node server uses tmp/scores by default. Set TURBO_SHELL_DATA_DIR to a writable mounted directory for persistence across releases. For Vercel or multiple instances set UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN on the server. The Redis endpoint needs GET and EVAL access. Keep these values private. The API returns 503 on Vercel without shared storage. Personal records still work.
 
 POST requests are limited per server process. Use a trusted proxy that sets x-real-ip and apply a shared edge limit for multi-instance deployments. Bump SIM_VERSION when changing scoring, movement or course generation.
+
+## Riding lessons and personal goals
+
+Choosing a course changes the preview. Full runs always start at Palm Bay. Replay riding lessons in the menu to practise changing lanes, jumping, sliding, Turbo, climbing and diving. The three practice buttons appear on levels 6, 7 and 8. Collect energy to fill the shell. An orange arrow means jump or climb, blue means slide or dive, and a cross means change lanes.
+
+At the end of a full run, the game counts coins toward a 2,500-coin goal and saves the highest number of courses cleared in one run. These goals award no points. They start at zero on existing saves and remain on this device if you erase personal scores. Practice, demos and abandoned runs do not add progress.
+
+See the [quality report](../../docs/quality/README.md) for the course matrix, test scripts and limitations.

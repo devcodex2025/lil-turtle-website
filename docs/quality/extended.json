@@ -1,0 +1,246 @@
+{
+  "desktop": [
+    {
+      "pass": 1,
+      "ticks": 53841,
+      "heapMiB": 16.11,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 2,
+      "ticks": 53841,
+      "heapMiB": 16.45,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 3,
+      "ticks": 53841,
+      "heapMiB": 16.66,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 4,
+      "ticks": 53841,
+      "heapMiB": 16.75,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 5,
+      "ticks": 53841,
+      "heapMiB": 16.8,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 6,
+      "ticks": 53841,
+      "heapMiB": 16.87,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 7,
+      "ticks": 53841,
+      "heapMiB": 16.91,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 8,
+      "ticks": 53841,
+      "heapMiB": 16.93,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 9,
+      "ticks": 53841,
+      "heapMiB": 16.97,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 10,
+      "ticks": 53841,
+      "heapMiB": 16.99,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    }
+  ],
+  "mobile": [
+    {
+      "pass": 1,
+      "ticks": 53841,
+      "heapMiB": 16.15,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 2,
+      "ticks": 53841,
+      "heapMiB": 16.48,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 3,
+      "ticks": 53841,
+      "heapMiB": 16.71,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 4,
+      "ticks": 53841,
+      "heapMiB": 16.8,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 5,
+      "ticks": 53841,
+      "heapMiB": 16.85,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 6,
+      "ticks": 53841,
+      "heapMiB": 16.91,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 7,
+      "ticks": 53841,
+      "heapMiB": 16.97,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 8,
+      "ticks": 53841,
+      "heapMiB": 16.98,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 9,
+      "ticks": 53841,
+      "heapMiB": 17.03,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    },
+    {
+      "pass": 10,
+      "ticks": 53841,
+      "heapMiB": 17.05,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 24
+      }
+    }
+  ]
+}

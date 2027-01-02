@@ -1,0 +1,310 @@
+{
+  "mobile": [
+    {
+      "pass": 1,
+      "ticks": 53841,
+      "heapMiB": 15.95,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 2,
+      "ticks": 53841,
+      "heapMiB": 16.3,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 3,
+      "ticks": 53841,
+      "heapMiB": 16.57,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 4,
+      "ticks": 53841,
+      "heapMiB": 16.7,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      },
+      "heapSnapshotByType": {
+        "synthetic": {
+          "size": 0,
+          "count": 31
+        },
+        "native": {
+          "size": 36635455,
+          "count": 57124
+        },
+        "string": {
+          "size": 1595992,
+          "count": 89141
+        },
+        "object shape": {
+          "size": 909640,
+          "count": 16281
+        },
+        "code": {
+          "size": 7639916,
+          "count": 72138
+        },
+        "array": {
+          "size": 2355704,
+          "count": 15330
+        },
+        "number": {
+          "size": 525168,
+          "count": 68674
+        },
+        "symbol": {
+          "size": 736,
+          "count": 98
+        },
+        "sliced string": {
+          "size": 80,
+          "count": 4
+        },
+        "object": {
+          "size": 2557248,
+          "count": 88526
+        },
+        "closure": {
+          "size": 507228,
+          "count": 17166
+        },
+        "concatenated string": {
+          "size": 40360,
+          "count": 2018
+        },
+        "regexp": {
+          "size": 720,
+          "count": 30
+        }
+      }
+    },
+    {
+      "pass": 5,
+      "ticks": 53841,
+      "heapMiB": 16.77,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 6,
+      "ticks": 53841,
+      "heapMiB": 16.84,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 7,
+      "ticks": 53841,
+      "heapMiB": 16.89,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 8,
+      "ticks": 53841,
+      "heapMiB": 16.92,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      },
+      "heapSnapshotByType": {
+        "synthetic": {
+          "size": 0,
+          "count": 31
+        },
+        "native": {
+          "size": 36664997,
+          "count": 57327
+        },
+        "string": {
+          "size": 1596092,
+          "count": 89206
+        },
+        "object shape": {
+          "size": 911084,
+          "count": 16308
+        },
+        "code": {
+          "size": 7837460,
+          "count": 72749
+        },
+        "array": {
+          "size": 2355788,
+          "count": 15354
+        },
+        "number": {
+          "size": 525168,
+          "count": 68739
+        },
+        "symbol": {
+          "size": 736,
+          "count": 98
+        },
+        "sliced string": {
+          "size": 80,
+          "count": 4
+        },
+        "object": {
+          "size": 2558308,
+          "count": 88584
+        },
+        "closure": {
+          "size": 507228,
+          "count": 17166
+        },
+        "concatenated string": {
+          "size": 40380,
+          "count": 2019
+        },
+        "regexp": {
+          "size": 720,
+          "count": 30
+        }
+      }
+    },
+    {
+      "pass": 9,
+      "ticks": 53841,
+      "heapMiB": 16.96,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 10,
+      "ticks": 53841,
+      "heapMiB": 16.99,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 11,
+      "ticks": 53841,
+      "heapMiB": 17,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      }
+    },
+    {
+      "pass": 12,
+      "ticks": 53841,
+      "heapMiB": 17,
+      "geometries": 214,
+      "textures": 9,
+      "programs": 38,
+      "segments": {
+        "active": 5,
+        "pooled": 22
+      },
+      "heapSnapshotByType": {
+        "synthetic": {
+          "size": 0,
+          "count": 31
+        },
+        "native": {
+          "size": 36686633,
+          "count": 57486
+        },
+        "string": {
+          "size": 1596092,
+          "count": 89207
+        },
+        "object shape": {
+          "size": 911624,
+          "count": 16316
+        },
+        "code": {
+          "size": 7918632,
+          "count": 73097
+        },
+        "array": {
+          "size": 2355788,
+          "count": 15354
+        },
+        "number": {
+          "size": 525192,
+          "count": 68740
+        },
+        "symbol": {
+          "size": 736,
+          "count": 98
+        },
+        "sliced string": {
+          "size": 80,
+          "count": 4
+        },
+        "object": {
+          "size": 2559140,
+          "count": 88623
+        },
+        "closure": {
+          "size": 507228,
+          "count": 17166
+        },
+        "concatenated string": {
+          "size": 40380,
+          "count": 2019
+        },
+        "regexp": {
+          "size": 720,
+          "count": 30
+        }
+      }
+    }
+  ]
+}

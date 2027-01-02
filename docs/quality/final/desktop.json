@@ -1,0 +1,205 @@
+{
+  "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4070 (0x00002786) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "settings": {
+    "quality": "high",
+    "resolution": 1,
+    "adaptive": true,
+    "music": 0.5,
+    "sfx": 0.8,
+    "reducedMotion": false,
+    "showStats": false
+  },
+  "readyMs": 1949,
+  "bytes": 3521177,
+  "profile": "desktop",
+  "seed": 42,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "browser": "159.0.8154.113",
+  "levels": [
+    {
+      "n": 1,
+      "tick": 9515,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 150,
+        "p95": 171
+      },
+      "geometries": 138,
+      "textures": 8,
+      "dpr": 1,
+      "heapMiB": 63
+    },
+    {
+      "n": 2,
+      "tick": 17609,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 48,
+        "p95": 51
+      },
+      "geometries": 159,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 64
+    },
+    {
+      "n": 3,
+      "tick": 24954,
+      "frames": 195,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 36,
+        "p95": 49
+      },
+      "geometries": 165,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 59
+    },
+    {
+      "n": 4,
+      "tick": 31613,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 39,
+        "p95": 42
+      },
+      "geometries": 173,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 52
+    },
+    {
+      "n": 5,
+      "tick": 37659,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 31,
+        "p95": 33
+      },
+      "geometries": 178,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 60
+    },
+    {
+      "n": 6,
+      "tick": 43481,
+      "frames": 205,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 18,
+        "p95": 19
+      },
+      "geometries": 184,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 52
+    },
+    {
+      "n": 7,
+      "tick": 48872,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 170,
+        "p95": 191
+      },
+      "geometries": 192,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 54
+    },
+    {
+      "n": 8,
+      "tick": 53841,
+      "frames": 206,
+      "fps": {
+        "p50": 68.49,
+        "p95": 70.92
+      },
+      "ms": {
+        "p50": 14.6,
+        "p95": 15.1
+      },
+      "calls": {
+        "p50": 53,
+        "p95": 56
+      },
+      "geometries": 200,
+      "textures": 9,
+      "dpr": 1,
+      "heapMiB": 61
+    }
+  ],
+  "practice": [
+    6,
+    7,
+    8
+  ],
+  "hazards": {
+    "rock": 331,
+    "log": 348,
+    "branch": 287,
+    "enemy": 102,
+    "barrier": 235,
+    "gap": 22,
+    "river": 23
+  }
+}

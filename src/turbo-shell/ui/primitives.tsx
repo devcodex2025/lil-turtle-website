@@ -13,7 +13,9 @@ export function Dialog({ title, onClose, children, wide = false }: { title: stri
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    ref.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true });
+    const card = ref.current;
+    const target = card?.querySelector<HTMLElement>("[data-autofocus]") ?? card?.querySelector("button");
+    target?.focus({ preventScroll: true });
     return () => before?.focus?.({ preventScroll: true });
   }, []);
   const trap = (e: React.KeyboardEvent) => {
