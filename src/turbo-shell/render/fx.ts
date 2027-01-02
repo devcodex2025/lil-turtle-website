@@ -179,6 +179,9 @@ export class Effects {
     const side = r() > 0.5 ? 1 : -1;
     const speed = hard ? 1.8 : 1;
     switch (ride) {
+      case "sub":
+        this.spawn("puff",COLORS.spray,x+side*.714,y+.4,z+.68,side*.11,.54,.65,.082,.46,{alpha:.66,grow:.09});
+        break;
       case "car":
         this.spawn("puff",hard ? COLORS.ember : COLORS.dust,x+side*(hard ? .25 : .69),y+.16,z+1.09,
           side*.24,.26,1.5,hard ? .28 : .14,.22,{grow:.41,alpha:hard ? .9 : .32});

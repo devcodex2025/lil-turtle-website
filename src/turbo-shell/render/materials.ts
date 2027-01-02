@@ -318,7 +318,7 @@ export function createSky(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateri
     uniforms: { ...shared, top: { value: PALETTE.skyTop }, mid: { value: PALETTE.skyMid.clone() }, low: { value: PALETTE.skyLow }, haze: { value: PALETTE.fog.clone() }, sun: { value: SUN } },
     vertexShader: "varying vec3 vDir; void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }",
     fragmentShader: /* glsl */ `
-      uniform vec3 top, mid, low, haze, sun; uniform float uTime; uniform sampler2D uNoise; varying vec3 vDir;
+      uniform int uStage; uniform vec3 top, mid, low, haze, sun; uniform float uTime; uniform sampler2D uNoise; varying vec3 vDir;
       void main() {
         vec3 d = normalize(vDir);
         float h = d.y;
@@ -331,6 +331,12 @@ export function createSky(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMateri
         c = mix(c, vec3(1.0, 0.99, 0.95), cloud * 0.85);
         float s = max(dot(d, normalize(sun)), 0.0);
         c += vec3(1.0, 0.86, 0.55) * (pow(s, 24.0) * 0.35 + pow(s, 700.0) * 2.0);
+        if (uStage == 10) {
+          float ripples = texture2D(uNoise,p*.27+uTime*.009).b;
+          float rays = pow(abs(sin(22.*d.x-7.*h+2.*n)),9.);
+          c=mix(vec3(.002,.029,.14),vec3(.028,.69,.93),smoothstep(-.24,.61,h));
+          c+=vec3(.07,.23,.22)*(rays*.37+smoothstep(.53,.72,n+ripples*.21))*smoothstep(-.12,.4,h);
+        }
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

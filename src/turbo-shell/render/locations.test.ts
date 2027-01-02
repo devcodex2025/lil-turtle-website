@@ -1,3 +1,4 @@
+import { reefObstacle, reefArch } from "./reef";
 import { readFileSync } from "node:fs";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -24,7 +25,7 @@ it("keeps level scenery clear of the entire playable corridor", () => {
       expect(p.count).toBeGreaterThan(100);
       let nearest = Infinity;
       for (let j=0;j<p.count;j++) {
-        if (p.getY(j)<4.3 && ((location!=="sky" && location!=="skyline") || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
+        if (p.getY(j)<4.3 && ((location!=="sky" && location!=="skyline" && location!=="reef") || p.getY(j)>-2.6)) nearest=Math.min(nearest,Math.abs(p.getX(j)));
       }
       expect(nearest).toBeGreaterThan(3.5);
       g.dispose();
@@ -41,6 +42,16 @@ it.each(["log","rock","barrier"] as const)("fits the circuit %s replacement to i
   expect(max.x).toBeCloseTo(spec.halfWidth);
   expect(max.z).toBeCloseTo(spec.halfDepth);
   g.dispose();
+});
+
+it("grounds reef pillars and leaves room for a dive under the arch",()=>{
+  const arch=reefArch(), coral=reefObstacle("log"), lintel=reefObstacle("branch");
+  for(const g of [arch,coral,lintel]) g.computeBoundingBox();
+  expect(arch.boundingBox!.min.y).toBeLessThan(-4.75);
+  expect(coral.boundingBox!.min.y).toBeLessThan(-4.75);
+  expect(coral.boundingBox!.max.y).toBeCloseTo(OBSTACLES.log.top);
+  expect(lintel.boundingBox!.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
+  for(const g of [arch,coral,lintel]) g.dispose();
 });
 
 it("matches the snow bank obstacle to the jump hitbox",()=>{

@@ -1,3 +1,4 @@
+import { bubbles, reefArch, reefObstacle } from "./reef";
 import { alignObstacle } from "./obstacles";
 import { Waypoints } from "./waypoints";
 import { EnemyPool } from "./enemies";
@@ -157,6 +158,9 @@ function snowfall() {
 
 export class WorldView {
   private readonly waypoints: Waypoints;
+  private readonly bubbles = bubbles();
+  private readonly reefGates: Record<StaticObstacle, DynamicProps>;
+  private readonly reefFrames: DynamicProps;
   private readonly snow = snowfall();
   readonly root = new THREE.Group();
   private readonly scenery = new Map<Location, THREE.BufferGeometry[]>();
@@ -189,6 +193,15 @@ export class WorldView {
       return dyn(name,30);
     };
     this.circuit = {log:racing("log"),rock:racing("rock"),barrier:racing("barrier")};
+    const reef = (type: StaticObstacle) => {
+      const name="reef_"+type;
+      library[name]=[{geometry:reefObstacle(type),material:"solid"}];
+      return dyn(name,30,false);
+    };
+    this.reefGates={log:reef("log"),branch:reef("branch"),rock:reef("rock"),barrier:reef("barrier")};
+    library.reef_frame=[{geometry:reefArch(),material:"solid"}];
+    this.reefFrames=dyn("reef_frame",30,false);
+    this.root.add(this.bubbles.mesh);
     const gate = (type: StaticObstacle) => {
       const name = "air_" + type;
       library[name] = [{geometry: airGate(type), material:"solid"}];
@@ -236,6 +249,9 @@ export class WorldView {
     this.waypoints.update(stage,distance);
     this.finish.update(stage,distance,time);
     const location = LEVELS[stage].location;
+    const underwater=location==="reef";
+    this.bubbles.mesh.visible=underwater;
+    if(underwater) this.bubbles.update(reducedMotion ? 0 : time,distance);
     this.snow.flakes.visible = location === "noel" && !reducedMotion;
     if (this.snow.flakes.visible) this.snow.update(time,distance);
     if (location !== "jungle" && location !== "lagoon" && !this.scenery.has(location)) {
@@ -252,6 +268,8 @@ export class WorldView {
     for (const pool of Object.values(this.obstacles)) pool.begin();
     for (const pool of Object.values(this.gates)) pool.begin();
     for (const pool of Object.values(this.circuit)) pool.begin();
+    this.reefFrames.begin();
+    for(const pool of Object.values(this.reefGates)) pool.begin();
     this.rooftops.begin();
     this.cityFrames.begin();
     this.gateFrames.begin();
@@ -264,10 +282,10 @@ export class WorldView {
       if (flying) {
         // Remove gates immediately after clearance so they cannot mask the camera.
         if (o.d < distance - 1.15) continue;
-        this.gates[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
+        (underwater ? this.reefGates : this.gates)[o.type].add(matrix.makeTranslation(o.lane * LANE,0,distance-o.d));
         if (location === "skyline" && o.type !== "branch") this.rooftops.add(matrix);
         if (o.type === "branch" && o.d !== framedRow) {
-          const frames = location === "skyline" ? this.cityFrames : this.gateFrames;
+          const frames = underwater ? this.reefFrames : location === "skyline" ? this.cityFrames : this.gateFrames;
           frames.add(matrix.makeTranslation(0,0,distance-o.d));
           framedRow = o.d;
         }
@@ -288,6 +306,8 @@ export class WorldView {
     for (const pool of Object.values(this.obstacles)) pool.end();
     for (const pool of Object.values(this.gates)) pool.end();
     for (const pool of Object.values(this.circuit)) pool.end();
+    this.reefFrames.end();
+    for(const pool of Object.values(this.reefGates)) pool.end();
     this.rooftops.end();
     this.cityFrames.end();
     this.gateFrames.end();
@@ -359,6 +379,8 @@ export class WorldView {
   }
 
   dispose(): void {
+    this.bubbles.mesh.geometry.dispose();
+    this.bubbles.mesh.material.dispose();
     this.snow.flakes.geometry.dispose();
     this.snow.flakes.material.dispose();
     this.enemies.dispose();

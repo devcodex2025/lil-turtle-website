@@ -4,7 +4,7 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 import { characterById, CHARACTERS } from "./characters";
 import { expect, it } from "vitest";
 import * as T from "three";
-import { FINISH, LEVELS, FLIGHT, LAGOON, CIRCUIT, SKYLINE } from "../core/levels";
+import { FINISH, LEVELS, FLIGHT, LAGOON, CIRCUIT, REEF, SKYLINE } from "../core/levels";
 import { Simulation } from "../core/simulation";
 import { TurtleRig } from "./turtle";
 
@@ -247,6 +247,26 @@ it("flies as Sky Wizard on Skyline only and keeps the selected rider for other c
   expect(rig.root.getObjectByName("airplane")!.visible).toBe(true);
   expect(mesh.parent!.visible).toBe(true);
   expect(rig.root.getObjectByName("rocket-rider")!.visible).toBe(true);
+  rig.dispose();
+});
+
+it("keeps the selected rider in the submarine and stops the propeller in reduced motion",()=>{
+  const {rig,sim,frame,mesh}=setup();
+  sim.d=REEF.start;
+  sim.turbo=2;
+  for(let i=0;i<12;i++) frame();
+  const sub=rig.root.getObjectByName("submarine")!;
+  const prop=sub.getObjectByName("sub-propeller")!;
+  expect(sub.visible).toBe(true);
+  expect(mesh.parent!.visible).toBe(true);
+  expect(rig.root.getObjectByName("airplane")!.visible).toBe(false);
+  expect(prop.rotation.z).toBeGreaterThan(0);
+  const angle=prop.rotation.z;
+  rig.update("run",sim,1/60,1,10,true);
+  expect(prop.rotation.z).toBe(angle);
+  sim.d=CIRCUIT.start;
+  frame();
+  expect(sub.visible).toBe(false);
   rig.dispose();
 });
 

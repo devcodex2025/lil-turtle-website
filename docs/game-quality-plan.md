@@ -185,3 +185,15 @@
 - Кадри — [Dash і Blaze](quality/apex/desktop-blaze.jpg), [Volt](quality/apex/mobile-volt.jpg), [Baja](quality/apex/mobile-baja.jpg), [траса](quality/apex/desktop-mid.jpg), [фініш](quality/apex/mobile-finish.jpg).
 
 **Виконано (VERIFIED)** — за наданою ілюстрацією змодельовано гонщика Dash із фіолетовим чубом, навушниками й червоними рукавичками. На десятій трасі Apex Park він автоматично сідає за кермо обраної машини. Blaze, Volt і Baja мають різні кузови та однакову фізику. Вибір зберігається окремо від основного персонажа. Прямий вхід через `/play?preview=10` і Practice Apex Park. У повному забігу авто можна змінити після Skyline. Після 20 км заїзд продовжується в Endless. Особисті рекорди залишаються, таблиця результатів приймає записи нової версії симуляції 15. Коміт `4af62645f65a4f10112d894bfd5977a5f5be2f80`.
+
+## Azure Reef · підводна траса
+
+**Протестовано** — наведені команди завершилися з кодом 0.
+
+- `npm test -- src/turbo-shell/core/flight.test.ts src/turbo-shell/core/circuit.test.ts src/turbo-shell/core/levels.test.ts src/turbo-shell/core/sequences.test.ts src/turbo-shell/engine.test.ts` — 20/20. Перевірено перехід з автомобільної траси, початкові підйом і занурення для 100 значень seed, тренування без запису результатів.
+- `npm test` — 101/101 у 25 файлах, включно з перевірками субмарини під час Turbo, режиму зменшеного руху й висоти коралів та арок. `npm run lint`, `git diff --check` — без помилок. `npm run build` — 11/11 сторінок. Попередження про давність даних baseline-browser-mapping і CJS API Vite. `node --check` пройшов для скриптів game-audit, game-budget, game-report, game-route і game-soak.
+- `$env:GAME_PORT='3000'; node scripts/game-route.mjs` — 11 трас і Endless, seed 42, клавіатура та емуляція дотиків без автопілота. Ідентичні [повтори v16](quality/route-v16.json), 891 дія, 22 021 м, 206 978 очок і 2864 монети.
+- `node tmp/level-qa.mjs 11` — Chrome, ПК 1280×800 та емуляція телефона 390×844, без фізичного пристрою. Автопілот пройшов тренування 2000/2000 м. На 22 м висота +1,9 м, на 44 м −1,9 м. Повернення до Apex Park і повторний вибір Azure Reef без помилок консолі, сторінки чи нових рекордів.
+- Кадри — [мінісубмарина](quality/reef/mobile-menu.jpg), [підйом](quality/reef/mobile-rise.jpg), [занурення](quality/reef/mobile-dive.jpg), [риф](quality/reef/desktop-mid.jpg).
+
+**Виконано (VERIFIED)** — обраний персонаж пілотує жовту субмарину між коралами, рибами й медузами. На одинадцятій трасі гравець може піднятися над коралами, зануритися під кам’яні арки та обійти скелі збоку. Тренування доступне через `/play?preview=11`. Зміна маршруту потребує версії симуляції 16.

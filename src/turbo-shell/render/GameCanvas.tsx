@@ -50,6 +50,7 @@ class Stage {
   readonly camera = new CameraRig();
   private readonly library;
   private readonly materials = createMaterials();
+  private readonly fog = new THREE.FogExp2(PALETTE.fog,0.0105);
   private readonly sky = createSky();
   private readonly tones = LEVELS.map(l => ({ sky: new THREE.Color(l.sky), sun: new THREE.Color(l.sun) }));
   private readonly sun = new THREE.DirectionalLight("#fff1d2", 3.1);
@@ -92,7 +93,7 @@ class Stage {
 
     scene.environment = environment.texture;
     scene.environmentIntensity = 0.42;
-    scene.fog = new THREE.FogExp2(PALETTE.fog, 0.0105);
+    scene.fog = this.fog;
     // Hidden pooled views and effects must compile too, or they hitch on first use.
     const hidden: THREE.Object3D[] = [];
     this.root.traverse((o) => {
@@ -125,6 +126,9 @@ class Stage {
     shared.uStage.value = stage;
     const colors = this.tones[stage];
     const weight = phase === "cleared" ? 1 : 1 - Math.exp(-step*2);
+    const underwater=LEVELS[stage].location==="reef";
+    this.fog.color.copy(underwater ? colors.sky : PALETTE.fog);
+    this.fog.density=underwater ? .023 : .0105;
     this.sun.color.lerp(colors.sun,weight);
     this.sky.material.uniforms.mid.value.lerp(colors.sky,weight);
     this.sky.material.uniforms.haze.value.lerp(colors.sky,weight);

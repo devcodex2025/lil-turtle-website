@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { Autopilot } from "./core/autopilot";
 import { Engine } from "./engine";
-import { LEVELS, FINISH, FLIGHT, SKYLINE, CIRCUIT, NOEL, LAGOON, stageNumber } from "./core/levels";
+import { LEVELS, FINISH, FLIGHT, SKYLINE, REEF, CIRCUIT, NOEL, LAGOON, stageNumber } from "./core/levels";
 import { sanitize } from "./state/storage";
 import { useGame } from "./state/store";
 import { TrackGenerator } from "./core/generator";
@@ -38,7 +38,7 @@ it("stops at each 2 km finish without Turbo, including after transition easing",
   }
 });
 
-it("stops once at all ten checkpoints and resumes with the same replay",()=>{
+it("stops once at all checkpoints and resumes with the same replay",()=>{
   const engine = new Engine({seed:42,autopilot:true});
   engine.start();
   for (const stage of LEVELS) {
@@ -70,7 +70,7 @@ it("leaves approaches and exits clear even around bridges and ramps",()=>{
 });
 
 
-it.each([FLIGHT, SKYLINE, CIRCUIT])("keeps $name practice separate from personal records and the next race",(course)=>{
+it.each([FLIGHT, SKYLINE, REEF, CIRCUIT])("keeps $name practice separate from personal records and the next race",(course)=>{
   const engine = new Engine({seed:42,autopilot:true});
   const {records, runs} = useGame.getState();
   engine.start(course);

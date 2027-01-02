@@ -11,7 +11,7 @@ for (const profile of ["desktop","mobile"]) {
   assert.equal(before.gpu,data.gpu);
   assert.equal(before.seed,data.seed);
   assert.deepEqual(before.viewport,data.viewport);
-  assert.equal(data.levels.length,10);
+  assert.equal(data.levels.length,11);
   for (const level of data.levels) {
     const detail = profile+" L"+level.n+" "+JSON.stringify(level);
     assert(level.fps.p50>=60 && level.ms.p95<=18 && level.calls.p95<=225,detail);

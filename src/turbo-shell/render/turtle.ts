@@ -1,3 +1,4 @@
+import { submarine } from "./reef";
 import { Racer } from "./racer";
 import { CARS, type CarId } from "../core/cars";
 import { airplane } from "./airplane";
@@ -18,6 +19,7 @@ import { createAccessories } from "./accessories";
 export type Mood = "wardrobe" | "menu" | "run" | "dead";
 
 const STANCES = {
+  sub: {height:.505, turn:0},
   car: {height:0, turn:0},
   cape: {height:0, turn:0},
   plane: {height:0.24, turn:0},
@@ -123,6 +125,7 @@ export class TurtleRig {
   private readonly plane = airplane();
   private readonly skate = new RocketSkate();
   private readonly pivot = new T.Group();
+  private sub?: ReturnType<typeof submarine>;
   private racer?: Racer;
   private wizard?: SkyWizard;
   private rocket?: RocketRider;
@@ -245,7 +248,16 @@ export class TurtleRig {
     }
     if (this.racer) this.racer.root.visible = racing;
     const magic = ride === "cape";
-    const flying = ride === "plane" || magic;
+    const diving=ride==="sub";
+    const flying = ride === "plane" || magic || diving;
+    if (diving && !this.sub) {
+      this.sub=submarine();
+      this.pivot.add(this.sub.root);
+    }
+    if (this.sub) {
+      this.sub.root.visible=diving;
+      if(diving && !reducedMotion) this.sub.prop.rotation.z+=dt*(menu ? 4 : 29+sim.turboBlend*16);
+    }
     if (magic && !this.wizard) {
       this.wizard = new SkyWizard(this.mesh.castShadow);
       this.pivot.add(this.wizard.root);
@@ -271,7 +283,7 @@ export class TurtleRig {
     this.duck = T.MathUtils.clamp(this.duck + dt*rate,0,1);
     const boosting = mood === "run" && sim.turbo > 0;
     this.retract = mood === "run" ? T.MathUtils.clamp(this.retract + dt*(boosting ? 7 : -5),0,1) : 0;
-    const folded = T.MathUtils.smootherstep(this.retract,0,1);
+    const folded = diving ? 0 : T.MathUtils.smootherstep(this.retract,0,1);
     const tuck = Math.max(folded,T.MathUtils.smootherstep(this.duck,0,1));
     const arc = Math.sin(Math.PI*this.hit);
     const sway = Math.sin(time*2.2);
@@ -307,7 +319,7 @@ export class TurtleRig {
     shell.rotation.y = shell.visible && !reducedMotion
       ? (shell.rotation.y + dt*(9 + sim.speed*0.55)*folded) % (2*Math.PI) : 0;
     body.visible = folded < 0.95;
-    body.scale.setScalar((flying ? 0.89 : 1) * (1 - folded*0.88));
+    body.scale.setScalar((diving ? .604 : flying ? 0.89 : 1) * (1 - folded*0.88));
     // Reuse the fitted headgear as the rider disappears under the rim.
     const outfit = this.outfit.root;
     const onShell = folded > 0.7;

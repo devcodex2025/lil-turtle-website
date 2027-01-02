@@ -9,6 +9,7 @@ export const SEQUENCES = {
   alpine: ["jump","turn","jump","rival"],
   ocean: ["turn","rival","turn","jump"],
   temple: ["slide","jump","slide","rival"],
+  reef: ["slide","jump","turn","slide"],
   circuit: ["turn","jump","turn","rival"],
   skyline: ["slide","turn","jump","slide"],
   sky: ["jump","slide","turn","slide"],

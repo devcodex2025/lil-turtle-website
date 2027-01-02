@@ -75,6 +75,18 @@ export function sculpture(place: Location, second: boolean) {
         add(new T.OctahedronGeometry(1),"#78ffe4",5.1,0,.45);
       }
       break;
+    case "reef":
+      box("#194779",-2.9,1.58,5,1.65);
+      if (second) {
+        box(gold,.23,2.1,1.2,1.21);
+        box(ink,.48,2.2,.13,1.29);
+        disc("#ff5874",.48,.27,.65);
+      } else {
+        for(let i=-2;i<=2;i++) add(new T.CapsuleGeometry(.24,1.61,4,8)
+          .translate(0,.76,0).rotateZ(.47*i),"#ff9bb6",.12);
+        add(new T.SphereGeometry(.614,16,12),cream,.376,0,.47);
+      }
+      break;
     case "circuit":
       mast();
       if (second) {

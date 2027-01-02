@@ -4,7 +4,7 @@ import { LEVELS, levelAt } from "./levels";
  * Changing anything in this file changes simulation results, so bump
  * SIM_VERSION: replays recorded under another version must be rejected.
  */
-export const SIM_VERSION = 15;
+export const SIM_VERSION = 16;
 
 export const CONFIG = {
   /** Fixed simulation step. Rendering interpolates between steps. */

@@ -1,19 +1,19 @@
 import { expect, it } from "vitest";
-import { CIRCUIT, FINISH, inFlight, SKYLINE } from "./levels";
+import { CIRCUIT, inFlight, SKYLINE } from "./levels";
 import { TrackGenerator } from "./generator";
 import { CARS } from "./cars";
 import { defaultSave, load, sanitize } from "../state/storage";
 import { useGame } from "../state/store";
 
-it("lands at Apex Park and keeps the circuit driveable into Endless",()=>{
+it("lands at Apex Park and keeps a continuous road until the finish",()=>{
   expect(inFlight(SKYLINE.end-.01)).toBe(true);
   expect(inFlight(CIRCUIT.start)).toBe(false);
-  expect(inFlight(FINISH+500)).toBe(false);
+  expect(inFlight(CIRCUIT.end-.01)).toBe(false);
   for(let seed=1;seed<=50;seed++) {
     const track=new TrackGenerator(seed);
-    track.update(FINISH+500,CIRCUIT.start);
+    track.update(CIRCUIT.end-21,CIRCUIT.start);
     expect(track.route.slice(0,2).map(row=>row.action)).toEqual(["free","jump"]);
-    expect(track.obstacles.some(o=>o.type==="branch")).toBe(false);
+    expect(track.obstacles.some(o=>o.d<CIRCUIT.end && o.type==="branch")).toBe(false);
     expect(track.segments.some(segment=>segment.hole)).toBe(false);
     expect(track.ramps).toHaveLength(0);
   }

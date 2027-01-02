@@ -173,7 +173,7 @@
   .tsg-wardrobe legend { margin-bottom:.35rem; }
 }
 
-@media (min-width:1701px) {
+@media (min-width:1951px) {
   .tsg-course ol { justify-content:space-between; }
   .tsg-course li, .tsg-course li:last-child { flex:0 1 auto; }
   .tsg-course li:not(:last-child)::after { display:none; }
@@ -181,7 +181,7 @@
   .tsg-course li:not(:last-child)::after { margin-right:.45rem; }
   .tsg-course li button { gap:.5rem; white-space:nowrap; }
 }
-@media (max-width:1700px) and (min-width:801px) {
+@media (max-width:1950px) and (min-width:801px) {
   .tsg-course li button { flex-direction:column; text-align:center; }
   .tsg-course li, .tsg-course li:last-child { flex:1; justify-content:center; }
   .tsg-course li:not(:last-child)::after { display:none; }
@@ -223,8 +223,8 @@
 .tsg-garage span { display:flex; gap:.36rem; align-items:center; justify-content:center; }
 .tsg-garage small { font-size:.7rem; font-weight:700; }
 .tsg-garage i { width:.85rem; height:.85rem; border-radius:50%; box-shadow:inset 0 -3px #0003; }
-@media (max-width:800px) {
-  .tsg-course ol { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); row-gap:1rem; }
+@media (max-width:1100px) {
+  .tsg-course ol { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); row-gap:1rem; }
   .tsg-course li, .tsg-course li:last-child { justify-content:center; min-width:0; }
   .tsg-course li button { white-space:normal; }
   .tsg-course li span { max-width:100%; overflow-wrap:anywhere; }

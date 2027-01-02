@@ -9,10 +9,10 @@ export function impact(sim:Simulation) {
   if (sim.cause==="water") return "Missed the bridge";
   switch (sim.hit) {
     case "enemy": return "Hit "+ENEMIES[stage.location];
-    case "log": return stage.ride==="car" ? "Tires · Jump" : sim.flying ? "Low gate · Climb" : (stage.ride==="snowboard" ? "Snowdrift" : "Log")+" · Jump";
-    case "branch": return sim.flying ? "High gate · Dive" : "Branch · Slide";
+    case "log": return stage.ride==="sub" ? "Coral · Rise" : stage.ride==="car" ? "Tires · Jump" : sim.flying ? "Low gate · Climb" : (stage.ride==="snowboard" ? "Snowdrift" : "Log")+" · Jump";
+    case "branch": return stage.ride==="sub" ? "Rock arch · Dive" : sim.flying ? "High gate · Dive" : "Branch · Slide";
     case "barrier": return "Barrier · Change lane";
-    case "rock": return stage.ride==="car" ? "Wall · Steer" : sim.flying ? "Closed gate · Steer" : "Rock · Change lane";
+    case "rock": return stage.ride==="sub" ? "Reef · Steer" : stage.ride==="car" ? "Wall · Steer" : sim.flying ? "Closed gate · Steer" : "Rock · Change lane";
     default: return "Collision";
   }
 }
