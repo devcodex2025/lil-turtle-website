@@ -67,7 +67,7 @@
 
 ### 5. Ритм і характер восьми трас — P1
 
-**Протестовано.** `npm test` (79 тестів включно з replay, автопілотом та таблицею), `npm test -- src/turbo-shell/core/sequences.test.ts` (25 seed), `node scripts/game-route.mjs`, `node_modules/.bin/vite-node.cmd scripts/check-route.ts`, `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `npx eslint scripts/check-route.ts`, `git diff --check` — код 0 кожна. [Серії, ритм і два replay](quality/rhythm.md). SIM_VERSION 13, попередня версія відхиляється. Ручний прохід виконано агентом покроково з фіксованим часом вводу. Жива сесія з людиною не проводилася. **Виконано (VERIFIED).**
+**Протестовано.** `npm test` (79 тестів включно з replay, автопілотом та таблицею), `npm test -- src/turbo-shell/core/sequences.test.ts` (25 seed), `node scripts/game-route.mjs`, `node_modules/.bin/vite-node.cmd scripts/check-route.ts`, `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `npx eslint scripts/check-route.ts`, `git diff --check` — код 0 кожна. [Серії, ритм і два replay](quality/rhythm.md). SIM_VERSION 13, попередня версія відхиляється. Ручний прохід виконано агентом покроково з фіксованим часом вводу. Жива сесія з людиною не проводилася. **Виконано (VERIFIED).** Коміт `56e65da43a8a860ec63520d202f82c5a079ab303`.
 
 Початкове блокування усунуто. `node scripts/game-route.mjs` (1) — виправлено напрям клавіш сценарію після удару на 58 м. У покроковому проході `node_modules/.bin/vite-node.cmd tmp/play-step.ts` (1) пропущено зміну смуги на 14 044 м. Повтор після корекції вводу (0).
 
@@ -76,6 +76,8 @@
 **Приймання:** для кожної траси є опис однієї унікальної ситуації та тест її досяжності; автопілот і ручні проходження завершують усі рівні; несправедливих комбінацій та порожніх відрізків у зафіксованих проходженнях немає.
 
 ### 6. Довгострокова мотивація й підсумки — P2
+
+**Протестовано.** `npx tsc --noEmit`, `npx eslint src/turbo-shell scripts`, `git diff --check`, `npm test -- src/turbo-shell` (62 тести), `npx eslint scripts/game-route.mjs`, `node scripts/game-route.mjs` — код 0 кожна. Обидва профілі після reload показали 1923/2500 монет і 8/8 рівнів. Враховуються завершені повні забіги з поточним replay. Старі збереження починають із нуля, тренування й демо не враховуються, очищення рекордів не скидає цілі. Очки та replay не змінено. **Виконано (VERIFIED).**
 
 Додати необов'язкові цілі для повторних забігів: майстерність на трасі, серії без ударів, збирання монет або освоєння транспорту. Показати прогрес у меню й конкретний результат після забігу. Залишити головний режим зрозумілим без додаткових екранів.
 

@@ -85,6 +85,13 @@ try {
       return store.getState().lastRun;
     });
     assert(run?.replay && run.distance>=16000);
+    const goals=page.getByTestId("goals");
+    await goals.waitFor();
+    assert.match(await goals.innerText(),/This run/i);
+    await page.reload();
+    await goals.waitFor();
+    const progress=await goals.locator("progress").evaluateAll(nodes=>nodes.map(n=>n.value));
+    assert.deepEqual(progress,[run.coins,8]);
     console.table(logs);
     console.log(touch?"touch":"keyboard",run.distance,run.score,run.replay.inputs.length);
     await writeFile("tmp/route-"+(touch?"touch":"keyboard")+".json",JSON.stringify(run));

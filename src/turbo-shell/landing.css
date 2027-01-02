@@ -202,3 +202,12 @@
 .tsg-lessons { display:block; margin:.4rem auto 0; padding:.55rem; cursor:pointer; color:#79ffbf; text-decoration:underline; text-underline-offset:.25em; font-weight:700; }
 .tsg-lesson-pad:not([hidden]) { display:grid; justify-items:center; align-content:center; gap:.6rem; min-height:10rem; touch-action:none; background:#0b3543; color:#78ffc4; border-radius:1.2rem; font:1.6rem "Titan One",sans-serif; }
 .tsg-start .tsg-keys { margin-top:.8rem; }
+
+.tsg-goals { margin-top:1.2rem; font-size:.94rem; font-weight:600; }
+.tsg-course .tsg-goals { color:#d2eeed; padding-top:1rem; border-top:1px solid #8ab4c335; }
+.tsg-goals > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.75rem 2.5rem; margin-top:.55rem; }
+.tsg-goals label { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.35rem; }
+.tsg-goals progress { width:100%; height:.55rem; border-radius:1rem; overflow:hidden; accent-color:#08a973; }
+.tsg-goals progress::-webkit-progress-bar { background:#68848455; }
+.tsg-goals progress::-webkit-progress-value { background:#08a973; }
+.tsg-over .tsg-goals { margin:0; }

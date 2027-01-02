@@ -1,5 +1,7 @@
 "use client";
 
+import { Goals } from "./Goals";
+
 import { Lessons } from "./Lessons";
 import { Wardrobe } from "./Wardrobe";
 import Image from "next/image";
@@ -98,6 +100,7 @@ export function Menu({ engine, homeHref }: { engine: Engine; homeHref?: string }
             </button>
           </li>
         ))}</ol>
+        <Goals />
       </section>
     </>
   );

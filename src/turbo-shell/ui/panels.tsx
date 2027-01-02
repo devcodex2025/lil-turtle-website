@@ -1,5 +1,7 @@
 "use client";
 
+import { Goals } from "./Goals";
+
 import { useEffect, useState } from "react";
 import type { Engine } from "../engine";
 import { impact } from "./guidance";
@@ -86,6 +88,7 @@ export function GameOver({ engine, capture, allowDownload }: { engine: Engine; c
           <div><dt>Best ×</dt><dd>{run.bestMultiplier}</dd></div>
         </dl>
         <CoinCollection counts={engine.sim.coinCounts} />
+        <Goals run={run} />
         <SubmitRun run={run} />
         <Button tone="go" data-autofocus data-testid="play-again" className="tsg-btn-big" onClick={() => engine.start()}>Play again</Button>
         <div className="flex items-stretch gap-3">

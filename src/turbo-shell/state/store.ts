@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { isCurrentReplay, type Replay, type RunSummary } from "../core/replay";
 import type { DeathCause } from "../core/types";
 import { dressed, type Outfit, type CharacterId } from "../render/characters";
-import { insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
+import { COIN_GOAL, clearedCourses, insertRecord, load, save, type RunRecord, type SaveData, type Settings } from "./storage";
 
 export type Phase = "menu" | "running" | "cleared" | "paused" | "over";
 export type Panel = "settings" | "leaderboard" | "riders" | "lessons" | null;
@@ -39,8 +39,8 @@ interface GameState extends SaveData {
 
 export const useGame = create<GameState>((set, get) => {
   const persist = () => {
-    const { character, wardrobe, settings, records, shareableBest, runs } = get();
-    set({ storageOk: save({ version: 1, character, wardrobe, settings, records, shareableBest, runs }) });
+    const { character, wardrobe, settings, goals, records, shareableBest, runs } = get();
+    set({ storageOk: save({ version: 1, character, wardrobe, settings, goals, records, shareableBest, runs }) });
   };
   return {
     ...load(),
@@ -73,7 +73,7 @@ export const useGame = create<GameState>((set, get) => {
       persist();
     },
     finishRun: (summary, cause, replay) => {
-      const { records, shareableBest, runs, character } = get();
+      const { records, shareableBest, runs, character, goals } = get();
       const previousBest = records[0]?.score ?? 0;
       const run: RunRecord = { stage: stageNumber(summary.distance), score: summary.score, distance: summary.distance, coins: summary.coins, character, at: Date.now() };
       const next = insertRecord(records, run);
@@ -83,6 +83,10 @@ export const useGame = create<GameState>((set, get) => {
       set({
         phase: "over",
         records: next.records,
+        goals: eligible ? {
+          coins:Math.min(COIN_GOAL,goals.coins+summary.coins),
+          courses:Math.max(goals.courses,clearedCourses(summary.distance)),
+        } : goals,
         shareableBest: eligible && better
           ? {score: run.score, distance: run.distance, character, replay: eligible}
           : shareableBest,

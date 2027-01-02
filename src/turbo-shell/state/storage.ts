@@ -30,7 +30,11 @@ export interface ShareableRun {
   submitted?: boolean;
 }
 
+export const COIN_GOAL = 2500;
+export const clearedCourses = (distance:number) => LEVELS.filter(level=>distance>=level.end).length;
+
 export interface SaveData {
+  goals: { coins:number; courses:number };
   version: 1;
   wardrobe: Wardrobe;
   character: CharacterId;
@@ -52,6 +56,7 @@ export function defaultSave(): SaveData {
     character: "mini-1",
     wardrobe: {},
     settings: { quality: guessQuality(), resolution: 1, adaptive: true, music: 0.5, sfx: 0.8, reducedMotion: reduced, showStats: false },
+    goals: { coins:0, courses:0 },
     records: [],
     shareableBest: undefined,
     runs: 0,
@@ -70,6 +75,7 @@ const previousFinishes = [300,700,1300,2000,3000,4200,5600];
 export function sanitize(raw: unknown): SaveData {
   const base = defaultSave(), o = obj(raw), s = obj(o.settings);
   const best = obj(o.shareableBest);
+  const goals = obj(o.goals);
   const shareableBest = typeof best.score === "number" && Number.isSafeInteger(best.score) && best.score >= 0
     && typeof best.distance === "number" && Number.isSafeInteger(best.distance) && best.distance >= 0
     && isCharacterId(best.character) && isCurrentReplay(best.replay)
@@ -99,6 +105,11 @@ export function sanitize(raw: unknown): SaveData {
       sfx: num(s.sfx, 0, 1, base.settings.sfx),
       reducedMotion: bool(s.reducedMotion, base.settings.reducedMotion),
       showStats: bool(s.showStats, base.settings.showStats),
+    },
+    // Old leaderboards are a top ten, not a lifetime tally.
+    goals: {
+      coins: Math.floor(num(goals.coins,0,COIN_GOAL,0)),
+      courses: Math.floor(num(goals.courses,0,LEVELS.length,0)),
     },
     records,
     shareableBest,
