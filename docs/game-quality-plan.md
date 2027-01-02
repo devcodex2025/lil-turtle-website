@@ -87,7 +87,7 @@
 
 ### 7. Фінальний контроль якості — P0 перед випуском
 
-**Протестовано.** `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npm test` (24 файли, 81 тест), `git diff --check` — усі код 0. На локальному production build кожна команда завершилася з кодом 0 — `node scripts/game-audit.mjs final`, `node scripts/game-report.mjs final`, `node scripts/game-budget.mjs final`, `node scripts/game-release.mjs`, `node scripts/game-controls.mjs`, `node scripts/game-hazards.mjs`, `node scripts/game-route.mjs`, `node_modules/.bin/vite-node.cmd scripts/check-route.ts`, `node scripts/game-soak.mjs`, `node scripts/game-soak.mjs --extended`. Додаткові локальні перевірки `node tmp/fullmenu.mjs`, `node tmp/memory.mjs`, `node tmp/compare.cjs`, `node tmp/quality-index.cjs 6` — код 0. [Результати, знімки й обмеження](quality/README.md). Пороги витримано на 16/16 вікон, Q1–Q4 закрито, відомих P0/P1 у матриці немає. **Виконано (VERIFIED).**
+**Протестовано.** `npm run build`, `npm run lint`, `npx tsc --noEmit`, `npm test` (24 файли, 81 тест), `git diff --check` — усі код 0. На локальному production build кожна команда завершилася з кодом 0 — `node scripts/game-audit.mjs final`, `node scripts/game-report.mjs final`, `node scripts/game-budget.mjs final`, `node scripts/game-release.mjs`, `node scripts/game-controls.mjs`, `node scripts/game-hazards.mjs`, `node scripts/game-route.mjs`, `node_modules/.bin/vite-node.cmd scripts/check-route.ts`, `node scripts/game-soak.mjs`, `node scripts/game-soak.mjs --extended`. Додаткові локальні перевірки `node tmp/fullmenu.mjs`, `node tmp/memory.mjs`, `node tmp/compare.cjs`, `node tmp/quality-index.cjs 6` — код 0. [Результати, знімки й обмеження](quality/README.md). Пороги витримано на 16/16 вікон, Q1–Q4 закрито, відомих P0/P1 у матриці немає. **Виконано (VERIFIED).** Коміт `91f623f4805ca1a2d469e2b66d9e171e56c2c2f0`.
 
 Початкове блокування усунуто. `node scripts/game-release.mjs` (1) — axe виявив aria-prohibited-attr у полі гри та color-contrast для New best на обох профілях.
 
@@ -98,3 +98,7 @@
 ## Черга й залежності
 
 Почати з **1 → 2 → 3 і 4 → 5 → 6 → 7**. Пункти 3 і 4 можна деталізувати паралельно після baseline, але кожен завершувати й комітити окремо. Новий контент не повинен погіршувати читабельність і FPS; при конфлікті пріоритет мають керування та стабільність.
+
+## Звірка журналу
+
+`node tmp/quality-index.cjs 7` — код 0, перевірено 173 локальні посилання, відмітки та коміти підготовки й усіх семи пунктів. `git diff 20c860a HEAD --check` і `git diff --exit-code 20c860a HEAD -- .gitignore` — код 0. Хеш пункту 7 записано після створення його коміту.
