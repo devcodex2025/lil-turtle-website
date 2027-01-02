@@ -1,3 +1,5 @@
+import { sculpture, Waypoints } from "./waypoints";
+import { MeshStandardMaterial } from "three";
 import { swell } from "./waves";
 import { CONFIG } from "../core/config";
 import { it, expect } from "vitest";
@@ -54,4 +56,23 @@ it("keeps the waves continuous across pooled segments and moving under the board
     expect(swell(x,CONFIG.track.segmentLength,0)).toBeCloseTo(a,8);
     expect(swell(x,0,1)).not.toBeCloseTo(a,4);
   }
+});
+
+it("keeps all 16 sculptures outside the race and previews the next course at the line",()=>{
+  const material = new MeshStandardMaterial();
+  const markers = new Waypoints(material);
+  for (const [i,{location,start,end}] of LEVELS.entries()) {
+    for (const second of [false,true]) {
+      const g = sculpture(location,second);
+      g.computeBoundingBox();
+      expect(g.boundingBox!.min.x,location).toBeGreaterThan(3.5);
+      g.dispose();
+      markers.update(i,start+(second?1000:0));
+      expect(markers.root.children[i*2+Number(second)].visible).toBe(true);
+    }
+    markers.update(i,end-25);
+    expect(markers.root.children.filter(m=>m.visible)).toHaveLength(i===7?0:1);
+  }
+  markers.dispose();
+  material.dispose();
 });

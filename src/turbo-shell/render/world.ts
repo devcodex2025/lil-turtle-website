@@ -1,3 +1,4 @@
+import { Waypoints } from "./waypoints";
 import { EnemyPool } from "./enemies";
 import { FinishGate } from "./finish";
 import { airGate } from "./airplane";
@@ -154,6 +155,7 @@ function snowfall() {
 }
 
 export class WorldView {
+  private readonly waypoints: Waypoints;
   private readonly snow = snowfall();
   readonly root = new THREE.Group();
   private readonly scenery = new Map<Location, THREE.BufferGeometry[]>();
@@ -186,6 +188,8 @@ export class WorldView {
     this.coins = new CoinPool(this.root);
     this.orbs = dyn("energy", 10, false);
     this.enemies = new EnemyPool(this.root, materials.solid, quality.shadows);
+    this.waypoints = new Waypoints(materials.solid);
+    this.root.add(this.waypoints.root);
     this.finish = new FinishGate(materials);
     this.root.add(this.finish.root,this.snow.flakes,...this.ramps);
     this.bridges = dyn("bridge", 8);
@@ -211,6 +215,7 @@ export class WorldView {
       this.source = sim;
     }
     this.enemies.update(sim,distance,stage,time,reducedMotion);
+    this.waypoints.update(stage,distance);
     this.finish.update(stage,distance,time);
     const location = LEVELS[stage].location;
     this.snow.flakes.visible = location === "noel" && !reducedMotion;
@@ -324,6 +329,7 @@ export class WorldView {
     this.snow.flakes.geometry.dispose();
     this.snow.flakes.material.dispose();
     this.enemies.dispose();
+    this.waypoints.dispose();
     this.finish.dispose();
     this.coins.dispose();
     for (const meshes of this.scenery.values()) for (const g of meshes) g.dispose();

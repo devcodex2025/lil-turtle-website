@@ -14,6 +14,15 @@ function frame() {
   const navy = "#10213b", gold = "#ffac1f";
   // Extend below the road so even a diving plane passes between the pylons.
   for (const side of [-1,1]) {
+    // A narrowing run of chequered pennants leads to the arch.
+    for (const z of [12,28,48,72]) {
+      const pole = side * (4.12 + z*.009);
+      parts.add(new T.CylinderGeometry(.055,.08,4,6),gold,pole,1.5,z);
+      for (let row=0;row<3;row++) for (let col=0;col<4;col++) {
+        parts.add(new T.BoxGeometry(.27,.27,.08),(row+col)%2 ? navy : "#fffef2",
+          pole+side*(col+.5)*.27,3.34-row*.27,z);
+      }
+    }
     const x = side * 4.25;
     parts.add(new T.CylinderGeometry(0.21,0.26,8.6,12),navy,x,1.1,0);
     for (const y of [-3,0.32,3.98,5.52]) {

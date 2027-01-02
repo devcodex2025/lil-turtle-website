@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 
 const label = process.argv[2];
 assert.match(label ?? "", /^[a-z0-9-]+$/);
-const dir = "docs/quality/" + label;
+const art = label === "art";
+const dir = art ? "tmp/art" : "docs/quality/" + label;
 await mkdir(dir, { recursive: true });
 
 function summary(values) {
@@ -38,10 +39,11 @@ async function audit(browser, mobile) {
   const click = locator => mobile ? locator.tap() : locator.click();
   const id = name => page.getByTestId(name);
   const shot = async (n,stage) => {
+    if (art && stage === "finish" && n!==4) return;
     await page.waitForTimeout(stage === "menu" ? 900 : 450);
     await page.screenshot({path:dir+"/"+profile+"-"+n+"-"+stage+".jpg",quality:82,scale:"css"});
   };
-  for (let n=1;n<=8;n++) {
+  if (!art) for (let n=1;n<=8;n++) {
     await click(id("preview-"+n));
     await shot(n,"menu");
   }
@@ -114,7 +116,7 @@ async function audit(browser, mobile) {
   report.hazards = await page.evaluate(()=>window.hazards);
   for (const kind of ["rock","barrier","log","branch","enemy","gap","river"]) assert(report.hazards[kind]>0);
   await click(page.getByRole("button",{name:"Main menu"}));
-  for (const n of [6,7,8]) {
+  if (!art) for (const n of [6,7,8]) {
     await click(id("preview-"+n));
     await click(page.getByRole("button",{name:/^Practice/i}));
     assert.equal(await page.evaluate(()=>window.__turboShell.engine.practice?.start),(n-1)*2000);
