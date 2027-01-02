@@ -6,22 +6,22 @@ import { alignObstacle } from "../render/obstacles";
 import type { PropPart } from "../render/assets";
 import { guidance, impact } from "./guidance";
 
-it("announces threats before prompting input and explains a fatal hit",()=>{
+it("leaves the path unmarked until impact and keeps the Turbo lesson",()=>{
   const sim = new Simulation(42);
-  const [first,second,third] = sim.track.route;
-  sim.d = first.d-11;
-  expect(guidance(sim,false,false)).toMatch(/Move/);
-  expect(guidance(sim,false,true)).toMatch(/Swipe/);
-  sim.lane=first.lane;
-  for (const [step,action] of [[second,"Jump"],[third,"Slide"]] as const) {
-    sim.d=step.d-10;
-    expect(guidance(sim,false,false)).toBe(action+" ahead");
-    sim.d=step.d-4;
-    expect(guidance(sim,false,true)).toContain("Swipe");
-    sim.turbo=2;
-    expect(guidance(sim,false,true)).toBeNull();
-    sim.turbo=0;
+  for (const step of sim.track.route.slice(0,3)) {
+    for (const distance of [11,4]) {
+      sim.d = step.d-distance;
+      for (const novice of [true,false]) {
+        expect(guidance(sim,novice,false)).toBeNull();
+        expect(guidance(sim,novice,true)).toBeNull();
+      }
+    }
+    sim.lane=step.lane;
   }
+  sim.charge=100;
+  expect(guidance(sim,true,false)).toBe("Shift for Turbo");
+  expect(guidance(sim,true,true)).toBe("Tap shell for Turbo");
+  expect(guidance(sim,false,true)).toBeNull();
   const crash = new Simulation(42);
   for(let i=0;i<500 && !crash.dead;i++) crash.step();
   expect(crash.dead).toBe(true);
@@ -39,6 +39,7 @@ it("aligns each ground silhouette with the swept collision bounds",()=>{
     expect(bounds.max.y).toBeCloseTo(spec.top);
     expect(bounds.max.x).toBeCloseTo(spec.halfWidth);
     expect(bounds.max.z).toBeCloseTo(spec.halfDepth);
-    expect(parts[1].material).toBe("glow");
+    expect(parts).toHaveLength(1);
+    expect(parts[0].material).toBe("solid");
   }
 });

@@ -80,12 +80,12 @@ export function launchPad() {
   const ramp = new T.Group();
   const base = new T.Mesh(new RoundedBoxGeometry(2,0.15,3,2),enhance(paint("#f95a26")));
   ramp.add(base);
-  const white = enhance(new T.MeshBasicMaterial({color:"#fff8af"}));
-  for (const z of [-0.92,0,0.92]) for (const side of [-1,1]) {
-    const bar = new T.Mesh(new T.BoxGeometry(0.9,0.05,0.22),white);
-    bar.position.set(side*0.38,0.082,z);
-    bar.rotation.y = -side*0.52;
-    ramp.add(bar);
+  // Edge trim follows the slope and leaves the riding surface unmarked.
+  const trim = enhance(paint("#ffce73"));
+  for (const side of [-1,1]) {
+    const edge = new T.Mesh(new T.BoxGeometry(0.09,0.045,2.85),trim);
+    edge.position.set(side*0.89,0.075,0);
+    ramp.add(edge);
   }
   ramp.rotation.x = 0.108;
   return ramp;

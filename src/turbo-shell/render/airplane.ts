@@ -44,7 +44,7 @@ export function airplane() {
   return {root,propeller};
 }
 
-/** Chevron gates indicate altitude. Red towers close a lane at every height. */
+/** The clear space above or below a gate shows the flight path. */
 export function airGate(kind: StaticObstacle) {
   const parts = new Parts();
   const spec = OBSTACLES[kind];
@@ -57,13 +57,6 @@ export function airGate(kind: StaticObstacle) {
   parts.add(round(width,top-bottom,depth,0.14),color,0,mid,0);
   for (const y of [bottom+0.19,top-0.19]) {
     parts.add(new T.BoxGeometry(width,0.14,depth+0.02),cream,0,y,0);
-  }
-  const symbolY = up ? top-0.82 : down ? bottom+0.82 : mid;
-  for (const side of [-1,1]) {
-    const arrow = up || down;
-    const tilt = arrow ? (up ? -1 : 1)*0.57 : 0.78;
-    parts.add(new T.BoxGeometry(arrow ? 0.83 : 1.48,0.2,0.05).rotateZ(tilt*side),
-      cream,arrow ? side*0.3 : 0,symbolY,depth/2+0.02);
   }
   return parts.finish();
 }

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 
 const browser = await chromium.launch({channel:"chrome",args:["--enable-gpu"]});
-const dir="docs/quality/actions";
+const dir="docs/quality/unmarked";
+const port=Number(process.env.GAME_PORT ?? 3142);
 await mkdir(dir,{recursive:true});
 try {
   for (const touch of [false,true]) {
@@ -11,7 +12,7 @@ try {
       hasTouch:touch,isMobile:touch,reducedMotion:"reduce"});
     const name=touch?"touch":"keyboard";
     const shot = action=>page.screenshot({path:dir+"/"+name+"-"+action+".jpg",quality:80});
-    await page.goto("http://127.0.0.1:3142/play?debug=1&seed=42");
+    await page.goto("http://127.0.0.1:"+port+"/play?debug=1&seed=42");
     await page.waitForSelector('[data-testid=play]:enabled');
     await page.addStyleTag({content:".tsg-debug,nextjs-portal{display:none!important}"});
     await page.evaluate(()=>{
@@ -40,10 +41,10 @@ try {
     await page.getByTestId("play").click();
     await page.evaluate(()=>window.runTo(42));
     const hint=page.getByTestId("hint");
-    await hint.waitFor();
     await page.waitForTimeout(550);
     await shot("lane");
-    const left=(await hint.innerText()).includes("left");
+    assert.equal(await hint.count(),0);
+    const left=await page.evaluate(()=>window.__turboShell.engine.sim.track.route[0].lane<0);
     if (touch) {
       const cdp=await page.context().newCDPSession(page);
       for(const [type,touchPoints] of [["touchStart",[{x:200,y:420}]],["touchMove",[{x:left?130:270,y:420}]],["touchEnd",[]]])
@@ -53,14 +54,15 @@ try {
     const latency=await page.evaluate(()=>window.latency);
     assert(latency>=0 && latency<50);
     await page.evaluate(()=>window.runTo(67));
-    await page.getByText("Jump ahead").waitFor({timeout:3500});
+    await page.waitForTimeout(200);
+    assert.equal(await hint.count(),0);
     await shot("jump");
     await page.evaluate(()=>window.runTo(83));
 
     await page.waitForFunction(()=>window.__turboShell.engine.sim.dead);
     await page.getByText(/Log · Jump/).first().waitFor({timeout:2000});
     await shot("impact");
-    console.log(name,latency,"ms dispatch to next engine frame, reduced motion cues OK");
+    console.log(name,latency,"ms dispatch to next engine frame, unmarked hazards and impact OK");
     await page.close();
   }
 } finally { await browser.close(); }

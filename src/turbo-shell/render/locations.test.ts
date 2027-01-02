@@ -1,3 +1,5 @@
+import { airGate } from "./airplane";
+import { launchPad } from "./skate";
 import { sculpture, Waypoints } from "./waypoints";
 import { MeshStandardMaterial } from "three";
 import { swell } from "./waves";
@@ -36,18 +38,34 @@ it("matches the snow bank obstacle to the jump hitbox",()=>{
   g.dispose();
 });
 
-it("uses blue arrows and no red tint on snowdrifts", () => {
+it("shades snowdrifts from ice to snow without directional markings", () => {
   const g = snowDrift();
   const { color, position } = g.attributes;
-  let visibleArrow = false;
   for (let i = 0; i < color.count; i++) {
-    const r = color.getX(i), green = color.getY(i), b = color.getZ(i);
-    expect(r).toBeLessThanOrEqual(green);
-    expect(green).toBeLessThanOrEqual(b);
-    if (position.getZ(i) > 0 && b > 0.65 && green < 0.15) visibleArrow = true;
+    expect(color.getX(i)).toBeLessThanOrEqual(color.getY(i));
+    expect(color.getY(i)).toBeLessThanOrEqual(color.getZ(i));
+    expect(color.getY(i)).toBeGreaterThan(.19);
+    if (position.getY(i) > .8) expect(color.getX(i)).toBeCloseTo(1);
   }
-  expect(visibleArrow).toBe(true);
   g.dispose();
+});
+
+it("keeps the ramp surface clear and gate faces free of symbols",()=>{
+  const pad=launchPad();
+  expect(pad.rotation.x).toBeGreaterThan(0);
+  for (const edge of pad.children.slice(1)) {
+    expect(Math.abs(edge.position.x)).toBeGreaterThan(.8);
+    expect(edge.rotation.y).toBe(0);
+  }
+  for (const type of ["log","branch","barrier","rock"] as const) {
+    const gate=airGate(type);
+    gate.computeBoundingBox();
+    const bounds=gate.boundingBox!;
+    expect(bounds.max.z).toBeCloseTo(OBSTACLES[type].halfDepth+.01);
+    if (type==="log") expect(bounds.max.y).toBeCloseTo(OBSTACLES.log.top);
+    if (type==="branch") expect(bounds.min.y).toBeCloseTo(OBSTACLES.branch.bottom);
+    gate.dispose();
+  }
 });
 
 it("keeps the waves continuous across pooled segments and moving under the board",()=>{
